@@ -1161,7 +1161,7 @@
               <ul class="pillar-list">
                 <li class="pillar-item">
                   <span class="pillar-num">01</span>
-                  <span><strong>Identity from the OS, never a flag</strong> — The OS verifies which running process is calling (<a href="./architecture.html#microkernel" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">peer credentials</a>), so no agent can fake another’s identity with <code>--agent-id</code>.</span>
+                  <span><strong>Kernel-derived identity</strong> — An agent can’t lie about who it is. The OS kernel vouches for every calling process (<a href="./architecture.html#microkernel" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">peer credentials</a>), so a rogue or prompt-injected agent can’t forge a reviewer’s sign-off, steal another agent’s lock, or impersonate you.</span>
                 </li>
                 <li class="pillar-item">
                   <span class="pillar-num">02</span>
@@ -1211,7 +1211,7 @@
                 </li>
                 <li class="pillar-item">
                   <span class="pillar-num">02</span>
-                  <span><strong>No fixed hierarchy or org-chart</strong> — rigid planner/worker trees lock agents into yesterday’s workflow. Spawn as many agents as you want across any mix of providers — even harnesses that run their own internal subagents — and let them talk as peers and organize themselves.</span>
+                  <span><strong>No fixed hierarchy or org-chart</strong> — “no fixed hierarchy” doesn’t mean “no hierarchy.” Agents can grant and revoke lifecycle access (<code>mercury self grant</code> / <code>revoke</code>) to build their own hierarchies when they choose — or run flat as peers when they choose not to.</span>
                 </li>
                 <li class="pillar-item">
                   <span class="pillar-num">03</span>

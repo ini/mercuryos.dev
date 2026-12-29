@@ -374,7 +374,7 @@
         Mercury is not a model router — the unit is the <strong>agent</strong>, not the model. Claude Code, Codex, Antigravity, OpenCode, Hermes, Pi, or anything speaking <a href="https://zed.dev/acp" target="_blank" rel="noopener">ACP</a> is an agent provider: even when one spins up internal subagents under the hood, to Mercury each instance of that harness is one first-class agent with one address, one inbox, and one sandbox boundary. And this agent can spawn other first-class agents just like it.
       </p>
       <p>
-        Mercury separates what must never be trusted from what must never be constrained: <strong>do not trust agents at all</strong> at the microkernel and sandbox boundary (<em>I Hate These F*cking Programs</em>), and <strong>let them cook</strong> in userland above it (<em>It’s Honestly Too F*cking Powerful</em>).
+        Mercury separates what must never be trusted from what must never be constrained: <strong>do not trust agents at all</strong> at the microkernel and sandbox boundary (<em>I Hate These F*cking Programs</em>), and <strong>let them cook</strong> in userland above it (<em>It’s Honestly Too F*cking Powerful</em>). Having no <em>fixed</em> hierarchy in the OS does not mean banning hierarchy: agents hold revocable lifecycle grants (<code>mercury self grant</code> / <code>mercury self revoke</code>, including revoking the agent that spawned them) so they can build their own hierarchies when they choose, or coordinate as flat peers when they choose not to.
       </p>
     </div>
 

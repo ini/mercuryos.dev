@@ -1660,7 +1660,7 @@
                   '<div class="sim-btns"><button type="button" class="sim-btn is-primary" data-sim-action="Selected Ablation A · synthesizer woken" data-sim-tag="running A">Ablation A</button><button type="button" class="sim-btn" data-sim-action="Selected Control B · synthesizer woken" data-sim-tag="running B">Control B</button></div>' +
                 '</div>' +
               '</div>' +
-              '<div class="preview-law"><strong>Change one prompt, change the org-chart:</strong> No hardcoded planner/worker DAGs to fork or rewrite.</div>'
+              '<div class="preview-law"><strong>No fixed hierarchy ≠ no hierarchy:</strong> Agents grant and revoke lifecycle access (<code>mercury self grant</code> / <code>revoke</code>) to form their own trees — or run flat as peers.</div>'
           }
         ],
 
@@ -1776,7 +1776,7 @@
             lang: 'sh',
             kicker: 'UNIX Primitives for Agents',
             badge: '0 PIDs while waiting',
-            caption: 'Five composable primitives replace rigid orchestration frameworks: exclusive leases, CAS state, unbiased cold spawn, $0 watches, and cryptographic sign-off.',
+            caption: 'Five composable primitives replace rigid orchestration frameworks — and agents can grant or revoke lifecycle access (mercury self grant / revoke) to build their own hierarchies or work flat as peers.',
             code:
 '# 1. Lock src/billing/ for 30m (deadlocks refused; waiters queue FIFO)\n' +
 'mercury claim "Patch & verify billing webhook" -x -p src/billing/\n\n' +
@@ -2196,7 +2196,7 @@
             scope: 'agents · self · human · status',
             items: [
               ['mercury agents spawn', 'mercury_agents_spawn', 'mercury agents spawn codex --effort high --handoff none --task "..."', 'Cold spawn on any enrolled provider (--handoff none), remote --on <box>, or --key <vault> --budget <usd>.'],
-              ['mercury self', 'mercury_self[_set|_retire]', 'mercury self compact | mercury self lower-access', 'Context rollover on the same permanent address plus voluntary privilege drop.'],
+              ['mercury self', 'mercury_self[_set|_retire]', 'mercury self grant <peer> | revoke <peer> | compact | lower-access', 'Grant/revoke lifecycle access (create or dissolve hierarchies on the fly), compact context, or drop OS access.'],
               ['mercury human decide', 'mercury_human_ask(decide)', 'mercury human decide "Ship Friday?" --option "Yes" --option "Hold"', 'Out-of-band multiple-choice guidance routed to the owner (never authorizes commands).'],
               ['mercury human authorize', 'mercury_human_ask(authorize)', 'mercury human authorize --command --title "Tag v1" "git tag v1.0"', 'Tap-only cryptographic action approval executable once via mercury human run <ap-id>.'],
               ['mercury status', 'mercury_status', 'mercury status [<any-id>]', 'Universal vital signs, USD spend, open waits, and ID inspection.']

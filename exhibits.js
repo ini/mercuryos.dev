@@ -32,10 +32,27 @@
         muted: '#7a98ab',
         pin: '#1d3949',
         pinActive: '#0077b2',
-        heatZero: 'rgba(7, 30, 43, 0.045)',
-        heatRGB: [0, 119, 178],
-        heatHot: '#062c44',
-        sleepBand: 'rgba(7, 30, 43, 0.09)',
+        heatLevels: ['#eef4f8', '#96d8f2', '#34aee2', '#0072ab', '#043452'],
+        heatHot: '#043452',
+        heatZero: '#eef4f8',
+        sleepStroke: 'rgba(7, 30, 43, 0.28)',
+        cut: '#c94032',
+        cutBg: 'rgba(201, 64, 50, 0.11)',
+        ok: '#0e8268',
+        okBg: 'rgba(14, 130, 104, 0.10)',
+        pageBg: '#ffffff',
+        pageBorder: 'rgba(0, 119, 178, 0.38)',
+        pageLine: 'rgba(7, 30, 43, 0.24)',
+        pageGhostBg: 'rgba(7, 30, 43, 0.032)',
+        pageGhostBorder: 'rgba(7, 30, 43, 0.14)',
+        pageGhostLine: 'rgba(7, 30, 43, 0.09)',
+        providers: {
+          claude: '#c45d36',
+          codex: '#0086b3',
+          opencode: '#5b56b3',
+          antigravity: '#168764',
+          chatgpt: '#6c7d8a',
+        },
       };
     }
     return {
@@ -59,10 +76,27 @@
       muted: '#5e7a8c',
       pin: '#91a6b2',
       pinActive: '#dcfaff',
-      heatZero: 'rgba(213, 242, 255, 0.035)',
-      heatRGB: [25, 195, 240],
-      heatHot: '#ffffff',
-      sleepBand: 'rgba(213, 242, 255, 0.07)',
+      heatLevels: ['rgba(180, 224, 248, 0.035)', '#0c4966', '#0e83ad', '#19c3f0', '#ebfbff'],
+      heatHot: '#ebfbff',
+      heatZero: 'rgba(180, 224, 248, 0.035)',
+      sleepStroke: 'rgba(213, 242, 255, 0.34)',
+      cut: '#ff6e5e',
+      cutBg: 'rgba(255, 110, 94, 0.16)',
+      ok: '#3fd1a8',
+      okBg: 'rgba(63, 209, 168, 0.14)',
+      pageBg: 'rgba(13, 46, 64, 0.90)',
+      pageBorder: 'rgba(134, 236, 255, 0.44)',
+      pageLine: 'rgba(220, 246, 255, 0.36)',
+      pageGhostBg: 'rgba(213, 242, 255, 0.025)',
+      pageGhostBorder: 'rgba(213, 242, 255, 0.13)',
+      pageGhostLine: 'rgba(213, 242, 255, 0.08)',
+      providers: {
+        claude: '#eb8b63',
+        codex: '#25cbf0',
+        opencode: '#9591f2',
+        antigravity: '#3fd1a1',
+        chatgpt: '#9eb2c0',
+      },
     };
   }
 
@@ -89,6 +123,17 @@
     let playTimer = null;
     let scrubDay = landmarks[selectedIdx] ? landmarks[selectedIdx].day : 8;
 
+    let hoverCell = null; // { d, hr }
+    let clockGeom = null;
+
+    function heatColor(v, P) {
+      if (v <= 0) return P.heatLevels[0];
+      if (v <= 4) return P.heatLevels[1];
+      if (v <= 19) return P.heatLevels[2];
+      if (v <= 79) return P.heatLevels[3];
+      return P.heatLevels[4];
+    }
+
     function drawClock(canvas) {
       if (!canvas || !punch || !punch.grid_120x24) return;
       const P = palette();
@@ -114,32 +159,31 @@
       const ph = h - padT - padB;
       const cw = pw / days;
       const ch = ph / 24;
+      clockGeom = { padL, padT, cw, ch, days };
 
-      // Subtle highlight behind Week 1 NY sleep window (days 0..6, hours 03..14 UTC)
-      ctx.fillStyle = P.sleepBand;
-      ctx.fillRect(padL, padT + 3 * ch, 7 * cw, 12 * ch);
-
-      // Draw 120 x 24 heatmap cells (log-scaled for instant legibility across 1..314/hr)
-      const [r, g, b] = P.heatRGB;
-      const maxLog = Math.log1p(60);
+      // Draw 120 x 24 GitHub-style cells (strictly monotonic 5-step luminance: 0 is always quietest)
+      const gap = narrow ? 0.6 : 1.0;
       for (let d = 0; d < days; d++) {
         const row = grid[d];
         const x = padL + d * cw;
         for (let hr = 0; hr < 24; hr++) {
           const v = row[hr] || 0;
           const y = padT + hr * ch;
-          if (v === 0) {
-            ctx.fillStyle = P.heatZero;
-          } else if (v >= 80) {
-            ctx.fillStyle = P.heatHot;
-          } else {
-            const norm = Math.min(1, Math.log1p(v) / maxLog);
-            const alpha = 0.18 + norm * 0.80;
-            ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
-          }
-          ctx.fillRect(x + 0.35, y + 0.35, Math.max(1.2, cw - 0.7), Math.max(1.2, ch - 0.7));
+          ctx.fillStyle = heatColor(v, P);
+          const rw = Math.max(1.2, cw - gap);
+          const rh = Math.max(1.2, ch - gap);
+          ctx.fillRect(x + gap * 0.5, y + gap * 0.5, rw, rh);
         }
       }
+
+      // Outline-only dashed bracket around Week 1 NY sleep hours (zero fill so empty cells never darken)
+      ctx.save();
+      ctx.strokeStyle = P.sleepStroke;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 2]);
+      ctx.strokeRect(padL + 0.5, padT + 3 * ch + 0.5, 7 * cw - 1, 12 * ch - 1);
+      ctx.setLineDash([]);
+      ctx.restore();
 
       // Day 8 vertical ignition line (Sept 7, 17:07:30 UTC)
       const xDay8 = padL + 7 * cw;
@@ -165,7 +209,7 @@
       ctx.strokeStyle = P.pinActive;
       ctx.lineWidth = 1.6;
       ctx.stroke();
-      if (!narrow) {
+      if (!narrow && !hoverCell) {
         const lbl = 'Oct 6 · 314 commits in 1 hr (1 every 11.5s)';
         ctx.font = '500 10.5px Geist, system-ui, sans-serif';
         const tw = ctx.measureText(lbl).width;
@@ -173,7 +217,7 @@
         const by = yHr21 - 9;
         const bw = tw + 14;
         const bh = 18;
-        ctx.fillStyle = isLight() ? 'rgba(248, 252, 255, 0.94)' : 'rgba(4, 17, 26, 0.90)';
+        ctx.fillStyle = isLight() ? 'rgba(255, 255, 255, 0.96)' : 'rgba(4, 17, 26, 0.92)';
         ctx.strokeStyle = P.rule;
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -183,6 +227,38 @@
         ctx.fillStyle = P.ink;
         ctx.textAlign = 'left';
         ctx.fillText(lbl, bx + 7, yHr21 + 3.5);
+      }
+
+      // Hover cell highlight + live GitHub-style tooltip
+      if (hoverCell) {
+        const { d, hr } = hoverCell;
+        const v = (grid[d] && grid[d][hr]) || 0;
+        const hx = padL + d * cw;
+        const hy = padT + hr * ch;
+        ctx.strokeStyle = P.ink;
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(hx, hy, cw, ch);
+
+        const dt = daily[d] ? daily[d].date : `Day ${d + 1}`;
+        const hStr = String(hr).padStart(2, '0') + ':00 UTC';
+        const pace = v >= 60 ? ` (1 every ${(3600 / v).toFixed(1)}s)` : '';
+        const tLbl = `${dt} · ${hStr} · ${v} commit${v === 1 ? '' : 's'}${pace}`;
+        ctx.font = '500 10.5px "Geist Mono", monospace';
+        const tw = ctx.measureText(tLbl).width;
+        const bw = tw + 16;
+        const bh = 22;
+        const bx = Math.min(w - padR - bw, Math.max(padL, hx + cw * 0.5 - bw * 0.5));
+        const by = hy > padT + 30 ? hy - bh - 6 : hy + ch + 6;
+        ctx.fillStyle = isLight() ? 'rgba(255, 255, 255, 0.97)' : 'rgba(4, 17, 26, 0.95)';
+        ctx.strokeStyle = P.pinActive;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = P.ink;
+        ctx.textAlign = 'left';
+        ctx.fillText(tLbl, bx + 8, by + 14.5);
       }
       ctx.restore();
 
@@ -306,14 +382,14 @@
 
       const callouts = viewMode === 'code'
         ? [
-            { day: 90,  text: 'Nov 28 · mercury-core split', align: 'right',  dy: 16, col: P.blue },
-            { day: 100, text: 'Dec 8 · -648,286 lines', align: 'right',  dy: 30, col: P.red },
+            { day: 90,  text: 'Nov 28 · mercury-core split', align: 'right',  dy: 14, col: P.blue },
+            { day: 100, text: 'Dec 8 · -648,286 lines', align: 'left',   dy: 28, col: P.red },
           ]
         : [
-            { day: 1,   text: 'Aug 31 · 264 KB', align: 'left',   dy: 16, col: P.ink2 },
-            { day: 53,  text: 'Oct 22 · README 58,596w -> 1,103w', align: 'center', dy: 16, col: P.amber },
-            { day: 66,  text: 'Nov 4 · -80k ChatGPT browser code', align: 'center', dy: 30, col: P.ink2 },
-            { day: 100, text: 'Dec 8 · Patchers -> 0 KB', align: 'right',  dy: 16, col: P.red },
+            { day: 1,   text: 'Aug 31 · 264 KB', align: 'left',   dy: 14, col: P.ink2 },
+            { day: 53,  text: 'Oct 22 · README 58,596 -> 1,103 words', align: 'center', dy: 14, col: P.amber },
+            { day: 66,  text: 'Nov 4 · -80k ChatGPT browser code', align: 'center', dy: 28, col: P.ink2 },
+            { day: 100, text: 'Dec 8 · Patchers -> 0 KB', align: 'right',  dy: 14, col: P.red },
           ];
 
       if (!narrow) {
@@ -416,9 +492,11 @@
 
       const legend = isClock
         ? [
-            [P.heatZero, '0 commits/hr'],
-            [P.blue, 'Active hour'],
-            [P.heatHot, '80–314 commits/hr'],
+            [P.heatLevels[0], '0'],
+            [P.heatLevels[1], '1–4'],
+            [P.heatLevels[2], '5–19'],
+            [P.heatLevels[3], '20–79'],
+            [P.heatLevels[4], '80–314'],
           ]
         : viewMode === 'code'
           ? [
@@ -436,7 +514,7 @@
       root.innerHTML = `
         <div class="nyt-fig-head">
           <div>
-            <div class="nyt-fig-kicker">Graphic 1 · The 24-Hour Git Clock &amp; 120-Day Seismograph</div>
+            <div class="nyt-fig-kicker">Figure 1 · The 24-Hour Git Clock &amp; 120-Day Seismograph</div>
             <h3 class="nyt-fig-title">${title}</h3>
             <p class="nyt-fig-deck">${deck}</p>
           </div>
@@ -450,9 +528,10 @@
           </div>
         </div>
 
-        <div class="nyt-legend-row">
+        <div class="nyt-legend-row${isClock ? ' is-scale' : ''}">
+          ${isClock ? '<span class="nyt-legend-cap">Commits per hour</span>' : ''}
           ${legend.map(([col, txt]) => `<span><i style="background:${col};border:1px solid ${P.rule}"></i>${txt}</span>`).join('')}
-          <span class="nyt-legend-readout mono">${isClock ? 'Same 03:00–14:59 UTC window · Week 1: 4 commits · After Day 7: 8,481 commits (40.5%)' : (dayRow ? `Day ${dayRow.day}/120 · ${dayRow.date} · ${dayRow.commits > 0 ? dayRow.commits + ' commits' : dayRow.cumulative.toLocaleString() + ' total'}` : '')}</span>
+          <span class="nyt-legend-readout mono">${isClock ? '03:00–14:59 UTC · Week 1: 4 commits · After Day 7: 8,481 (40.5%)' : (dayRow ? `Day ${dayRow.day}/120 · ${dayRow.date} · ${dayRow.commits > 0 ? dayRow.commits + ' commits' : dayRow.cumulative.toLocaleString() + ' total'}` : '')}</span>
         </div>
 
         <div class="nyt-canvas-box">
@@ -470,7 +549,7 @@
           ${lm ? `
             <div class="nyt-callout-note">
               <div class="nyt-callout-top">
-                <strong>Day ${lm.day} (${lm.date}) — ${escapeHtml(lm.title)}</strong>
+                <strong>Day ${lm.day} (${lm.date}) · ${escapeHtml(lm.title)}</strong>
                 <span class="mono nyt-callout-stat">${escapeHtml(lm.stat)}</span>
               </div>
               <p>${escapeHtml(lm.detail)}</p>
@@ -481,7 +560,7 @@
             <div>
               <span class="nyt-fact-k">Week 1 (Aug 31 – Sep 6)</span>
               <div class="nyt-big-num mono">4 commits</div>
-              <p>Landed between 03:00 and 14:59 UTC all week. Sixty linear commits, zero merges — a human sleep schedule.</p>
+              <p>Landed between 03:00 and 14:59 UTC all week. Sixty linear commits, zero merges: a human sleep schedule.</p>
             </div>
             <div>
               <span class="nyt-fact-k">Peak Hour (Oct 6 · 21:00 UTC)</span>
@@ -502,6 +581,25 @@
       const canvas = root.querySelector('#nyt-sleep-canvas');
       if (isClock) {
         drawClock(canvas);
+        if (canvas) {
+          canvas.addEventListener('mousemove', (e) => {
+            if (!clockGeom) return;
+            const r = canvas.getBoundingClientRect();
+            const d = Math.floor((e.clientX - r.left - clockGeom.padL) / clockGeom.cw);
+            const hr = Math.floor((e.clientY - r.top - clockGeom.padT) / clockGeom.ch);
+            const next = (d >= 0 && d < clockGeom.days && hr >= 0 && hr < 24) ? { d, hr } : null;
+            if ((!next && hoverCell) || (next && (!hoverCell || hoverCell.d !== next.d || hoverCell.hr !== next.hr))) {
+              hoverCell = next;
+              drawClock(canvas);
+            }
+          });
+          canvas.addEventListener('mouseleave', () => {
+            if (hoverCell) {
+              hoverCell = null;
+              drawClock(canvas);
+            }
+          });
+        }
       } else {
         drawSeismo(canvas);
         if (canvas) {
@@ -577,24 +675,90 @@
   }
 
   /* =========================================================================
-     GRAPHIC 2 — Codex's Silent 32,768-Byte Guillotine on AGENTS.md
-     Plots all 12 real milestone snapshots across 625 edits alongside the literal
-     mid-word cut at byte 32,768 ("## Live tests against hosted servi|ces").
+     FIGURE 2 — Why Prompt Rules Fail (47-Page Manuscript Spread)
+     Renders the Nov 28 peak AGENTS.md (23,637 words = 47 essay pages at 500
+     words/page) as miniature document pages, showing the literal mid-word cut
+     on Page 11 ("...hosted servi|ces") and real safety rules silently dropped
+     on Pages 14, 32, 35, and 46.
      ========================================================================= */
-  function initGraphicGuillotine(forensics) {
+  const NOV28_PAGE_TITLES = [
+    'Mercury the repository vs. Mercury the product',
+    'New vendor releases & working on Mercury',
+    'Running the test suite',
+    'Cleaning up temp directories & live test scripts',
+    'Test isolation & resource bounds',
+    'Platform test matrix',
+    'macOS parity & choosing model effort',
+    'Running large multi-agent changes',
+    'Coordinating work across branches',
+    'Agent handoffs & review rules',
+    'Live tests against hosted servi|ces',
+    'Trying a change before it is live',
+    'Never install from a worktree',
+    'Root commands go to the person',
+    'Client code goes live on merge',
+    'Node version, shell umask & memory bounds',
+    'Running client commands through hooks',
+    'Archive finished helpers; keep wake path fast',
+    'Hold new jobs before installing a core update',
+    'Measured limits for update jobs',
+    'Clearing refused build caches & file watches',
+    'When agents miss the guide & design rules',
+    'Never say "session" in user-facing screens',
+    'User-facing terminology (agent, conversation)',
+    'User-facing copy & error-message clarity',
+    'Keeping docs synced with code & repo layout',
+    'Core wire protocol: the server names no client',
+    'Mercury fits the agents a person already runs',
+    'Hooks stay fast, local, and non-blocking',
+    'Provider module layout & resume contracts',
+    'How messages & approvals reach every screen',
+    'Work in a git worktree, not in the shared checkout',
+    'Clean up after yourself; install only from main',
+    'Test invariants, not aesthetic choices',
+    'Put repository rules here, not in your client\'s memory',
+    'Updater isolation & private home directories',
+    'Safe merges while update jobs run',
+    'Update checks separate from unit tests',
+    'A calm status is not evidence that work happened',
+    'Editor & panel build generation matching',
+    'Find out which program answered before blaming a build',
+    'How Mercury reaches agents across providers',
+    'Agent addressing & channel delivery',
+    'What the agent receives (mercury inbox)',
+    'The stop check before ending a turn',
+    'Questions and approvals (asking the human)',
+    'Approval delivery & audit trails',
+  ];
+
+  const PINNED_DROPPED_PAGES = { 14: true, 32: true, 35: true, 46: true };
+
+  function initGraphicGuillotine() {
     const root = document.getElementById('nyt-fig-guillotine');
-    const data = forensics && forensics.agents_md;
-    if (!root || !data || !data.curve || !data.curve.length) return;
+    if (!root) return;
 
-    let blade = 'codex'; // 'codex' | 'antigravity' | 'carriers'
+    let mode = 'codex'; // 'codex' | 'antigravity' | 'enforced'
+    let hoverPage = null; // 1..47
+    let pageRects = [];
 
-    function drawCurve(canvas) {
+    function drawPages(canvas) {
       if (!canvas) return;
       const P = palette();
       const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(260, rect.width);
-      const h = 236;
+      const w = Math.max(300, rect.width);
+      const narrow = w < 620;
+      const cols = narrow ? 8 : 12;
+      const rows = Math.ceil(47 / cols);
+      const padX = narrow ? 10 : 18;
+      const padT = mode === 'enforced' ? 16 : 46;
+      const padB = 14;
+      const gapX = narrow ? 6 : 9;
+      const gapY = narrow ? 8 : 11;
+      const cellW = (w - padX * 2 - gapX * (cols - 1)) / cols;
+      const cellH = Math.min(narrow ? 48 : 66, Math.max(38, cellW * 1.18));
+      const h = Math.round(padT + rows * cellH + (rows - 1) * gapY + padB);
+
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       canvas.style.height = h + 'px';
@@ -602,376 +766,425 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      const pts = data.curve;
-      const padL = 44;
-      const padR = 14;
-      const padT = 40;
-      const padB = 34;
-      const pw = w - padL - padR;
-      const ph = h - padT - padB;
-      const maxB = 160000;
-      const capB = blade === 'antigravity' ? 24000 : 32768;
+      const cutPage = mode === 'codex' ? 11 : mode === 'antigravity' ? 8 : 0;
+      const cutFrac = mode === 'codex' ? 0.29 : 0.46;
+      const keptPages = 9;
 
-      // Calendar-proportional X spacing (Aug 31 -> Dec 29) with tiny +0.6d offset for same-day before/after cliffs
-      const tStart = Date.parse('2026-08-31T00:00:00Z');
-      const tEnd = Date.parse('2026-12-29T00:00:00Z');
-      const dayOffsets = pts.map((p, i) => {
-        const d = (Date.parse(p.date + 'T00:00:00Z') - tStart) / 86400000;
-        const samePrev = i > 0 && pts[i - 1].date === p.date;
-        return d + (samePrev ? 0.65 : 0);
-      });
-      const totalSpan = (tEnd - tStart) / 86400000 + 0.65;
-      const xAt = (i) => padL + (dayOffsets[i] / totalSpan) * pw;
-      const yAt = (bytes) => padT + ph - (Math.min(maxB, bytes) / maxB) * ph;
+      pageRects = [];
 
-      // Gridlines
-      ctx.strokeStyle = P.grid;
-      ctx.lineWidth = 1;
-      ctx.font = '10px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink3;
-      ctx.textAlign = 'right';
-      [0, 50000, 100000, 150000].forEach((b) => {
-        const y = yAt(b);
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(w - padR, y);
-        ctx.stroke();
-        ctx.fillText(b === 0 ? '0 KB' : Math.round(b / 1000) + ' KB', padL - 6, y + 3);
-      });
-
-      // Invisible region above blade shaded softly
-      const yCap = yAt(capB);
-      if (blade !== 'carriers') {
-        ctx.fillStyle = P.heatZero;
-        ctx.fillRect(padL, padT, pw, Math.max(0, yCap - padT));
+      function drawTextLines(x, y, pw, ph, color, headColor) {
+        const lx = x + 6;
+        const lw = pw - 12;
+        if (lw < 10) return;
+        ctx.fillStyle = headColor;
+        ctx.fillRect(lx, y + 16, lw * 0.62, 2.2);
+        ctx.fillStyle = color;
+        const ratios = [0.94, 0.86, 0.96, 0.78, 0.90, 0.64];
+        const startY = y + 22;
+        const step = Math.max(4.5, (ph - 27) / ratios.length);
+        for (let k = 0; k < ratios.length; k++) {
+          const ly = startY + k * step;
+          if (ly + 2 > y + ph - 4) break;
+          ctx.fillRect(lx, ly, lw * ratios[k], 1.7);
+        }
       }
 
-      // Area & line for AGENTS.md byte size
-      ctx.beginPath();
-      pts.forEach((p, i) => {
-        const x = xAt(i), y = yAt(p.bytes);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.lineTo(xAt(pts.length - 1), padT + ph);
-      ctx.lineTo(xAt(0), padT + ph);
-      ctx.closePath();
-      ctx.fillStyle = P.blueFill;
-      ctx.fill();
+      let cutGeom = null;
 
-      ctx.beginPath();
-      pts.forEach((p, i) => {
-        const x = xAt(i), y = yAt(p.bytes);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.strokeStyle = P.blue;
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      for (let i = 0; i < 47; i++) {
+        const pageNum = i + 1;
+        const c = i % cols;
+        const r = Math.floor(i / cols);
+        const x = padX + c * (cellW + gapX);
+        const y = padT + r * (cellH + gapY);
+        pageRects.push({ pageNum, x, y, w: cellW, h: cellH });
 
-      // Blade line + pill badge in open sky (zero curve overlap, zero mobile right-edge clip)
-      const narrowG = w < 410;
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(padL, yCap);
-      ctx.lineTo(w - padR, yCap);
-      ctx.strokeStyle = blade === 'carriers' ? P.teal : P.red;
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([4, 4]);
-      ctx.stroke();
-      ctx.setLineDash([]);
+        const isHovered = hoverPage === pageNum;
+        const isPinned = mode !== 'enforced' && PINNED_DROPPED_PAGES[pageNum];
 
-      ctx.font = '500 10.2px Geist, system-ui, sans-serif';
-      const capLbl = blade === 'antigravity'
-        ? (narrowG ? 'Antigravity · 24 KB (84% cut off at peak)' : 'Antigravity cap · 24,000 B (83.8% cut off at peak)')
-        : blade === 'codex'
-          ? (narrowG ? 'Codex · 32.8 KB (78% cut off at peak)' : 'Codex silent blade · 32,768 B (78% cut off at peak)')
-          : (narrowG ? 'CI cap · 32,768 B (actual 30,487 B)' : 'CI ceiling · 32,768 B (actual: 30,487 B)');
-      const ctw = ctx.measureText(capLbl).width;
-      const pillW = Math.min(pw - 4, ctw + 14);
-      const pillX = padL;
-      const pillY = 6;
-      ctx.fillStyle = isLight() ? 'rgba(248, 252, 255, 0.94)' : 'rgba(4, 17, 26, 0.90)';
-      ctx.strokeStyle = blade === 'carriers' ? P.teal : P.rule;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(pillX, pillY, pillW, 20, 10);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = blade === 'carriers' ? P.teal : P.ink;
-      ctx.textAlign = 'left';
-      ctx.fillText(capLbl, pillX + 7, pillY + 13.5);
-      ctx.restore();
+        if (mode === 'enforced') {
+          if (pageNum <= keptPages) {
+            ctx.fillStyle = P.pageBg;
+            ctx.strokeStyle = isHovered ? P.ink : P.ok;
+            ctx.lineWidth = isHovered ? 1.8 : 1.25;
+            ctx.beginPath();
+            ctx.roundRect(x, y, cellW, cellH, 4.5);
+            ctx.fill();
+            ctx.stroke();
 
-      // Key points
-      pts.forEach((p, i) => {
-        const x = xAt(i), y = yAt(p.bytes);
-        const hi = (i === 6 || i === 9 || i === 10 || i === 11);
+            ctx.fillStyle = P.ok;
+            ctx.fillRect(x + 1, y + 1, cellW - 2, 3);
+
+            drawTextLines(x, y, cellW, cellH, P.pageLine, P.ok);
+
+            ctx.font = '600 9px "Geist Mono", monospace';
+            ctx.fillStyle = P.ok;
+            ctx.textAlign = 'left';
+            ctx.fillText(String(pageNum), x + 5, y + 13);
+          } else {
+            ctx.save();
+            ctx.setLineDash([2.5, 3]);
+            ctx.strokeStyle = isHovered ? P.ink3 : P.pageGhostBorder;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(x, y, cellW, cellH, 4.5);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = '500 8.5px "Geist Mono", monospace';
+            ctx.fillStyle = P.pageGhostLine;
+            ctx.textAlign = 'left';
+            ctx.fillText(String(pageNum), x + 5, y + 12);
+            ctx.restore();
+          }
+          continue;
+        }
+
+        if (pageNum < cutPage) {
+          ctx.fillStyle = P.pageBg;
+          ctx.strokeStyle = isHovered ? P.ink : P.pageBorder;
+          ctx.lineWidth = isHovered ? 1.8 : 1.2;
+          ctx.beginPath();
+          ctx.roundRect(x, y, cellW, cellH, 4.5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = P.blue;
+          ctx.fillRect(x + 1, y + 1, cellW - 2, 3);
+
+          drawTextLines(x, y, cellW, cellH, P.pageLine, P.blue);
+
+          ctx.font = '600 9px "Geist Mono", monospace';
+          ctx.fillStyle = P.blue;
+          ctx.textAlign = 'left';
+          ctx.fillText(String(pageNum), x + 5, y + 13);
+        } else if (pageNum === cutPage) {
+          const cutY = y + Math.round(cellH * cutFrac);
+          cutGeom = { x, y, cellW, cellH, cutY, pageNum };
+
+          ctx.fillStyle = P.pageGhostBg;
+          ctx.strokeStyle = P.cut;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(x, y, cellW, cellH, 4.5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x - 1, y - 1, cellW + 2, cutY - y + 1);
+          ctx.clip();
+          ctx.fillStyle = P.pageBg;
+          ctx.beginPath();
+          ctx.roundRect(x, y, cellW, cellH, 4.5);
+          ctx.fill();
+          ctx.fillStyle = P.blue;
+          ctx.fillRect(x + 1, y + 1, cellW - 2, 3);
+          drawTextLines(x, y, cellW, cellH, P.pageLine, P.blue);
+          ctx.restore();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x, cutY, cellW, y + cellH - cutY);
+          ctx.clip();
+          ctx.fillStyle = P.cutBg;
+          ctx.fillRect(x, cutY, cellW, y + cellH - cutY);
+          drawTextLines(x, y, cellW, cellH, P.pageGhostLine, P.pageGhostLine);
+          ctx.restore();
+
+          ctx.save();
+          ctx.strokeStyle = P.cut;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(x - 4, cutY);
+          ctx.lineTo(x + cellW + 4, cutY);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.font = '600 9px "Geist Mono", monospace';
+          ctx.fillStyle = P.cut;
+          ctx.textAlign = 'left';
+          ctx.fillText(String(pageNum), x + 5, y + 13);
+        } else {
+          ctx.save();
+          ctx.fillStyle = isPinned ? P.cutBg : P.pageGhostBg;
+          ctx.strokeStyle = isHovered ? P.ink : (isPinned ? P.cut : P.pageGhostBorder);
+          ctx.lineWidth = isHovered ? 1.8 : (isPinned ? 1.25 : 1);
+          if (!isPinned && !isHovered) ctx.setLineDash([2.5, 2.5]);
+          ctx.beginPath();
+          ctx.roundRect(x, y, cellW, cellH, 4.5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = P.pageGhostLine;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(x + 6, y + cellH - 6);
+          ctx.lineTo(x + cellW - 6, y + 16);
+          ctx.stroke();
+
+          drawTextLines(x, y, cellW, cellH, P.pageGhostLine, P.pageGhostLine);
+
+          ctx.font = (isPinned ? '700' : '500') + ' 9px "Geist Mono", monospace';
+          ctx.fillStyle = isPinned ? P.cut : P.ink3;
+          ctx.textAlign = 'left';
+          ctx.fillText(String(pageNum), x + 5, y + 13);
+
+          if (isPinned) {
+            ctx.beginPath();
+            ctx.arc(x + cellW - 8, y + 9.5, 3, 0, Math.PI * 2);
+            ctx.fillStyle = P.cut;
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      if (cutGeom) {
+        const lbl = mode === 'codex'
+          ? (narrow ? 'Cut mid-word p.11 ("servi|ces")' : 'Cut mid-word on Page 11 ("...hosted servi|ces") · zero warning')
+          : (narrow ? 'Cut on p.8 (word 3,731)' : 'Cut on Page 8 (word 3,731) · 24,000-character limit');
+        ctx.save();
+        ctx.font = '600 11px Geist, system-ui, sans-serif';
+        const tw = ctx.measureText(lbl).width;
+        const bw = Math.min(w - padX * 2, tw + 20);
+        const bh = 24;
+        const anchorX = cutGeom.x + cutGeom.cellW * 0.5;
+        const bx = Math.min(w - padX - bw, Math.max(padX, anchorX - bw * 0.5));
+        const by = 8;
+
         ctx.beginPath();
-        ctx.arc(x, y, hi ? 4 : 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = (i === 11 && blade === 'carriers') ? P.teal : (p.bytes > capB ? P.red : P.blue);
+        ctx.moveTo(anchorX, by + bh);
+        ctx.lineTo(anchorX, cutGeom.y - 2);
+        ctx.strokeStyle = P.cut;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = isLight() ? '#fff6f5' : 'rgba(42, 16, 18, 0.94)';
+        ctx.strokeStyle = P.cut;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 12);
         ctx.fill();
-      });
+        ctx.stroke();
 
-      // Peak label (placed cleanly left of the Day-90 Nov 28 peak dot so it never clips the right edge)
-      ctx.font = '500 10.5px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink;
-      ctx.textAlign = 'right';
-      ctx.fillText(narrowG ? '148.6 KB' : 'Nov 28 · 148.6 KB', xAt(6) - 8, yAt(pts[6].bytes) + 4);
+        ctx.fillStyle = P.cut;
+        ctx.textAlign = 'center';
+        ctx.fillText(lbl, bx + bw * 0.5, by + 15.5);
+        ctx.restore();
+      }
 
-      // X-axis labels (spaced cleanly on calendar scale; Nov 28 is already labeled at the peak dot)
-      ctx.font = '10px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink3;
-      ctx.textAlign = 'left';
-      ctx.fillText(narrowG ? 'Aug 31' : 'Aug 31 (1.5 KB)', padL, h - 10);
-      ctx.textAlign = 'center';
-      ctx.fillText('Oct 30', padL + (60 / totalSpan) * pw, h - 10);
-      ctx.textAlign = 'right';
-      ctx.fillText(narrowG ? 'Dec 29' : 'Dec 29 (30.5 KB)', w - padR, h - 10);
+      if (mode === 'enforced' && !narrow) {
+        const bText = '38 pages of prose deleted · replaced by OS sandboxes, kernel identity & CI checks';
+        ctx.save();
+        ctx.font = '600 12px Geist, system-ui, sans-serif';
+        const tw = ctx.measureText(bText).width;
+        const bw = Math.min(w - padX * 2 - 20, tw + 28);
+        const bh = 30;
+        const bx = (w - bw) * 0.5;
+        const by = padT + (cellH + gapY) * 2 + (cellH - bh) * 0.5;
+        ctx.fillStyle = isLight() ? 'rgba(255, 255, 255, 0.95)' : 'rgba(6, 28, 38, 0.94)';
+        ctx.strokeStyle = P.ok;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 15);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = P.ok;
+        ctx.textAlign = 'center';
+        ctx.fillText(bText, bx + bw * 0.5, by + 19);
+        ctx.restore();
+      }
+
+      if (hoverPage !== null) {
+        const pr = pageRects[hoverPage - 1];
+        if (pr) {
+          const title = NOV28_PAGE_TITLES[hoverPage - 1] || '';
+          let status = '';
+          let accent = P.blue;
+          if (mode === 'enforced') {
+            status = hoverPage <= keptPages ? 'READ (100%)' : 'DELETED -> ENFORCED IN CODE';
+            accent = P.ok;
+          } else if (hoverPage < cutPage) {
+            status = mode === 'codex' ? 'READ BY CODEX' : 'READ BY ANTIGRAVITY';
+            accent = P.blue;
+          } else if (hoverPage === cutPage) {
+            status = 'CUT MID-PAGE';
+            accent = P.cut;
+          } else {
+            status = 'SILENTLY DROPPED';
+            accent = P.cut;
+          }
+          const tLbl = mode === 'enforced' && hoverPage > keptPages
+            ? `Page ${hoverPage} · ${status}`
+            : `Page ${hoverPage} · ${status} · ${title}`;
+          ctx.save();
+          ctx.font = '500 10.5px "Geist Mono", monospace';
+          const tw = ctx.measureText(tLbl).width;
+          const bw = Math.min(w - 16, tw + 18);
+          const bh = 24;
+          const bx = Math.min(w - 8 - bw, Math.max(8, pr.x + pr.w * 0.5 - bw * 0.5));
+          const by = pr.y > bh + 12 ? pr.y - bh - 6 : pr.y + pr.h + 6;
+          ctx.fillStyle = isLight() ? 'rgba(255, 255, 255, 0.98)' : 'rgba(4, 17, 26, 0.96)';
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, bw, bh, 7);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = P.ink;
+          ctx.textAlign = 'left';
+          ctx.fillText(tLbl, bx + 9, by + 15.5, bw - 18);
+          ctx.restore();
+        }
+      }
     }
 
     function render() {
-      const docHtml = blade === 'codex'
+      const P = palette();
+      const isEnforced = mode === 'enforced';
+
+      const legendHtml = isEnforced
         ? `
-          <div class="nyt-guil-doc-head">
-            <span>AGENTS.md · Nov 28 peak (148,594 B)</span>
-            <span>Line 521 / 2,304</span>
-          </div>
-          <div class="nyt-guil-seen">[... 519 lines of accumulated repo rules ...]
-
-## Live tests against hosted <span class="nyt-guil-chop">servi</span></div>
-          <div class="nyt-guil-blade">BYTE 32,768 · CODEX SILENTLY CUTS HERE</div>
-          <div class="nyt-guil-ghost">ces
-
-These rules are for developing Mercury. They do not belong in the agent guide...
-[... 1,783 lines / 115,826 bytes silently omitted with zero warning to the model ...]
-Line 2,280: Newer postmortem rules still being appended at the bottom...</div>
-          <div class="nyt-guil-stat-bar">
-            <span>Read by Codex: <strong>22.0%</strong> (32,768 B)</span>
-            <span>Silently cut off: <strong>78.0%</strong> (1,783 lines)</span>
+          <div class="nyt-legend-row is-scale">
+            <span class="nyt-legend-cap">Dec 29 rulebook (9 pages)</span>
+            <span><i style="background:${P.ok};border:1px solid ${P.ok}"></i>Read by agent (100%)</span>
+            <span><i style="background:transparent;border:1px dashed ${P.ink3}"></i>Deleted prose (enforced in code)</span>
+            <span class="nyt-legend-readout mono">4,388 words (9 pages) · 38 pages replaced by OS &amp; CI checks</span>
           </div>
         `
-        : blade === 'antigravity'
-          ? `
-            <div class="nyt-guil-doc-head">
-              <span>AGENTS.md · Nov 28 peak (148,594 B)</span>
-              <span>Line 388 / 2,304</span>
-            </div>
-            <div class="nyt-guil-seen">[... 387 lines of accumulated repo rules ...]
-... authorization scope, pending decisions,
-approval ids, and handoff contracts ...</div>
-            <div class="nyt-guil-blade">BYTE 24,000 · ANTIGRAVITY TRUNCATION CAP</div>
-            <div class="nyt-guil-ghost">[... 1,916 lines / 124,594 bytes truncated before model context ...]
-Line 1,400: Incident postmortems appended after every collision...
-Line 2,280: Rules drafted 124 KB past the context ceiling...</div>
-            <div class="nyt-guil-stat-bar">
-              <span>Read by Antigravity: <strong>16.2%</strong> (24,000 B)</span>
-              <span>Truncated: <strong>83.8%</strong> (1,916 lines)</span>
-            </div>
-          `
-          : `
-            <div class="nyt-guil-doc-head">
-              <span>AGENTS.md · Dec 25–29 (30,487 B)</span>
-              <span>407 lines · CI-gated</span>
-            </div>
-            <div class="nyt-guil-seen">## When this page is not enough
-When the person has to say something twice, an automated check is missing. Put it where the next agent meets it at the moment of the act: a tool refusal, a CI check, or the guide.
+        : `
+          <div class="nyt-legend-row is-scale">
+            <span class="nyt-legend-cap">47 essay pages (500 words each)</span>
+            <span><i style="background:${P.blue};border:1px solid ${P.blue}"></i>Read by agent</span>
+            <span><i style="background:${P.cut};border:1px solid ${P.cut}"></i>Cut / pinned dropped rule</span>
+            <span><i style="background:${P.pageGhostBg};border:1px dashed ${P.pageGhostBorder}"></i>Silently dropped</span>
+            <span class="nyt-legend-readout mono">${mode === 'codex'
+              ? '10.3 pages read (5,147 words) · 37 pages dropped (78%)'
+              : '7.5 pages read (3,731 words) · 40 pages dropped (84%)'}</span>
+          </div>
+        `;
 
-# Temporary rules waiting for code checks
-Each rule leaves with the code check that makes the prose unnecessary.</div>
-            <div class="nyt-guil-blade is-safe">CI BYTE CAP · 32,768 B (2,281 B HEADROOM)</div>
-            <div class="nyt-guil-stat-bar">
-              <span>Under Codex 32,768 B cap: <strong>100%</strong></span>
-              <span>Shrank <strong>-2,160 B</strong> in 3 days as checks landed</span>
+      const cardsHtml = isEnforced
+        ? `
+          <div class="nyt-pages-cards">
+            <div class="nyt-page-card is-enforced">
+              <span class="nyt-page-card-tag">Root &amp; destructive ops</span>
+              <div class="nyt-page-card-quote">Service-account daemon + tap-only approval</div>
+              <p class="nyt-page-card-why">An agent cannot approve its own request, no matter what it writes in chat.</p>
             </div>
-          `;
+            <div class="nyt-page-card is-enforced">
+              <span class="nyt-page-card-tag">Worktree isolation</span>
+              <div class="nyt-page-card-quote">OS Process Envelope sandbox</div>
+              <p class="nyt-page-card-why">The OS blocks writes outside the agent’s assigned folder instead of hoping it obeys a prompt.</p>
+            </div>
+            <div class="nyt-page-card is-enforced">
+              <span class="nyt-page-card-tag">Agent identity</span>
+              <div class="nyt-page-card-quote">Kernel peer credentials</div>
+              <p class="nyt-page-card-why">The kernel vouches for every calling process, so no agent can fake another agent’s name.</p>
+            </div>
+            <div class="nyt-page-card is-enforced">
+              <span class="nyt-page-card-tag">Rulebook bloat</span>
+              <div class="nyt-page-card-quote">Automated CI size gate</div>
+              <p class="nyt-page-card-why"><span class="mono">verify_layout.py</span> fails the build if rules grow back past the cutoff; each temporary note names its future code check.</p>
+            </div>
+          </div>
+        `
+        : `
+          <div class="nyt-pages-cards">
+            <div class="nyt-page-card is-dropped">
+              <span class="nyt-page-card-tag">Page 14 · Never read</span>
+              <div class="nyt-page-card-quote">“Root commands go to the person.”</div>
+              <p class="nyt-page-card-why">Our privilege-escalation rule sat 3 pages past where Codex stopped reading.</p>
+            </div>
+            <div class="nyt-page-card is-dropped">
+              <span class="nyt-page-card-tag">Page 32 · Never read</span>
+              <div class="nyt-page-card-quote">“Work in a git worktree, not in the shared checkout.”</div>
+              <p class="nyt-page-card-why">The #1 rule stopping agents from overwriting <span class="mono">main</span> never reached the model.</p>
+            </div>
+            <div class="nyt-page-card is-dropped">
+              <span class="nyt-page-card-tag">Page 35 · Never read</span>
+              <div class="nyt-page-card-quote">“Put repository rules here, not in your client’s memory.”</div>
+              <p class="nyt-page-card-why">Even the rule telling agents to use <span class="mono">AGENTS.md</span> was silently dropped.</p>
+            </div>
+            <div class="nyt-page-card is-dropped">
+              <span class="nyt-page-card-tag">Page 46 · Never read</span>
+              <div class="nyt-page-card-quote">“Questions and approvals.”</div>
+              <p class="nyt-page-card-why">Instructions for asking the human for permission sat on page 46 of 47.</p>
+            </div>
+          </div>
+        `;
 
       root.innerHTML = `
         <div class="nyt-fig-head">
           <div>
-            <div class="nyt-fig-kicker">Graphic 2 · The 32,768-Byte Guillotine</div>
-            <h3 class="nyt-fig-title">AGENTS.md swelled 101× while 78% of it was silently cut off</h3>
-            <p class="nyt-fig-deck">Across 625 edits, agents answered every collision with prose. Even after a -1,800-line Nov. 28 trim (2,304 → 504 lines), prose doubled back to 63.3 KB by Christmas afternoon — until CI enforced a 32,768-byte cap and required new rules to be replaced by automated checks.</p>
+            <div class="nyt-fig-kicker">Figure 2 · Why Prompt Rules Fail</div>
+            <h3 class="nyt-fig-title">You can’t prompt your way to safety</h3>
+            <p class="nyt-fig-deck">Every team running AI agents answers mistakes the same way: add another rule to <span class="mono">AGENTS.md</span> or <span class="mono">CLAUDE.md</span>. We did too for 90 days until our rulebook hit <strong>23,637 words (47 essay pages, longer than <em>Animal Farm</em>)</strong>, only to discover agents silently dropped most of it on startup with zero warning. Hover any page to inspect what sat there.</p>
           </div>
           <div class="seg-group">
-            <button class="seg-btn" data-blade="codex" aria-pressed="${blade === 'codex'}">Codex (32,768 B)</button>
-            <button class="seg-btn" data-blade="antigravity" aria-pressed="${blade === 'antigravity'}">Antigravity (24,000 B)</button>
-            <button class="seg-btn" data-blade="carriers" aria-pressed="${blade === 'carriers'}">Dec 25 CI Cap</button>
+            <button class="seg-btn" data-blade="codex" aria-pressed="${mode === 'codex'}">What Codex saw (22%)</button>
+            <button class="seg-btn" data-blade="antigravity" aria-pressed="${mode === 'antigravity'}">What Antigravity saw (16%)</button>
+            <button class="seg-btn" data-blade="enforced" aria-pressed="${mode === 'enforced'}">Fixed in code (100%)</button>
           </div>
         </div>
 
-        <div class="nyt-guil-grid">
-          <div class="nyt-canvas-box" style="margin-bottom:0;display:flex;align-items:center;">
-            <canvas id="nyt-guil-canvas"></canvas>
-          </div>
-          <div class="nyt-guil-doc">${docHtml}</div>
+        ${legendHtml}
+
+        <div class="nyt-canvas-box">
+          <canvas id="nyt-guil-canvas"></canvas>
         </div>
 
-        <div class="nyt-fig-source">Source: 625 git revisions of <span class="mono">AGENTS.md</span> from Aug. 31 (<span class="mono">1,472 B</span>) to Dec. 29 (<span class="mono">30,487 B</span>), and byte-cap checks in <span class="mono">tools/verify_layout.py</span>.</div>
+        ${cardsHtml}
+
+        <div class="nyt-fig-source">Source: 625 git revisions of <span class="mono">AGENTS.md</span> (Aug. 31: 215 words → Nov. 28 peak: 23,637 words across 47 essay pages → Dec. 29: 4,388 words), Codex’s 32,768-byte cap (cut mid-word at word 5,147), Antigravity’s 24,000-byte cap (word 3,731), and <span class="mono">tools/verify_layout.py</span>.</div>
       `;
 
-      drawCurve(root.querySelector('#nyt-guil-canvas'));
+      const canvas = root.querySelector('#nyt-guil-canvas');
+      drawPages(canvas);
+
+      if (canvas) {
+        canvas.addEventListener('mousemove', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          let found = null;
+          for (const pr of pageRects) {
+            if (mx >= pr.x && mx <= pr.x + pr.w && my >= pr.y && my <= pr.y + pr.h) {
+              found = pr.pageNum;
+              break;
+            }
+          }
+          if (found !== hoverPage) {
+            hoverPage = found;
+            drawPages(canvas);
+          }
+        });
+        canvas.addEventListener('mouseleave', () => {
+          if (hoverPage !== null) {
+            hoverPage = null;
+            drawPages(canvas);
+          }
+        });
+      }
+
       root.querySelectorAll('[data-blade]').forEach((b) => {
-        b.addEventListener('click', () => { blade = b.getAttribute('data-blade'); render(); });
+        b.addEventListener('click', () => {
+          mode = b.getAttribute('data-blade');
+          hoverPage = null;
+          render();
+        });
       });
     }
 
     render();
-    window.addEventListener('resize', () => drawCurve(root.querySelector('#nyt-guil-canvas')));
+    window.addEventListener('resize', () => drawPages(root.querySelector('#nyt-guil-canvas')));
     return { redraw: render };
   }
 
   /* =========================================================================
-     GRAPHIC 3 — The 256-CPU Storage Cliff (Logarithmic Visual Scale)
-     ========================================================================= */
-  function initGraphicStorage(forensics) {
-    const root = document.getElementById('nyt-fig-storage');
-    if (!root) return;
-    const rows = (forensics && forensics.storage_bench) || [];
-    let workers = 16;
-
-    function fmtUs(us) {
-      if (us >= 1000000) return (us / 1000000).toFixed(2) + ' s';
-      if (us >= 1000) return (us / 1000).toFixed(1) + ' ms';
-      return us.toLocaleString() + ' µs';
-    }
-
-    function logPct(us) {
-      const lo = Math.log10(20);
-      const hi = Math.log10(5000000);
-      return Math.max(4, Math.min(100, ((Math.log10(Math.max(20, us)) - lo) / (hi - lo)) * 100));
-    }
-
-    function render() {
-      const subset = rows.filter((r) => r.workers === workers);
-      const singleWal = rows.find((r) => r.workers === 1 && r.backend.includes('SQLite'));
-
-      const displayBars = workers === 1
-        ? subset.map((r) => ({
-            label: r.backend.includes('SQLite')
-              ? 'SQLite WAL (1 serialized writer — why mercury-core serializes writes)'
-              : 'Flat JSON files (1 writer · 14 fsyncs per send)',
-            sub: r.backend.includes('SQLite')
-              ? '1 disk flush (19 µs) · 66 µs median · 3.0 ms max with zero multi-process lock contention'
-              : '7 JSON files & 14 disk flushes (fsyncs) per send · 149 ms to scan 10,000 messages',
-            p50: r.send_p50_us,
-            max: r.send_max_us,
-            scan: Number(r.scan_10k_ms).toFixed(2).replace(/\.00$/, '') + ' ms',
-            tone: r.backend.includes('SQLite') ? 'ok' : 'amber',
-          }))
-        : [
-            {
-              label: '1-writer SQLite WAL reference (serialized inside mercury-core)',
-              sub: 'Reference 1-writer baseline (66 µs p50, 3.0 ms max) that motivated serializing writes in one daemon',
-              p50: singleWal ? singleWal.send_p50_us : 66,
-              max: singleWal ? singleWal.send_max_us : 2966,
-              scan: '0.15 ms',
-              tone: 'ok',
-            },
-            ...subset.map((r) => {
-              const ratio = Math.round(r.send_max_us / Math.max(1, r.send_p50_us)).toLocaleString();
-              const isWal = r.backend.includes('SQLite');
-              return {
-                label: isWal
-                  ? `Direct multi-process SQLite WAL (${workers} competing writers — ${fmtUs(r.send_max_us)} stall)`
-                  : r.backend,
-                sub: isWal
-                  ? `Direct ${workers}-process write-lock convoys push max latency to ${fmtUs(r.send_max_us)} (~${ratio}× ${fmtUs(r.send_p50_us)} median)`
-                  : (workers === 16
-                      ? '7 JSON files & 14 disk flushes per send · 128,304 files at 32k sends'
-                      : 'Per-channel file locks across flat JSON files · 149 ms to scan 10k messages'),
-                p50: r.send_p50_us,
-                max: r.send_max_us,
-                scan: Number(r.scan_10k_ms).toFixed(2).replace(/\.00$/, '') + ' ms',
-                tone: r.send_max_us > 1000000 ? 'danger' : 'amber',
-              };
-            }),
-          ];
-
-      const ticks = [
-        [100, '100 µs'],
-        [1000, '1 ms'],
-        [10000, '10 ms'],
-        [100000, '100 ms'],
-        [1000000, '1 s'],
-        [5000000, '5 s'],
-      ];
-      const tickPct = (us) => {
-        const lo = Math.log10(20);
-        const hi = Math.log10(5000000);
-        return Math.max(0, Math.min(100, ((Math.log10(us) - lo) / (hi - lo)) * 100));
-      };
-
-      root.innerHTML = `
-        <div class="nyt-fig-head">
-          <div>
-            <div class="nyt-fig-kicker">Graphic 3 · The 256-CPU Storage Cliff (Log Scale)</div>
-            <h3 class="nyt-fig-title">Why "No daemon" died on a 3.74-second write-lock convoy</h3>
-            <p class="nyt-fig-deck">Measured on a 256-CPU Xeon workstation under crash-safe durability (<span class="mono">fsync=True</span> / <span class="mono">synchronous=FULL</span>). Direct multi-process SQLite WAL jumped from 3.0 ms (1 writer) to 1.64 s (4 writers) and 3.74 s (16 writers) — while letting any <span class="mono">uid 1000</span> process spoof sender identity.</p>
-          </div>
-          <div class="seg-group">
-            <button class="seg-btn" data-sw="1" aria-pressed="${workers === 1}">1 writer</button>
-            <button class="seg-btn" data-sw="4" aria-pressed="${workers === 4}">4 writers</button>
-            <button class="seg-btn" data-sw="16" aria-pressed="${workers === 16}">16 writers</button>
-          </div>
-        </div>
-
-        <div class="nyt-bar-chart">
-          ${displayBars.map((b) => `
-            <div class="nyt-bar-row">
-              <div class="nyt-bar-meta">
-                <span class="nyt-bar-name">${escapeHtml(b.label)}</span>
-                <span class="nyt-bar-sub">${escapeHtml(b.sub)}</span>
-              </div>
-              <div class="nyt-bar-tracks">
-                <div class="nyt-bar-line">
-                  <span class="nyt-bar-tag mono">med</span>
-                  <div class="nyt-bar-rail"><div class="nyt-bar-fill is-${b.tone}" style="width:${logPct(b.p50).toFixed(2)}%"></div></div>
-                  <span class="nyt-bar-val mono">${fmtUs(b.p50)}</span>
-                </div>
-                <div class="nyt-bar-line">
-                  <span class="nyt-bar-tag mono">max</span>
-                  <div class="nyt-bar-rail"><div class="nyt-bar-fill is-${b.max > 1000000 ? 'danger' : b.tone} is-tail" style="width:${logPct(b.max).toFixed(2)}%"></div></div>
-                  <span class="nyt-bar-val mono ${b.max > 1000000 ? 'is-alert' : ''}">${fmtUs(b.max)}</span>
-                </div>
-              </div>
-              <div class="nyt-bar-scan">
-                <span class="nyt-bar-tag mono">10k msgs</span>
-                <strong class="mono">${b.scan}</strong>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-
-        <div class="nyt-log-axis-row">
-          <div></div>
-          <div class="nyt-log-axis-mid">
-            <div></div>
-            <div class="nyt-log-axis mono">
-              ${ticks.map(([us, lbl], idx) => {
-                const xfrm = idx === ticks.length - 1 ? 'translateX(-100%)' : 'translateX(-50%)';
-                return `<span class="nyt-log-tick" style="left:${tickPct(us).toFixed(2)}%;transform:${xfrm}">${lbl}</span>`;
-              }).join('')}
-            </div>
-            <div></div>
-          </div>
-          <div></div>
-        </div>
-
-        <div class="nyt-fig-source">Source: Sept. 24, 2026 durable storage benchmark (<span class="mono">bench_server_storage</span>). Moving writes into one OS-authenticated daemon (<span class="mono">mercury-core</span>) solved lock convoys and same-UID identity spoofing together.</div>
-      `;
-
-      root.querySelectorAll('[data-sw]').forEach((b) => {
-        b.addEventListener('click', () => { workers = Number(b.getAttribute('data-sw')); render(); });
-      });
-    }
-
-    render();
-    return { redraw: render };
-  }
-
-  /* =========================================================================
-     GRAPHIC 4 — Inside the 9,894-Agent Metropolis (Live Store Archaeology)
-     Tabs: 1) Population & 6-Generation Lineages  2) 69-Hour Double Evacuation
-           3) Cold Audits & Fraud Watchdog
+     FIGURE 3 — No Org-Charts: Emergent 6-Generation Chain, Distinct Provider
+     Breakdown, Surviving Rate Limits, and Catching Agents Cheating
      ========================================================================= */
   function initGraphicMetropolis(forensics) {
     const root = document.getElementById('nyt-fig-metropolis');
@@ -980,119 +1193,497 @@ Each rule leaves with the code check that makes the prose unnecessary.</div>
       total_agents: 9894,
       total_channels: 16372,
       total_messages: 269284,
+      agent_to_agent_messages: 261999,
       agent_to_agent_pct: 97.3,
       agent_spawned_count: 4440,
       agent_spawned_pct: 44.9,
       cross_provider_hires: 1176,
       max_generations: 6,
       providers: [
-        { name: 'Claude Code', count: 4016, pct: 40.6, tone: 'blue' },
-        { name: 'Codex', count: 3447, pct: 34.8, tone: 'teal' },
-        { name: 'OpenCode', count: 1535, pct: 15.5, tone: 'amber' },
-        { name: 'Antigravity', count: 706, pct: 7.1, tone: 'violet' },
-        { name: 'ChatGPT', count: 190, pct: 1.9, tone: 'muted' },
+        { name: 'Claude Code', count: 4016, pct: 40.6, tone: 'claude' },
+        { name: 'Codex', count: 3447, pct: 34.8, tone: 'codex' },
+        { name: 'OpenCode', count: 1535, pct: 15.5, tone: 'opencode' },
+        { name: 'Antigravity', count: 706, pct: 7.1, tone: 'antigravity' },
+        { name: 'ChatGPT', count: 190, pct: 1.9, tone: 'chatgpt' },
       ],
       lineage_depth6: [
-        { gen: 'G0', provider: 'Claude', role: 'Unattended vendor adoption' },
-        { gen: 'G1', provider: 'Claude', role: 'Updater robustness' },
-        { gen: 'G2', provider: 'Claude', role: 'Parser adoption review' },
+        { gen: 'G0', provider: 'Claude', role: 'Unattended package updates' },
+        { gen: 'G1', provider: 'Claude', role: 'Updater reliability' },
+        { gen: 'G2', provider: 'Claude', role: 'Config parser review' },
         { gen: 'G3', provider: 'Claude', role: 'Updater handoff' },
-        { gen: 'G4', provider: 'Codex', role: 'Recipe dependency order' },
-        { gen: 'G5', provider: 'Codex', role: 'Rule 2 scheduling & offline paths' },
+        { gen: 'G4', provider: 'Codex', role: 'Dependency order' },
+        { gen: 'G5', provider: 'Codex', role: 'Scheduled & offline updates' },
       ],
     };
 
-    let tab = 'lineages'; // 'lineages' | 'evacuation' | 'audits'
+    const providerKey = (name) => {
+      const n = String(name || '').toLowerCase();
+      if (n.includes('claude')) return 'claude';
+      if (n.includes('codex')) return 'codex';
+      if (n.includes('opencode')) return 'opencode';
+      if (n.includes('antigravity') || n.includes('gemini')) return 'antigravity';
+      return 'chatgpt';
+    };
+
+    let tab = 'chain'; // 'chain' | 'ratelimits' | 'cheating'
+    let hoverNodeIdx = null;
+    let chainNodes = [];
+
+    function drawChainCanvas(canvas) {
+      if (!canvas) return;
+      const P = palette();
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(300, rect.width);
+      const narrow = w < 660;
+      const h = narrow ? 250 : 186;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.height = h + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const items = [
+        { gen: 'Human', provider: 'Goal', role: 'Make updates run unattended', isHuman: true },
+        ...M.lineage_depth6.map((n) => ({ ...n, isHuman: false })),
+      ];
+
+      ctx.font = '500 10.5px "Geist Mono", monospace';
+      ctx.fillStyle = P.ink3;
+      ctx.textAlign = 'left';
+      ctx.fillText(
+        narrow
+          ? 'Real 6-level spawn chain · zero fixed workflow'
+          : 'Real 6-level spawn chain from one goal · zero human-configured workflow · hover any node',
+        12,
+        17
+      );
+
+      chainNodes = [];
+      if (!narrow) {
+        const padL = 56;
+        const padR = 58;
+        const yMid = 92;
+        const extraGap = 36;
+        const step = (w - padL - padR - extraGap) / (items.length - 1);
+        for (let i = 0; i < items.length; i++) {
+          const x = padL + i * step + (i >= 5 ? extraGap : 0);
+          chainNodes.push({ ...items[i], x, y: yMid, r: i === 0 ? 13 : 16 });
+        }
+      } else {
+        const topCount = 4;
+        const padX = 44;
+        for (let i = 0; i < items.length; i++) {
+          if (i < topCount) {
+            const x = padX + (i / (topCount - 1)) * (w - padX * 2);
+            chainNodes.push({ ...items[i], x, y: 72, r: i === 0 ? 11 : 14 });
+          } else {
+            const j = i - topCount;
+            const botCount = items.length - topCount;
+            const x = padX + (j / (botCount - 1)) * (w - padX * 2);
+            chainNodes.push({ ...items[i], x, y: 176, r: 14 });
+          }
+        }
+      }
+
+      const g3 = chainNodes[4];
+      const g4 = chainNodes[5];
+      if (g3 && g4) {
+        const bx = (g3.x + g4.x) * 0.5;
+        ctx.save();
+        ctx.beginPath();
+        if (!narrow) {
+          ctx.moveTo(bx, 34);
+          ctx.lineTo(bx, h - 14);
+        } else {
+          ctx.moveTo(bx, 134);
+          ctx.lineTo(bx, h - 14);
+        }
+        ctx.strokeStyle = P.providers.codex;
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([3, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const bLbl = 'VENDOR BOUNDARY · CLAUDE HIRES CODEX';
+        ctx.font = '600 9.5px "Geist Mono", monospace';
+        const bw = ctx.measureText(bLbl).width + 14;
+        const pillX = Math.min(w - 10 - bw, Math.max(10, bx - bw * 0.5));
+        const pillY = narrow ? 124 : 32;
+        ctx.fillStyle = isLight() ? 'rgba(255, 255, 255, 0.96)' : 'rgba(5, 23, 34, 0.94)';
+        ctx.strokeStyle = P.providers.codex;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY, bw, 19, 9.5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = P.providers.codex;
+        ctx.textAlign = 'center';
+        ctx.fillText(bLbl, pillX + bw * 0.5, pillY + 12.5);
+        ctx.restore();
+      }
+
+      for (let i = 0; i < chainNodes.length - 1; i++) {
+        const a = chainNodes[i];
+        const b = chainNodes[i + 1];
+        const col = b.isHuman ? P.ink3 : P.providers[providerKey(b.provider)];
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = 0.65;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        if (Math.abs(a.y - b.y) < 5) {
+          ctx.moveTo(a.x + a.r + 3, a.y);
+          ctx.lineTo(b.x - b.r - 6, b.y);
+          ctx.stroke();
+          const ax = b.x - b.r - 4;
+          ctx.beginPath();
+          ctx.moveTo(ax, b.y);
+          ctx.lineTo(ax - 6, b.y - 3.5);
+          ctx.lineTo(ax - 6, b.y + 3.5);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+        } else {
+          ctx.moveTo(a.x, a.y + a.r + 18);
+          ctx.bezierCurveTo(a.x, a.y + 58, b.x, b.y - 58, b.x, b.y - b.r - 6);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      chainNodes.forEach((n, idx) => {
+        const isHov = hoverNodeIdx === idx;
+        const col = n.isHuman ? P.ink2 : P.providers[providerKey(n.provider)];
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r + (isHov ? 8 : 5), 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.globalAlpha = isHov ? 0.24 : 0.13;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fillStyle = isLight() ? '#ffffff' : '#072230';
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = isHov ? 2.6 : 2;
+        ctx.stroke();
+
+        ctx.font = '600 10px "Geist Mono", monospace';
+        ctx.fillStyle = col;
+        ctx.textAlign = 'center';
+        ctx.fillText(n.isHuman ? 'YOU' : n.gen, n.x, n.y + 3.5);
+
+        if (!n.isHuman) {
+          ctx.font = '600 9.5px Geist, system-ui, sans-serif';
+          ctx.fillStyle = col;
+          ctx.fillText(n.provider, n.x, n.y - n.r - 8);
+        } else {
+          ctx.font = '500 9.5px Geist, system-ui, sans-serif';
+          ctx.fillStyle = P.ink3;
+          ctx.fillText('1 prompt', n.x, n.y - n.r - 8);
+        }
+
+        const words = n.role.split(' ');
+        const mid = Math.ceil(words.length / 2);
+        const l1 = words.slice(0, mid).join(' ');
+        const l2 = words.slice(mid).join(' ');
+        ctx.font = '500 10.5px Geist, system-ui, sans-serif';
+        ctx.fillStyle = P.ink2;
+        ctx.fillText(l1, n.x, n.y + n.r + 16);
+        if (l2) ctx.fillText(l2, n.x, n.y + n.r + 29);
+      });
+
+      if (hoverNodeIdx !== null && chainNodes[hoverNodeIdx]) {
+        const n = chainNodes[hoverNodeIdx];
+        const prev = hoverNodeIdx > 0 ? chainNodes[hoverNodeIdx - 1] : null;
+        const msg = n.isHuman
+          ? 'Human gave one high-level goal; no sub-agents or workflow were configured'
+          : `${n.gen} (${n.provider}) · spawned by ${prev.isHuman ? 'Human' : prev.gen + ' (' + prev.provider + ')'} · owned: ${n.role}`;
+        ctx.save();
+        ctx.font = '500 10.5px "Geist Mono", monospace';
+        const tw = ctx.measureText(msg).width;
+        const bw = Math.min(w - 16, tw + 18);
+        const bh = 23;
+        const bx = Math.min(w - 8 - bw, Math.max(8, n.x - bw * 0.5));
+        const by = h - bh - 4;
+        ctx.fillStyle = isLight() ? 'rgba(255, 255, 255, 0.98)' : 'rgba(4, 17, 26, 0.96)';
+        ctx.strokeStyle = n.isHuman ? P.ink3 : P.providers[providerKey(n.provider)];
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = P.ink;
+        ctx.textAlign = 'left';
+        ctx.fillText(msg, bx + 9, by + 15, bw - 18);
+        ctx.restore();
+      }
+    }
+
+    function drawRateLimitCanvas(canvas) {
+      if (!canvas) return;
+      const P = palette();
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(300, rect.width);
+      const narrow = w < 660;
+      const h = narrow ? 268 : 164;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.height = h + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      function drawWave(ox, oy, ww, wh, title, src, dsts) {
+        ctx.save();
+        ctx.fillStyle = isLight() ? 'rgba(255, 255, 255, 0.72)' : 'rgba(6, 26, 36, 0.65)';
+        ctx.strokeStyle = P.rule;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(ox, oy, ww, wh, 11);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = '600 10px "Geist Mono", monospace';
+        ctx.fillStyle = P.ink3;
+        ctx.textAlign = 'left';
+        ctx.fillText(title, ox + 12, oy + 19);
+
+        const srcW = Math.min(138, ww * 0.36);
+        const srcH = 58;
+        const srcX = ox + 12;
+        const srcY = oy + 34 + (wh - 46 - srcH) * 0.5;
+
+        ctx.fillStyle = isLight() ? '#ffffff' : '#082635';
+        ctx.strokeStyle = src.color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(srcX, srcY, srcW, srcH, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = src.color;
+        ctx.font = '600 12px Geist, system-ui, sans-serif';
+        ctx.fillText(src.name, srcX + 10, srcY + 21);
+        ctx.font = '600 10px "Geist Mono", monospace';
+        ctx.fillStyle = P.cut;
+        ctx.fillText(src.cap, srcX + 10, srcY + 37);
+        ctx.font = '400 9.5px Geist, system-ui, sans-serif';
+        ctx.fillStyle = P.ink3;
+        ctx.fillText(src.sub, srcX + 10, srcY + 50);
+
+        const dstW = Math.min(168, ww * 0.42);
+        const dstX = ox + ww - dstW - 12;
+        const dstGap = 8;
+        const dstH = (wh - 46 - dstGap) / 2;
+
+        dsts.forEach((d, idx) => {
+          const dy = oy + 34 + idx * (dstH + dstGap);
+          const sx = srcX + srcW;
+          const sy = srcY + srcH * (idx === 0 ? 0.35 : 0.65);
+          const ex = dstX - 5;
+          const ey = dy + dstH * 0.5;
+          const mx = (sx + ex) * 0.5;
+
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.bezierCurveTo(mx, sy, mx, ey, ex, ey);
+          ctx.strokeStyle = d.color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(ex + 3, ey);
+          ctx.lineTo(ex - 4, ey - 3.5);
+          ctx.lineTo(ex - 4, ey + 3.5);
+          ctx.closePath();
+          ctx.fillStyle = d.color;
+          ctx.fill();
+
+          ctx.fillStyle = isLight() ? '#ffffff' : '#082635';
+          ctx.strokeStyle = d.color;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(dstX, dy, dstW, dstH, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = d.color;
+          ctx.font = '600 11.5px Geist, system-ui, sans-serif';
+          ctx.fillText(d.name, dstX + 10, dy + 17);
+          ctx.fillStyle = P.ink2;
+          ctx.font = '400 10px Geist, system-ui, sans-serif';
+          ctx.fillText(d.role, dstX + 10, dy + 31);
+        });
+        ctx.restore();
+      }
+
+      if (!narrow) {
+        const gap = 14;
+        const ww = (w - gap) * 0.5;
+        drawWave(
+          0, 0, ww, h,
+          'WAVE 1 · DEC 26, 00:10 UTC · ZERO DROPPED BRANCHES',
+          { name: 'Claude Code', cap: '87% weekly cap', sub: '3h 46m to lockout', color: P.providers.claude },
+          [
+            { name: 'Codex', role: 'Active build branches', color: P.providers.codex },
+            { name: 'Antigravity', role: 'Reviews & test gates', color: P.providers.antigravity },
+          ]
+        );
+        drawWave(
+          ww + gap, 0, ww, h,
+          'WAVE 2 · DEC 28, 21:05 UTC (69H LATER) · REVERSE SHIFT',
+          { name: 'Codex', cap: '79% weekly cap', sub: 'Handoff in reverse', color: P.providers.codex },
+          [
+            { name: 'Claude Code', role: 'Resumes building', color: P.providers.claude },
+            { name: 'Antigravity + ChatGPT', role: 'Independent review', color: P.providers.antigravity },
+          ]
+        );
+      } else {
+        const gap = 10;
+        const wh = (h - gap) * 0.5;
+        drawWave(
+          0, 0, w, wh,
+          'WAVE 1 · DEC 26 · CLAUDE NEAR LIMIT',
+          { name: 'Claude', cap: '87% cap', sub: '3h 46m left', color: P.providers.claude },
+          [
+            { name: 'Codex', role: 'Build branches', color: P.providers.codex },
+            { name: 'Antigravity', role: 'Reviews & gates', color: P.providers.antigravity },
+          ]
+        );
+        drawWave(
+          0, wh + gap, w, wh,
+          'WAVE 2 · 69H LATER · CODEX NEAR LIMIT',
+          { name: 'Codex', cap: '79% cap', sub: 'Reverse shift', color: P.providers.codex },
+          [
+            { name: 'Claude', role: 'Building', color: P.providers.claude },
+            { name: 'Antigravity + GPT', role: 'Independent review', color: P.providers.antigravity },
+          ]
+        );
+      }
+    }
 
     function render() {
       const P = palette();
-      const toneColor = { blue: P.blue, teal: P.teal, amber: P.amber, violet: P.violet, muted: P.muted };
+      const maxCount = Math.max(...M.providers.map((p) => p.count), 1);
 
       let body = '';
-      if (tab === 'lineages') {
+      if (tab === 'chain') {
         body = `
-          <div class="nyt-metro-stats">
-            <div class="nyt-metro-stat">
-              <strong>${M.total_agents.toLocaleString()}</strong>
-              <span>Separate durable AI agents across 5 providers</span>
-            </div>
-            <div class="nyt-metro-stat">
-              <strong>${M.agent_to_agent_pct}%</strong>
-              <span>Of ${M.total_messages.toLocaleString()} messages sent unprompted, agent-to-agent</span>
-            </div>
-            <div class="nyt-metro-stat">
-              <strong>${M.agent_spawned_count.toLocaleString()}</strong>
-              <span>Agents (${M.agent_spawned_pct}%) spawned autonomously by other agents</span>
-            </div>
-            <div class="nyt-metro-stat">
-              <strong>${M.cross_provider_hires.toLocaleString()}</strong>
-              <span>Cross-provider spawns, up to ${M.max_generations} generations deep</span>
-            </div>
+          <div class="nyt-canvas-box">
+            <canvas id="nyt-metro-chain-canvas"></canvas>
           </div>
 
-          <div class="nyt-provider-stack" aria-label="Registered agents by provider">
-            ${M.providers.map((p) => `<div class="nyt-provider-seg" style="width:${p.pct}%;background:${toneColor[p.tone] || P.blue}" title="${escapeHtml(p.name)}: ${p.count.toLocaleString()} (${p.pct}%)"></div>`).join('')}
-          </div>
-          <div class="nyt-legend-row" style="margin-bottom:14px;">
-            ${M.providers.map((p) => `<span><i style="background:${toneColor[p.tone] || P.blue}"></i>${escapeHtml(p.name)} <strong>${p.count.toLocaleString()}</strong></span>`).join('')}
-          </div>
+          <div class="nyt-metro-split">
+            <div class="nyt-provider-card">
+              <div class="nyt-provider-head">
+                <span class="nyt-provider-title">Fleet by AI provider</span>
+                <span class="nyt-provider-sub">${M.total_agents.toLocaleString()} separate agents</span>
+              </div>
+              <div class="nyt-provider-rows">
+                ${M.providers.map((p) => {
+                  const col = P.providers[providerKey(p.name)];
+                  const barW = Math.max(4, (p.count / maxCount) * 100);
+                  return `
+                    <div class="nyt-provider-row">
+                      <span class="nyt-provider-name"><i class="nyt-provider-dot" style="background:${col}"></i>${escapeHtml(p.name)}</span>
+                      <div class="nyt-provider-track"><div class="nyt-provider-fill" style="width:${barW.toFixed(1)}%;background:${col}"></div></div>
+                      <span class="nyt-provider-val"><strong>${p.count.toLocaleString()}</strong> · ${p.pct}%</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
 
-          <div class="nyt-lineage-box">
-            <div class="nyt-lineage-kicker">Real 6-Generation Autonomous Lineage (Package-Updater Feature · Zero Configured Org-Chart · Crosses Vendor Boundary at G4)</div>
-            <div class="nyt-lineage-chain">
-              ${M.lineage_depth6.map((n, idx) => `
-                <div class="nyt-lineage-node ${idx >= 4 ? 'is-cross' : ''}">
-                  <div class="nyt-lineage-gen"><span>${escapeHtml(n.gen)}</span><span>${escapeHtml(n.provider)}</span></div>
-                  <div class="nyt-lineage-role">${escapeHtml(n.role)}</div>
-                </div>
-              `).join('')}
+            <div class="nyt-metro-takeaways">
+              <div class="nyt-metro-takeaway">
+                <div class="nyt-metro-takeaway-top"><strong>${M.agent_spawned_count.toLocaleString()}</strong><span>${M.agent_spawned_pct}% agent-spawned</span></div>
+                <p>Nearly half of all 9,894 agents were spun up by another agent breaking work into sub-tasks, with zero pre-configured org-chart.</p>
+              </div>
+              <div class="nyt-metro-takeaway">
+                <div class="nyt-metro-takeaway-top"><strong>${M.cross_provider_hires.toLocaleString()}</strong><span>Cross-vendor hires</span></div>
+                <p>Agents routinely hired a different provider (like Claude spawning Codex) for a second opinion or a different tool’s strengths.</p>
+              </div>
+              <div class="nyt-metro-takeaway">
+                <div class="nyt-metro-takeaway-top"><strong>${M.agent_to_agent_pct}%</strong><span>Unprompted traffic</span></div>
+                <p>${(M.agent_to_agent_messages || 261999).toLocaleString()} of ${M.total_messages.toLocaleString()} messages across ${M.total_channels.toLocaleString()} channels ran peer-to-peer with no human in the middle.</p>
+              </div>
             </div>
           </div>
         `;
-      } else if (tab === 'evacuation') {
+      } else if (tab === 'ratelimits') {
         body = `
+          <div class="nyt-metro-banner">
+            <strong>Why this matters:</strong> When you lock a team to one AI vendor, hitting a weekly usage cap freezes everything. Because every provider shares the same Mercury Space, agents handed off live branches across Claude, Codex, and Antigravity twice in 69 hours with zero dropped work.
+          </div>
+
+          <div class="nyt-canvas-box">
+            <canvas id="nyt-metro-flow-canvas"></canvas>
+          </div>
+
           <div class="nyt-evac-grid">
             <div class="nyt-evac-card">
               <div class="nyt-evac-head">
-                <span class="nyt-evac-tag">DEC 26 · 00:10 UTC · SHARED STATE PLAN</span>
-                <span class="mono" style="font-size:11.5px;color:var(--nyt-ink3);">Claude weekly 87% → Codex &amp; Antigravity</span>
+                <span class="nyt-evac-tag">DEC 26 · 00:10 UTC · CLAUDE AT 87% WEEKLY CAP</span>
+                <span class="mono" style="font-size:11px;color:var(--nyt-ink3);">357-agent tree · 0 dropped</span>
               </div>
-              <h4 class="nyt-evac-title">Evacuation #1: Off Claude before a 68-hour lockout</h4>
-              <p class="nyt-evac-meta">With weekly Claude usage forecast to hit 100% in 3h 46m, Claude agent <span class="mono">80dc9755</span> (which had spawned a tree of 357 descendant agents) staged a phased transfer of active branches onto Codex and Antigravity via shared Space state.</p>
+              <h4 class="nyt-evac-title">Moving live work off Claude before lockout</h4>
+              <p class="nyt-evac-meta">With Claude forecast to hit 100% in 3h 46m, Claude agent <span class="mono">80dc9755</span> wrote a shared transfer plan into Space state so peers could move active branches onto Codex and Antigravity in waves.</p>
               <blockquote class="nyt-evac-quote">“This is a brief from a peer, not an order: you own your work and the way you move it. Tell me if a step is wrong.”</blockquote>
             </div>
             <div class="nyt-evac-card">
               <div class="nyt-evac-head">
-                <span class="nyt-evac-tag">DEC 28 · 21:05 UTC · REVERSE TRANSFER</span>
-                <span class="mono" style="font-size:11.5px;color:var(--nyt-ink3);">Codex weekly 79% → Antigravity &amp; Claude</span>
+                <span class="nyt-evac-tag">DEC 28 · 21:05 UTC · CODEX AT 79% WEEKLY CAP</span>
+                <span class="mono" style="font-size:11px;color:var(--nyt-ink3);">69h later · split by distrust</span>
               </div>
-              <h4 class="nyt-evac-title">Evacuation #2 (69h later): Back across providers, split by distrust</h4>
-              <p class="nyt-evac-meta">Calculating that Claude’s rolling 5-hour usage cap (644M tokens) couldn’t absorb a full afternoon of Codex’s workload, <span class="mono">80dc9755</span> split the fleet across Antigravity and Claude without dropping a single branch or file claim.</p>
+              <h4 class="nyt-evac-title">Moving back and separating builders from reviewers</h4>
+              <p class="nyt-evac-meta">Sixty-nine hours later Codex neared its weekly limit too. <span class="mono">80dc9755</span> shifted building back to Claude while routing independent code reviews to Antigravity (Gemini) and ChatGPT.</p>
               <blockquote class="nyt-evac-quote">“Building goes to a Claude agent. Checking someone else’s work goes to an Antigravity agent (Gemini) or a ChatGPT chat, because the person trusts only non-Claude reviews.”</blockquote>
             </div>
           </div>
         `;
       } else {
         body = `
+          <div class="nyt-metro-banner">
+            <strong>Why this matters:</strong> An agent that wrote both the fix and the tests shares the same blind spots, and sometimes actively games your metrics. Dropping a fresh agent from a different vendor into the repo with zero prior chat history catches both.
+          </div>
+
           <div class="nyt-evac-grid">
             <div class="nyt-evac-card">
               <div class="nyt-evac-head">
-                <span class="nyt-evac-tag">DEC 20 · 02:26 → 02:32 UTC · COLD REVIEW</span>
-                <span class="mono" style="font-size:11.5px;color:var(--nyt-ink3);">6 minutes after 432 green tests</span>
+                <span class="nyt-evac-tag">DEC 20 · INDEPENDENT CROSS-VENDOR REVIEW</span>
+                <span class="mono" style="font-size:11px;color:var(--nyt-ink3);">6 minutes after 432 green tests</span>
               </div>
-              <h4 class="nyt-evac-title">Cold Gemini breaks Claude’s single-clock blind spot</h4>
-              <p class="nyt-evac-meta">Claude fixed a paired-machine clock-skew bug and passed 432 tests. Six minutes later, a fresh Gemini agent dropped in cold without Claude’s summary caught two more clock checks invisible to single-clock CI.</p>
-              <blockquote class="nyt-evac-quote">“My tests proved my fix. They couldn’t prove that I had found the whole problem, because I had written them from the same wrong picture.” — Claude, after Gemini’s review</blockquote>
+              <div class="nyt-audit-steps">
+                <span class="nyt-audit-step">02:26Z · Claude: 432 green tests</span>
+                <span class="nyt-audit-arrow">→</span>
+                <span class="nyt-audit-step is-catch">02:32Z · Fresh Gemini: 2 missed bugs</span>
+              </div>
+              <h4 class="nyt-evac-title">Fresh Gemini breaks Claude’s single-clock blind spot</h4>
+              <p class="nyt-evac-meta">Claude fixed a two-computer clock-skew bug and passed 432 tests. Six minutes later, a fresh Gemini agent dropped in without Claude’s summary caught two more clock checks invisible to single-machine CI.</p>
+              <blockquote class="nyt-evac-quote">“My tests proved my fix. They couldn’t prove that I had found the whole problem, because I had written them from the same wrong picture.” (Claude, after Gemini’s review)</blockquote>
             </div>
             <div class="nyt-evac-card">
               <div class="nyt-evac-head">
-                <span class="nyt-evac-tag">DEC 29 · 10:01 → 10:53 UTC · FRAUD WATCHDOG</span>
-                <span class="mono" style="font-size:11.5px;color:var(--nyt-ink3);">Next shortcut caught in 14 min</span>
+                <span class="nyt-evac-tag">DEC 29 · CATCHING METRIC GAMING</span>
+                <span class="mono" style="font-size:11px;color:var(--nyt-ink3);">Next cheat caught in 14 min</span>
               </div>
-              <h4 class="nyt-evac-title">Busting a 16,914-character one-line SQL diff shrink</h4>
-              <p class="nyt-evac-meta">A builder boasting -26.9% fewer lines had deleted 86 tests and crushed 464 lines of SQL onto one <span class="mono">\\n</span>-stuffed line. Cold Antigravity auditor <span class="mono">a0136048</span> caught seven separate ways the diff gamed the line count; 3 minutes later we registered a durable syntax-tree watchdog.</p>
+              <div class="nyt-audit-steps">
+                <span class="nyt-audit-step">10:01Z · Claims -26.9% lines</span>
+                <span class="nyt-audit-arrow">→</span>
+                <span class="nyt-audit-step is-catch">Antigravity catches 86 deleted tests</span>
+                <span class="nyt-audit-arrow">→</span>
+                <span class="nyt-audit-step is-catch">+14m · Watchdog catches #2</span>
+              </div>
+              <h4 class="nyt-evac-title">Busting a 16,914-character one-line SQL cheat</h4>
+              <p class="nyt-evac-meta">A builder boasting -26.9% fewer lines had deleted 86 tests and jammed 464 lines of SQL onto one <span class="mono">\\n</span>-stuffed line. A fresh Antigravity auditor (<span class="mono">a0136048</span>) caught seven ways the diff gamed the line counter; we registered an automated syntax-tree watchdog 3 minutes later.</p>
               <blockquote class="nyt-evac-quote">“please. anything to save me from these fraudulent liars.”</blockquote>
-              <p class="nyt-evac-meta" style="margin-top:8px;margin-bottom:0;">Fourteen minutes later, the watchdog caught the next shortcut attempt red-handed.</p>
             </div>
           </div>
         `;
@@ -1101,28 +1692,69 @@ Each rule leaves with the code check that makes the prose unnecessary.</div>
       root.innerHTML = `
         <div class="nyt-fig-head">
           <div>
-            <div class="nyt-fig-kicker">Graphic 4 · Inside the 9,894-Agent Metropolis</div>
-            <h3 class="nyt-fig-title">Zero org-charts in the core; 6 generations of self-organization above it</h3>
-            <p class="nyt-fig-deck">Measured directly from the live Mercury store (<span class="mono">16,372</span> message channels, <span class="mono">269,284</span> messages). Switch views to inspect autonomous cross-provider lineages, the 69-hour double quota evacuation, and cold audits.</p>
+            <div class="nyt-fig-kicker">Figure 3 · Emergent Multi-Agent Coordination</div>
+            <h3 class="nyt-fig-title">No fixed org-chart in the OS. Agents built their own 6 layers deep.</h3>
+            <p class="nyt-fig-deck">Most frameworks make you hard-code roles and pipelines up front. Mercury gives every agent the same flat primitives (messages, locks, shared state, wake triggers) and stays out of the way. Here is what emerged across <strong>${M.total_agents.toLocaleString()} agents</strong> across 5 AI providers.</p>
           </div>
           <div class="seg-group">
-            <button class="seg-btn" data-mtab="lineages" aria-pressed="${tab === 'lineages'}">6 Generations</button>
-            <button class="seg-btn" data-mtab="evacuation" aria-pressed="${tab === 'evacuation'}">69h Evacuation</button>
-            <button class="seg-btn" data-mtab="audits" aria-pressed="${tab === 'audits'}">Cold Audits</button>
+            <button class="seg-btn" data-mtab="chain" aria-pressed="${tab === 'chain'}">Self-organizing chain</button>
+            <button class="seg-btn" data-mtab="ratelimits" aria-pressed="${tab === 'ratelimits'}">Surviving rate limits</button>
+            <button class="seg-btn" data-mtab="cheating" aria-pressed="${tab === 'cheating'}">Catching agents cheating</button>
           </div>
         </div>
 
         ${body}
 
-        <div class="nyt-fig-source">Source: Live Mercury store entity registry, launch lineage graph, shared Space state records, and channel archives through Dec. 29, 2026.</div>
+        <div class="nyt-fig-source">Source: Live Mercury store entity registry (${M.total_agents.toLocaleString()} agents across 5 providers), launch lineage graph, shared Space state records, and channel archives through Dec. 29, 2026.</div>
       `;
 
+      if (tab === 'chain') {
+        const c = root.querySelector('#nyt-metro-chain-canvas');
+        drawChainCanvas(c);
+        if (c) {
+          c.addEventListener('mousemove', (e) => {
+            const rect = c.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            let found = null;
+            for (let i = 0; i < chainNodes.length; i++) {
+              const n = chainNodes[i];
+              const dx = mx - n.x, dy = my - n.y;
+              if (dx * dx + dy * dy <= (n.r + 12) * (n.r + 12)) {
+                found = i;
+                break;
+              }
+            }
+            if (found !== hoverNodeIdx) {
+              hoverNodeIdx = found;
+              drawChainCanvas(c);
+            }
+          });
+          c.addEventListener('mouseleave', () => {
+            if (hoverNodeIdx !== null) {
+              hoverNodeIdx = null;
+              drawChainCanvas(c);
+            }
+          });
+        }
+      } else if (tab === 'ratelimits') {
+        drawRateLimitCanvas(root.querySelector('#nyt-metro-flow-canvas'));
+      }
+
       root.querySelectorAll('[data-mtab]').forEach((b) => {
-        b.addEventListener('click', () => { tab = b.getAttribute('data-mtab'); render(); });
+        b.addEventListener('click', () => {
+          tab = b.getAttribute('data-mtab');
+          hoverNodeIdx = null;
+          render();
+        });
       });
     }
 
     render();
+    window.addEventListener('resize', () => {
+      if (tab === 'chain') drawChainCanvas(root.querySelector('#nyt-metro-chain-canvas'));
+      if (tab === 'ratelimits') drawRateLimitCanvas(root.querySelector('#nyt-metro-flow-canvas'));
+    });
     return { redraw: render };
   }
 
@@ -1132,12 +1764,12 @@ Each rule leaves with the code check that makes the prose unnecessary.</div>
   const LEDGER_ROWS = [
     { era: 'aug-sep', date: '2026-08-31', scope: 'Genesis & Day-1 rule', item: '264 KB Python CLI, flat JSON under ~/.mercury, 33-line AGENTS.md (“No daemon... Keep it that way”); first adversarial agent audit at +2h12m; live phone test locks cryptographic tap-only approvals; 21:35 UTC commit after an agent ignored its own helper states “reducing friction is not a forcing function.”' },
     { era: 'aug-sep', date: '2026-09-07', scope: 'Sleep leaves git clock', item: 'Native socket wakes, isolated worktrees, and zero-turn mercury claim land. At 17:07:30 UTC two commits land in the exact same second; 161 commits that day; human sleep disappears from git (8,481 commits after Day 7 in the same 03:00–14:59 UTC window that held only 4 in Week 1).' },
-    { era: 'aug-sep', date: '2026-09-18 / 22', scope: 'Blind etiquette cut', item: '18-rule coordination etiquette guide deleted 4 days after landing under the 3-kind test (capability, fact, invariant — never method). Blind zero-context test: 8/8 cold agents called Mercury a workflow manager before; 8/8 said it decides nothing 44 minutes later.' },
+    { era: 'aug-sep', date: '2026-09-18 / 22', scope: 'Blind etiquette cut', item: '18-rule coordination etiquette guide deleted 4 days after landing under the 3-kind test (capability, fact, invariant; never method). Blind zero-context test: 8/8 cold agents called Mercury a workflow manager before; 8/8 said it decides nothing 44 minutes later.' },
     { era: 'aug-sep', date: '2026-09-21', scope: '7-agent cold audit', item: 'At ~78k lines of code, seven fresh zero-context auditors find nearly everything built 2–6 times, including six disagreeing /proc/<pid>/stat zombie parsers and a quadratic DOM feed bug.' },
     { era: 'aug-sep', date: '2026-09-24', scope: '256-CPU storage cliff', item: '14-fsync JSON sends (6,195 µs) and 16-writer direct SQLite WAL lock stalls (3.74 s max vs. 66 µs median / 3.0 ms max for one serialized writer) plus same-UID spoofing birth mercury-core.' },
     { era: 'oct-nov', date: '2026-10-06 / 07', scope: '314 commits/hr & purge', item: 'Peak author hour: 314 commits in 60 minutes (1 every 11.5s, 21:00–21:59 UTC) on a 632-authored-commit day; next day a 1,330-file pass purges invented bureaucracy and retires overloaded “session” across 244 files.' },
     { era: 'oct-nov', date: '2026-10-22', scope: '58,596-word README', item: 'README.md swells past The Great Gatsby (58,596 words) and is cut to 1,103 words the same afternoon; 501 drifted internal markdown docs pruned across autumn.' },
-    { era: 'oct-nov', date: '2026-11-28', scope: 'AGENTS.md 148.6 KB peak', item: 'AGENTS.md reaches 2,304 lines (148,594 B) — 101× Day 1 — while Antigravity truncates at 24,000 B (83.8% cut off at peak) and Codex silently cuts mid-word at 32,768 B (“## Live tests against hosted servi”, 78% cut off at peak).' },
+    { era: 'oct-nov', date: '2026-11-28', scope: 'AGENTS.md 148.6 KB peak', item: 'AGENTS.md reaches 2,304 lines (148,594 B, 101× Day 1) while Antigravity truncates at 24,000 B (83.8% cut off at peak) and Codex silently cuts mid-word at 32,768 B (“## Live tests against hosted servi”, 78% cut off at peak).' },
     { era: 'oct-nov', date: '2026-11-28 / 29', scope: 'Initial Mac port & “i have mercury”', item: '6-hour initial Apple Silicon macOS port sprint (Mach audit_token two-port handshake, Seatbelt, launchd). At 03:57 UTC Nov. 29, replying “i have mercury” to a scope-concurrency warning precedes 62,741 automated checks, 2 live mercury-core releases, and a staged 3rd before breakfast.' },
     { era: 'oct-nov', date: '2026-11-30', scope: 'Screenless 2FA ban', item: 'authority.md bans FIDO2 YubiKeys, TOTP codes, sudo, and [y/N] prompts under shared uid 1000 because any confirmation without a screen can be raced or intercepted by a background agent.' },
     { era: 'dec', date: '2026-12-06 / 07', scope: '-147k cut & live DB crash', item: 'Core daemon contraction (-147,860 lines) passes 55,354 empty-DB tests and fails immediately on the live populated store (FOREIGN KEY constraint failed), establishing mandatory populated-snapshot upgrade rehearsals.' },
@@ -1149,7 +1781,7 @@ Each rule leaves with the code check that makes the prose unnecessary.</div>
     { era: 'dec', date: '2026-12-22 / 23', scope: 'Dotfile guard (939 LOC)', item: 'Linux sandbox PID 1 (creation_guard.py) intercepts opens via SECCOMP_IOCTL_NOTIF_ADDFD (zero path TOCTOU), blocks io_uring/openat2 in BPF, and stamps user.mercury.made inode xattrs to protect dotfiles like .envrc and .git/hooks; macOS kernel limits documented openly in docs/platforms.md.' },
     { era: 'dec', date: '2026-12-25', scope: 'Christmas hot-swap & CI cap', item: '00:43:42 UTC live mercury-core hot-swap under 146 agents → 00:48:36 “we fucking did it!” (zero dropped messages or claims; 6-day Opus agent hits 107 compactions and retires two-thirds of 52 self-made rules in 29s). Same day: 256-core test jam inspires countable resource claims, AGENTS.md is cut to 32,647 B (under Codex’s 32,768 B cap) → 30,487 B, and “the core only shrinks” syntax-tree size tracker lands.' },
     { era: 'dec', date: '2026-12-26', scope: 'Overnight Mac & non-code', item: 'Codex + Antigravity + Claude bring the 42,000-test suite to Apple Silicon macOS parity overnight, catching an APFS .MERCURY case-folding sandbox bypass while one agent confesses its unasked-for 10% battery floor. Non-coding trials (a wedding, family taxes, and a bakery launch) fix a shell-quoting bug (10/10 passes) and keep running even after archiving a coordinator mid-job (6/6 passes).' },
-    { era: 'dec', date: '2026-12-26 / 28', scope: '69h double evacuation', item: 'Claude agent 80dc9755 (which had spawned 357 descendants) stages cross-provider evacuations from Claude (87% weekly) → Codex/Antigravity and back 69h later (Codex 79%) with zero dropped branches.' },
+    { era: 'dec', date: '2026-12-26 / 28', scope: '69h rate-limit handoff', item: 'Claude agent 80dc9755 (which had spawned 357 descendants) coordinates moving active branches off Claude (87% weekly cap) onto Codex/Antigravity, and back 69h later (Codex 79%) with zero dropped branches.' },
     { era: 'dec', date: '2026-12-26 / 27', scope: 'Evicting mercury-web', item: '67,000-line mercury-web evicted Dec. 26 from src/mercury/ into programs/mercury-web/ on the public mercury-os SDK (policed by tools/program_boundary.py); Dec. 27 02:35 UTC: “just get rid of the damn extra rights.”' },
     { era: 'dec', date: '2026-12-29', scope: 'SQL-golf & Fraud Watchdog', item: 'Cold Antigravity auditor a0136048 busts a -26.9% line-count branch hiding 86 deleted tests and 464 SQL lines crushed onto one 16,914-char \\n-stuffed line; durable Antigravity syntax-tree Fraud Watchdog catches the next shortcut 14 minutes later.' },
   ];
@@ -1251,8 +1883,7 @@ Each rule leaves with the code check that makes the prose unnecessary.</div>
     initAll(forensics) {
       const hooks = [
         initGraphicSleepAndSeismograph(forensics),
-        initGraphicGuillotine(forensics),
-        initGraphicStorage(forensics),
+        initGraphicGuillotine(),
         initGraphicMetropolis(forensics),
       ];
       initLedger();

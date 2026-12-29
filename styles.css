@@ -2925,6 +2925,14 @@ html[data-mode="light"] body.is-nyt-feature #mercury-ambient-world {
   color: var(--nyt-ink2);
   margin-bottom: 10px;
 }
+.nyt-legend-row.is-scale {
+  gap: 6px 10px;
+}
+.nyt-legend-cap {
+  font-weight: 500;
+  color: var(--nyt-ink3);
+  margin-right: 2px;
+}
 .nyt-legend-row span {
   display: inline-flex;
   align-items: center;
@@ -3784,182 +3792,185 @@ html[data-mode="light"] body.is-nyt-feature .nyt-media-frame {
   color: var(--nyt-ink);
 }
 
-/* Graphic 2: AGENTS.md 32,768-Byte Guillotine */
-.nyt-guil-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 14px;
-  align-items: stretch;
-}
-.nyt-guil-doc {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--nyt-inset);
-  border: 1px solid var(--nyt-rule);
-  font-family: var(--code-font);
-  font-size: 11.8px;
-  line-height: 1.62;
-  overflow: hidden;
-}
-.nyt-guil-doc-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 8px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--nyt-rule);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--nyt-ink3);
-}
-.nyt-guil-seen {
-  color: var(--nyt-ink);
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.nyt-guil-blade {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 10px 0;
-  color: var(--nyt-accent);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  font-weight: 600;
-}
-.nyt-guil-blade::before,
-.nyt-guil-blade::after {
-  content: "";
-  height: 1.5px;
-  flex: 1;
-  background: repeating-linear-gradient(90deg, var(--nyt-accent) 0 5px, transparent 5px 9px);
-}
-.nyt-guil-blade.is-safe {
-  color: var(--nyt-ok);
-}
-.nyt-guil-blade.is-safe::before,
-.nyt-guil-blade.is-safe::after {
-  background: var(--nyt-ok);
-  opacity: 0.55;
-}
-.nyt-guil-ghost {
-  color: var(--nyt-ink3);
-  opacity: 0.48;
-  white-space: pre-wrap;
-  word-break: break-word;
-  user-select: none;
-}
-.nyt-guil-chop {
-  display: inline-block;
-  padding: 0 3px;
-  border-radius: 3px;
-  background: var(--nyt-code-inline);
-  color: var(--nyt-accent);
-  font-weight: 600;
-}
-.nyt-guil-stat-bar {
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px solid var(--nyt-rule);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px 12px;
-  font-size: 11px;
-  color: var(--nyt-ink2);
-}
-
-/* Graphic 4: 9,894-Agent Metropolis Explorer */
-.nyt-metro-stats {
+/* Figure 2: 47-Page Manuscript Spread ("You can't prompt your way to safety") */
+.nyt-pages-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
-  margin-bottom: 14px;
 }
-.nyt-metro-stat {
-  padding: 12px 14px;
+.nyt-page-card {
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: var(--nyt-panel);
+  border: 1px solid var(--nyt-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+}
+.nyt-page-card.is-dropped {
+  border-top: 2px solid #c94032;
+}
+html:not([data-mode="light"]) .nyt-page-card.is-dropped {
+  border-top-color: #ff6e5e;
+}
+.nyt-page-card.is-enforced {
+  border-top: 2px solid #0e8268;
+}
+html:not([data-mode="light"]) .nyt-page-card.is-enforced {
+  border-top-color: #3fd1a8;
+}
+.nyt-page-card-tag {
+  font-family: var(--code-font);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: #c94032;
+}
+html:not([data-mode="light"]) .nyt-page-card-tag {
+  color: #ff7f70;
+}
+.nyt-page-card.is-enforced .nyt-page-card-tag {
+  color: #0e8268;
+}
+html:not([data-mode="light"]) .nyt-page-card.is-enforced .nyt-page-card-tag {
+  color: #49d8af;
+}
+.nyt-page-card-quote {
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 1.38;
+  color: var(--nyt-ink);
+}
+.nyt-page-card-why {
+  font-size: 12px;
+  line-height: 1.44;
+  color: var(--nyt-ink3);
+  margin: 0;
+}
+
+/* Figure 3: Self-Organizing Fleet, Ranked Provider Bars & Rate-Limit Flow */
+.nyt-metro-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.nyt-provider-card {
+  padding: 15px 17px;
+  border-radius: 14px;
+  background: var(--nyt-panel);
+  border: 1px solid var(--nyt-rule);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 11px;
+}
+.nyt-provider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.nyt-provider-title {
+  font-family: var(--label-font);
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  font-weight: 560;
+  color: var(--nyt-ink2);
+}
+.nyt-provider-sub {
+  font-family: var(--code-font);
+  font-size: 11px;
+  color: var(--nyt-ink3);
+}
+.nyt-provider-rows {
+  display: grid;
+  gap: 10px;
+}
+.nyt-provider-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 86px;
+  align-items: center;
+  gap: 10px;
+}
+.nyt-provider-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 520;
+  color: var(--nyt-ink);
+  white-space: nowrap;
+}
+.nyt-provider-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.nyt-provider-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--nyt-inset);
+  overflow: hidden;
+}
+.nyt-provider-fill {
+  height: 100%;
+  border-radius: 999px;
+  min-width: 6px;
+}
+.nyt-provider-val {
+  font-family: var(--code-font);
+  font-size: 11.5px;
+  color: var(--nyt-ink2);
+  text-align: right;
+  white-space: nowrap;
+}
+.nyt-provider-val strong {
+  color: var(--nyt-ink);
+  font-weight: 600;
+}
+.nyt-metro-takeaways {
+  display: grid;
+  gap: 10px;
+}
+.nyt-metro-takeaway {
+  padding: 12px 15px;
   border-radius: 12px;
   background: var(--nyt-panel);
   border: 1px solid var(--nyt-rule);
 }
-.nyt-metro-stat strong {
-  display: block;
-  font-family: var(--code-font);
-  font-size: 19px;
-  font-weight: 560;
-  letter-spacing: -0.025em;
-  color: var(--nyt-ink);
-  margin-bottom: 2px;
-}
-.nyt-metro-stat span {
-  display: block;
-  font-size: 11.8px;
-  line-height: 1.38;
-  color: var(--nyt-ink3);
-}
-.nyt-provider-stack {
+.nyt-metro-takeaway-top {
   display: flex;
-  height: 14px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--nyt-inset);
-  border: 1px solid var(--nyt-rule);
-  margin-bottom: 10px;
-}
-.nyt-provider-seg {
-  height: 100%;
-  transition: opacity 150ms var(--ease);
-}
-.nyt-lineage-box {
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--nyt-panel);
-  border: 1px solid var(--nyt-rule);
-}
-.nyt-lineage-kicker {
-  font-family: var(--label-font);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--nyt-accent);
-  margin-bottom: 10px;
-}
-.nyt-lineage-chain {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
-}
-.nyt-lineage-node {
-  padding: 10px 10px 9px;
-  border-radius: 10px;
-  background: var(--nyt-inset);
-  border: 1px solid var(--nyt-rule);
-  min-width: 0;
-}
-.nyt-lineage-node.is-cross {
-  border-color: var(--nyt-accent);
-  box-shadow: 0 0 0 1px var(--nyt-code-inline);
-}
-.nyt-lineage-gen {
-  display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: center;
-  font-family: var(--code-font);
-  font-size: 10.5px;
-  color: var(--nyt-accent);
-  margin-bottom: 4px;
+  gap: 8px;
+  margin-bottom: 3px;
 }
-.nyt-lineage-role {
-  font-size: 11.8px;
-  line-height: 1.35;
+.nyt-metro-takeaway-top strong {
+  font-family: var(--code-font);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--nyt-ink);
+}
+.nyt-metro-takeaway-top span {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 540;
+  color: var(--nyt-accent);
+}
+.nyt-metro-takeaway p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.46;
   color: var(--nyt-ink2);
 }
+
 .nyt-evac-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4010,10 +4021,55 @@ html[data-mode="light"] body.is-nyt-feature .nyt-media-frame {
   color: var(--nyt-ink2);
   margin: 0;
 }
+.nyt-audit-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+.nyt-audit-step {
+  font-family: var(--code-font);
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--nyt-inset);
+  border: 1px solid var(--nyt-rule);
+  color: var(--nyt-ink2);
+}
+.nyt-audit-step.is-catch {
+  border-color: #c94032;
+  color: #c94032;
+  font-weight: 560;
+}
+html:not([data-mode="light"]) .nyt-audit-step.is-catch {
+  border-color: #ff6e5e;
+  color: #ff8577;
+}
+.nyt-audit-arrow {
+  font-size: 11px;
+  color: var(--nyt-ink3);
+}
+.nyt-metro-banner {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--nyt-inset);
+  border: 1px solid var(--nyt-rule);
+  font-size: 12.8px;
+  line-height: 1.45;
+  color: var(--nyt-ink2);
+  margin-bottom: 12px;
+}
+.nyt-metro-banner strong {
+  color: var(--nyt-ink);
+}
 
-@media (max-width: 860px) {
-  .nyt-guil-grid { grid-template-columns: 1fr; }
-  .nyt-metro-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nyt-lineage-chain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  .nyt-pages-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nyt-metro-split { grid-template-columns: 1fr; }
   .nyt-evac-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 540px) {
+  .nyt-pages-cards { grid-template-columns: 1fr; }
+  .nyt-provider-row { grid-template-columns: 96px minmax(0, 1fr) 74px; gap: 7px; }
 }

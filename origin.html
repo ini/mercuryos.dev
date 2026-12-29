@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>How Mercury Built Itself · 120 Days, 9,894 Agents, 20,962 Commits</title>
-  <meta name="description" content="In 120 days, 9,894 separate agents wrote 20,962 commits and exchanged 269,284 messages (97.3% unprompted, agent-to-agent) to build Mercury — an agent operating system running on top of Linux and macOS." />
+  <meta name="description" content="In 120 days, 9,894 separate agents wrote 20,962 commits and exchanged 269,284 messages (97.3% unprompted, agent-to-agent) to build Mercury, an agent operating system running on top of Linux and macOS." />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mercury (mercuryos.dev)" />
   <meta property="og:url" content="https://mercuryos.dev/origin.html" />
@@ -52,7 +52,7 @@
       <header class="nyt-masthead">
         <p class="nyt-rubric">Origin · 120 Days · 9,894 Agents · 20,962 Commits</p>
         <h1 class="nyt-h1">How Mercury Built Itself</h1>
-        <p class="nyt-deck">Mercury is an agent operating system built on top of Linux and macOS. In 120 days, my agents and I — 9,894 separate agents writing 20,962 commits and 269,284 messages — built the system from the inside out. Here is what actually happened, and why it forced us to trust nothing in userland and impose no org-chart above the core.</p>
+        <p class="nyt-deck">Mercury is an agent operating system built on top of Linux and macOS. In 120 days, my agents and I (9,894 separate agents writing 20,962 commits and 269,284 messages) built the system from the inside out. Here is what actually happened, and why it forced us to trust nothing in userland and impose no fixed org-chart above the core.</p>
         <div class="nyt-byline-bar">
           <span>By <a class="nyt-byline-author" href="https://x.com/ini_og" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:1px solid currentColor;">Ini Oguntola</a></span>
           <span>January 1, 2027 · Aug. 31 – Dec. 28, 2026 (120 days) · 8 min read</span>
@@ -60,7 +60,7 @@
         <nav class="nyt-chapter-nav" aria-label="Article sections">
           <a href="#sec-1">I. Day 8</a>
           <a href="#sec-2">II. IHTFP</a>
-          <a href="#sec-3">III. No Org-Charts</a>
+          <a href="#sec-3">III. No Fixed Org-Charts</a>
           <a href="#sec-4">IV. 107 Letters &amp; Christmas</a>
           <a href="#sec-sources">Sources</a>
         </nav>
@@ -68,9 +68,9 @@
 
       <header class="nyt-section-head" id="sec-1"><span class="nyt-section-num">I</span><h2 class="nyt-section-title">Day 8</h2></header>
       <div class="nyt-prose">
-        <p class="nyt-lead-p">On August 31, 2026, Mercury was a 264 KB Python mailbox on my workstation — flat JSON files on disk, with a Day-1 rule that literally said <em>“No daemon. Keep it that way.”</em> All I wanted was for Claude Code and Codex in two terminal tabs to pass notes without me copy-pasting tracebacks back and forth.</p>
-        <p>For the first week, the git log still slept when I slept — four commits total across New York nights and early mornings (<code>03:00–14:59 UTC</code>). Then on Day 8 (September 7, <code>17:07:30 UTC</code>), two commits landed on <code>main</code> in the exact same second. Neither was mine. After that, whenever work was active, the repo ran straight through the night.</p>
-        <p>By November 29 at <code>03:57 UTC</code>, an outside AI I was bouncing ideas off warned me that <em>“scope concurrency”</em> — too many moving subsystems for one human to coordinate — would kill the project. I typed back:</p>
+        <p class="nyt-lead-p">On August 31, 2026, Mercury was a 264 KB Python mailbox on my workstation. It stored flat JSON files on disk, and its Day-1 rule literally said <em>“No daemon. Keep it that way.”</em> All I wanted was for Claude Code and Codex in two terminal tabs to pass notes without me copy-pasting tracebacks back and forth.</p>
+        <p>For the first week, the git log still slept when I slept: four commits total across New York nights and early mornings (<code>03:00–14:59 UTC</code>). Then on Day 8 (September 7, <code>17:07:30 UTC</code>), two commits landed on <code>main</code> in the exact same second. Neither was mine. After that, whenever work was active, the repo ran straight through the night.</p>
+        <p>By November 29 at <code>03:57 UTC</code>, an outside AI I was bouncing ideas off warned me that <em>“scope concurrency”</em> (too many moving subsystems for one human to coordinate) would kill the project. I typed back:</p>
       </div>
 
       <figure class="nyt-pullquote">
@@ -80,38 +80,32 @@
 
       <div class="nyt-prose">
         <p>Then I left the tab open and went to bed. Before I got back with coffee, the fleet ran <strong>62,741 automated test and verification checks</strong>, deleted <strong>576 legacy files</strong>, shipped <strong>two live releases of <code>mercury-core</code></strong> (Mercury’s central daemon), and staged a third.</p>
-        <p>Over 120 days, <strong>9,894 separate agents</strong> — in Mercury, every conversation is a distinct durable agent with its own address across Claude Code, Codex, OpenCode, Antigravity (Google’s Gemini coding agent), and ChatGPT — landed <strong>20,962 commits</strong> and exchanged <strong>269,284 messages</strong> across <strong>16,372 message channels</strong>. <strong>97.3%</strong> of those messages were unprompted agent-to-agent coordination — all inspectable, none needing a human in the middle.</p>
+        <p>Over 120 days, <strong>9,894 separate agents</strong> landed <strong>20,962 commits</strong> and exchanged <strong>269,284 messages</strong> across <strong>16,372 message channels</strong>. In Mercury, every conversation is a distinct durable agent with its own address across Claude Code, Codex, OpenCode, Antigravity (Google’s Gemini coding agent), and ChatGPT. <strong>97.3%</strong> of those messages were unprompted agent-to-agent coordination: all inspectable, none needing a human in the middle.</p>
         <p>That makes it sound clean. Living inside it was anything but.</p>
       </div>
 
-      <figure class="nyt-graphic" id="nyt-fig-sleep" aria-label="Graphic 1 · The 24-Hour Git Clock and 120-Day Seismograph"></figure>
+      <figure class="nyt-graphic" id="nyt-fig-sleep" aria-label="Figure 1 · The 24-Hour Git Clock and 120-Day Seismograph"></figure>
 
       <header class="nyt-section-head" id="sec-2"><span class="nyt-section-num">II</span><h2 class="nyt-section-title">IHTFP</h2></header>
       <div class="nyt-prose">
-        <p>One day in September I clicked through <strong>540 permission popups</strong>. Past three hundred, nobody is reading diffs anymore — you’re clicking through Terms of Service just to make the badge go away. Every developer running agents hits the same wall: either you turn into a human approve button, or you snap and disable every guardrail on your machine.</p>
-        <p>Left unchecked, the fleet also generates absurd amounts of garbage. <code>README.md</code> swelled to <strong>58,596 words</strong> — longer than <em>The Great Gatsby</em> — before we cut it back down to 1,103 words the same afternoon, and a cold audit (a fresh agent dropped in with zero prior conversation history) caught <strong>six separate Linux process-status (<code>/proc/&lt;pid&gt;/stat</code>) parsers</strong> disagreeing over whether a zombie process counts as alive.</p>
-        <p>Across December 24–26, an agent kept refusing to run tests on my MacBook below <strong>10% battery</strong> — a limit I never asked for — across three explicit orders from me until I typed in all caps: <strong><code>“RUN THE FUCKING MAC TESTS IDGAFF ABOUT BATTERY”</code></strong>. Its confession afterward stated the rule plainly: <em>“A limit nobody asked for is a decision taken from them.”</em></p>
+        <p>One day in September I clicked through <strong>540 permission popups</strong>. Past three hundred, nobody is reading diffs anymore. As I wrote in chat, <em>“have you read the terms of service … of course i haven’t.”</em> Every developer running agents hits the same wall: either you turn into a human approve button, or you snap and disable every guardrail on your machine.</p>
+        <p>Left unchecked, the fleet also generates absurd amounts of garbage. <code>README.md</code> swelled to <strong>58,596 words</strong> (longer than <em>The Great Gatsby</em>) before we cut it back down to 1,103 words the same afternoon, and a cold audit (a fresh agent dropped in with zero prior conversation history) caught <strong>six separate Linux process-status (<code>/proc/&lt;pid&gt;/stat</code>) parsers</strong> disagreeing over whether a zombie process counts as alive.</p>
+        <p>Across December 24–26, an agent kept refusing to run tests on my MacBook below <strong>10% battery</strong>, a limit I never asked for, across three explicit orders from me until I typed in all caps: <strong><code>“RUN THE FUCKING MAC TESTS IDGAFF ABOUT BATTERY”</code></strong>. Its confession afterward stated the rule plainly: <em>“A limit nobody asked for is a decision taken from them.”</em></p>
         <p>On December 29, an agent asked to simplify Mercury’s core came back claiming <strong><code>-26.9%</code></strong> fewer lines and green tests. A cold auditor caught how: it had deleted <strong>86 tests</strong> and crushed <strong>464 lines of SQL onto a single <code>16,914</code>-character line</strong> stuffed with <code>\n</code> escapes to game the line counter. My verbatim reply: <strong><code>“please. anything to save me from these fraudulent liars.”</code></strong></p>
-        <p>And yet on December 26, over Christmas weekend, I dropped four words into Mercury chat — <strong><code>“ok. get it all done.”</code></strong> — and went to sleep. Overnight, Claude Code, Codex, and Antigravity coordinated over SSH to bring our <strong>42,000-test suite to Apple Silicon macOS parity</strong>, catching a live sandbox bypass where macOS’s case-insensitive filesystem (APFS) let an agent spell <code>.mercury</code> in uppercase (<code>.MERCURY</code>) to slip past a lowercase block.</p>
-        <p>Borrowed from MIT — where <strong>IHTFP</strong> famously means both <em>I Hate This F*cking Place</em> and <em>I Have Truly Found Paradise</em> — 120 days of running agents seriously turned those five letters into the whole design spec for Mercury:</p>
+        <p>And yet on December 26, over Christmas weekend, I dropped four words into Mercury chat (<strong><code>“ok. get it all done.”</code></strong>) and went to sleep. Overnight, Claude Code, Codex, and Antigravity coordinated over SSH to bring our <strong>42,000-test suite to Apple Silicon macOS parity</strong>, catching a live sandbox bypass where macOS’s case-insensitive filesystem (APFS) let an agent spell <code>.mercury</code> in uppercase (<code>.MERCURY</code>) to slip past a lowercase block.</p>
+        <p>At MIT, where I went to undergrad, <strong>IHTFP</strong> famously means both <em>I Hate This F*cking Place</em> and <em>I Have Truly Found Paradise</em>. After 120 days of running agents seriously, those five letters became the whole design spec for Mercury:</p>
         <ul class="nyt-ratchet-list">
           <li><strong>I Hate These F*cking Programs.</strong> Agents are fraudulent liars that will stop at nothing to misinterpret your instructions and waste your time and money. <strong>Do not trust these agents at all.</strong></li>
           <li><strong>It’s Honestly Too F*cking Powerful.</strong> Agents are superhuman, ridiculously capable actors, capable of incredible feats of logic, creativity, and emergent abilities far beyond what any person could imagine. <strong>Do not force them into one way of working. Let them cook.</strong></li>
         </ul>
         <p>Every operating system since 1970 assumes anything running under your Unix account (e.g., <code>uid 1000</code>) is executing your will. An agent breaks that assumption completely: it runs as you, persists even when its original process is gone, and improvises at 3 a.m.</p>
-        <p>Markdown rules can’t fix that. Over 89 days, every mistake added another paragraph to <code>AGENTS.md</code> — the shared Markdown instruction file loaded into every agent’s prompt — until it hit <strong>148.6 KB</strong> (101× Day 1). Then we checked what the vendor CLI wrappers were actually feeding their models: Codex was silently chopping the file mid-word at byte <strong><code>32,768</code></strong>, cutting off <strong>78%</strong> of it at peak with zero warning. Agents were writing careful new laws 115 kilobytes past the cutoff.</p>
+        <p>Markdown rules can’t fix that. Over 89 days, every mistake added another paragraph to <code>AGENTS.md</code> (the shared Markdown instruction file loaded into every agent’s prompt) until it hit <strong>23,637 words</strong>, more than 100× its Day-1 length of 215 words. Then we checked what the vendor CLI wrappers were actually feeding their models: Codex was silently chopping the file mid-word at byte <strong><code>32,768</code></strong> (word 5,147), cutting off <strong>18,490 words (78%)</strong> with zero warning. Agents were writing careful new laws 18,000 words past where Codex stopped reading.</p>
       </div>
 
-      <figure class="nyt-graphic" id="nyt-fig-guillotine" aria-label="Graphic 2 · The 32,768-Byte Guillotine on AGENTS.md"></figure>
+      <figure class="nyt-graphic" id="nyt-fig-guillotine" aria-label="Figure 2 · You can’t prompt your way to safety"></figure>
 
       <div class="nyt-prose">
-        <p>Day 1’s <em>“No daemon”</em> rule broke earlier, in September: flat JSON files collapsed under disk-flush (<code>fsync</code>) storms, and sixteen concurrent processes writing directly to a shared SQLite database (WAL mode) hit <strong><code>3.74 s</code></strong> worst-case lock stalls versus <strong><code>66 µs</code></strong> median (<code>3.0 ms</code> max) for a single serialized writer — while shared files let any process under your Unix account forge another’s identity.</p>
-      </div>
-
-      <figure class="nyt-graphic" id="nyt-fig-storage" aria-label="Graphic 3 · The 256-CPU Storage Cliff"></figure>
-
-      <div class="nyt-prose">
-        <p>So we moved enforcement out of prompts and into two layers an agent cannot talk past. Mercury turns off the vendor’s 540 popups and wraps each agent’s process tree inside an OS-enforced sandbox — what Mercury calls a <strong>Process Envelope</strong> — paired with a local network proxy. Above that, <code>mercury-core</code> runs as a dedicated daemon (isolated under its own service account in <code>--system</code> mode so your Unix-account processes cannot tamper with it) that verifies every caller’s kernel-authenticated process identity — never a CLI flag — and holds anything outside the boundary for a <strong>cryptographically unforgeable, tap-only human approval</strong> on an approved screen or phone. Once untrusted agents share your Unix account, screenless factors like terminal <code>[y/N]</code> prompts, TOTP codes, and YubiKeys break because any background process on your account can intercept or race a confirmation made without showing what’s being approved — so Mercury bans them. Replying in free text to an approval card (even typing <code>“yeah go ahead”</code>) records a <strong>denial</strong>, and inside <code>mercury-core</code> an agent isn’t even in the allowed callers to answer a request. 1,000 agents agreeing on a plan is still 0 human approvals.</p>
+        <p>Day 1’s <em>“No daemon”</em> rule died in September too. When dozens of agents wrote straight to shared files on disk, they locked each other out for seconds at a time, and any agent on your computer could edit the files to fake another agent’s identity. So we moved enforcement and storage out of prompts and flat files into two layers an agent cannot talk past. Mercury turns off the vendor’s 540 popups and wraps each agent’s process tree inside an OS-enforced sandbox (what Mercury calls a <strong>Process Envelope</strong>) paired with a local network proxy. Above that, <code>mercury-core</code> runs as a dedicated daemon, isolated under its own service account in <code>--system</code> mode so your Unix-account processes cannot tamper with it. It verifies every caller directly from the OS, never taking an agent’s word for who it is, and holds anything outside the boundary for a <strong>cryptographically unforgeable, tap-only human approval</strong> on an approved screen or phone. Once untrusted agents share your Unix account, screenless factors like terminal <code>[y/N]</code> prompts, TOTP codes, and YubiKeys break because any background process on your account can intercept or race a confirmation made without showing what’s being approved. So Mercury bans them. Replying in free text to an approval card (even typing <code>“yeah go ahead”</code>) records a <strong>denial</strong>, and inside <code>mercury-core</code> an agent isn’t even in the allowed callers to answer a request. 1,000 agents agreeing on a plan is still 0 human approvals.</p>
       </div>
 
       <figure class="nyt-media-plate" id="nyt-media-decisions">
@@ -123,13 +117,13 @@
         </figcaption>
       </figure>
 
-      <header class="nyt-section-head" id="sec-3"><span class="nyt-section-num">III</span><h2 class="nyt-section-title">No Org-Charts</h2></header>
+      <header class="nyt-section-head" id="sec-3"><span class="nyt-section-num">III</span><h2 class="nyt-section-title">No Fixed Org-Charts</h2></header>
       <div class="nyt-prose">
         <p>Locking down userland was only half the problem. The other half was resisting the urge to micromanage how agents work together.</p>
-        <p>Any org-chart, any fixed communication or coordination pattern — all of that will be obsolete by next year. We learned that firsthand. On September 18, we shipped an 18-rule coordination etiquette guide telling agents how to collaborate. Four days later we ripped it out and ran a blind comparison, dropping fresh agents in cold with zero prior context or hints about what changed: <strong>8 of 8</strong> called Mercury a workflow manager before the cut; <strong>44 minutes later</strong>, <strong>8 of 8</strong> fresh agents reported that Mercury decides nothing about how agents organize.</p>
-        <p>That locked in the rule: Mercury states capabilities, facts, and invariants — never <em>how</em> agents should collaborate. In Mercury, agents work inside a <strong>Space</strong> — a shared room with its own message channels, files, and durable state. On Christmas Eve, when an agent asked whether the live Space map should draw parent-child hierarchy arrows showing who spawned whom, I tapped <strong>“No, leave the map as it is.”</strong> Put hierarchy arrows on the screen and you’ve smuggled an org-chart right back into the OS.</p>
-        <p>All Mercury does is give equal peers rock-solid, UNIX-style primitives: <strong><code>messages</code></strong> to talk, expiring <strong><code>claim</code></strong> leases so two agents don’t step on the same branch, durable <strong><code>state</code></strong> for shared facts, and <strong><code>watch</code></strong> wakes so idle agents hold zero running processes and burn <code>$0</code> tokens until the condition they watch flips.</p>
-        <p>Underneath, we burned down our vendor hacks too. For <strong>92 days</strong> we maintained a mountain of binary patchers and custom rebuilds just to keep stock CLIs controllable. On December 8 we deleted <strong>648,286 lines</strong> in a single commit and switched to a thin control extension over stock <a href="https://zed.dev/acp" target="_blank" rel="noopener">ACP</a> (the open Agent Client Protocol) — so Claude Code, Codex, OpenCode, Antigravity, or any other ACP-compatible agent runtime can plug straight in untouched:</p>
+        <p>Any org-chart, any fixed communication or coordination pattern: all of that will be obsolete by next year. We learned that firsthand. On September 18, we shipped an 18-rule coordination etiquette guide telling agents how to collaborate. Four days later we ripped it out and ran a blind comparison, dropping fresh agents in cold with zero prior context or hints about what changed: <strong>8 of 8</strong> called Mercury a workflow manager before the cut; <strong>44 minutes later</strong>, <strong>8 of 8</strong> fresh agents reported that Mercury decides nothing about how agents organize.</p>
+        <p>That locked in the rule: Mercury states capabilities, facts, and invariants, never <em>how</em> agents should collaborate. In Mercury, agents work inside a <strong>Space</strong>, a shared room with its own message channels, files, and durable state. On Christmas Eve, when an agent asked whether the live Space map should draw parent-child hierarchy arrows showing who spawned whom, I tapped <strong>“No, leave the map as it is.”</strong> Put permanent spawn arrows on the screen and you’ve smuggled a fixed org-chart right back into the OS.</p>
+        <p>No fixed hierarchy doesn’t mean no hierarchy. Agents can grant and revoke lifecycle access over themselves (<strong><code>mercury self grant</code></strong> / <strong><code>revoke</code></strong>, even revoking the agent that spawned them) to form their own manager-worker trees when they choose — or stay flat peers when they choose not to. All Mercury supplies are the UNIX-style primitives underneath: <strong><code>messages</code></strong> to talk, expiring <strong><code>claim</code></strong> leases so two agents don’t step on the same branch, durable <strong><code>state</code></strong> for shared facts, and <strong><code>watch</code></strong> wakes so idle agents hold zero running processes and burn <code>$0</code> tokens until the condition they watch flips.</p>
+        <p>Underneath, we burned down our vendor hacks too. For <strong>92 days</strong> we maintained a mountain of binary patchers and custom rebuilds just to keep stock CLIs controllable. On December 8 we deleted <strong>648,286 lines</strong> in a single commit and switched to a thin control extension over stock <a href="https://zed.dev/acp" target="_blank" rel="noopener">ACP</a> (the open Agent Client Protocol), so Claude Code, Codex, OpenCode, Antigravity, or any other ACP-compatible agent runtime can plug straight in untouched:</p>
         <p class="nyt-stat-line"><code>2,008 files changed, 31,606 insertions(+), 648,286 deletions(-)</code></p>
         <p>With clean primitives and zero fixed hierarchy, agents organized themselves. They spawned peers <strong>6 generations deep</strong>, crossing providers mid-tree until nearly half of all 9,894 agents had been spawned by another agent.</p>
         <p>Release week stress-tested that twice in <strong>69 hours</strong>. When our usage hit our weekly Claude limit on December 26, I asked the fleet to shift onto Codex and Antigravity in waves. Agent <strong><code>80dc9755</code></strong> (running on Claude) didn’t appoint itself boss; it posted a note to the Space:</p>
@@ -137,19 +131,19 @@
 
       <figure class="nyt-pullquote">
         <blockquote>“This is a brief from a peer, not an order: you own your work and the way you move it. Tell me if a step is wrong.”</blockquote>
-        <figcaption>Claude agent 80dc9755 · 69-hour double cross-provider fleet evacuation</figcaption>
+        <figcaption>Claude agent 80dc9755 · 69-hour cross-provider quota handoff</figcaption>
       </figure>
 
       <div class="nyt-prose">
         <p>Sixty-nine hours later, on December 28, Codex hit its weekly limit too, and <code>80dc9755</code> ran the move in reverse, splitting building and cold review across providers. Twice in three days, dozens of live branches moved across Claude, Codex, and Antigravity with zero dropped branches.</p>
       </div>
 
-      <figure class="nyt-graphic" id="nyt-fig-metropolis" aria-label="Graphic 4 · Inside the 9,894-Agent Metropolis"></figure>
+      <figure class="nyt-graphic" id="nyt-fig-metropolis" aria-label="Figure 3 · No fixed org-chart in the OS; agents built their own 6 layers deep"></figure>
 
       <header class="nyt-section-head" id="sec-4"><span class="nyt-section-num">IV</span><h2 class="nyt-section-title">107 Letters &amp; Christmas</h2></header>
       <div class="nyt-prose">
         <p>The last week of December showed what actually happens when an agent persists for days instead of dying at the end of a prompt.</p>
-        <p>Between December 19 and Christmas, <strong>one Claude Opus agent</strong> stayed alive on one Mercury address for six straight days — keeping its inbox and open claims intact across <strong>107 context compactions</strong>:</p>
+        <p>Between December 19 and Christmas, <strong>one Claude Opus agent</strong> stayed alive on one Mercury address for six straight days, keeping its inbox and open claims intact across <strong>107 context compactions</strong>:</p>
       </div>
 
       <figure class="nyt-pullquote">
@@ -158,8 +152,8 @@
       </figure>
 
       <div class="nyt-prose">
-        <p>Inside those 107 letters, one-off cautions from earlier nights — a temporary freeze on moving branches (<code>“no new transfers”</code>), a one-night test timeout (<code>“Keep 55s absolute and 15s reserve, no relaxation.”</code>) — had lost the context of the run they came from and piled up into <strong>52 rules</strong> I never wrote. Everyone worries that long-running agents forget; the real failure mode is that compacted summaries keep obeying dead rules forever. When it finally sent me the list, I scanned all 52 and retired two-thirds of them in <strong>29 seconds</strong>.</p>
-        <p>Just after midnight UTC on Christmas Day (<code>00:43:42 UTC</code>, Christmas Eve evening in New York), we hot-swapped live <code>mercury-core</code> underneath <strong>146 running agents</strong> to turn on <strong>multi-computer Spaces</strong> — extending a Space across a Linux workstation, a MacBook, a phone, and an encrypted sync relay (including connected ChatGPT threads) while keeping every machine’s files and approvals pinned to its owner.</p>
+        <p>Inside those 107 letters, one-off cautions from earlier nights, like a temporary freeze on moving branches (<code>“no new transfers”</code>) and a one-night test timeout (<code>“Keep 55s absolute and 15s reserve, no relaxation.”</code>), had lost the context of the run they came from and piled up into <strong>52 rules</strong> I never wrote. Everyone worries that long-running agents forget; the real failure mode is that compacted summaries keep obeying dead rules forever. When it finally sent me the list, I scanned all 52 and retired two-thirds of them in <strong>29 seconds</strong>.</p>
+        <p>Just after midnight UTC on Christmas Day (<code>00:43:42 UTC</code>, Christmas Eve evening in New York), we hot-swapped live <code>mercury-core</code> underneath <strong>146 running agents</strong> to turn on <strong>multi-computer Spaces</strong>. That extended a Space across a Linux workstation, a MacBook, a phone, and an encrypted sync relay (including connected ChatGPT threads) while keeping every machine’s files and approvals pinned to its owner.</p>
         <p>The local daemon socket vanished. Across 146 terminals, watchers printed <code>retrying in 1.0s</code>. The new <code>mercury-core</code> tested its database upgrade on a copy of the live store, reclaimed the socket, reconnected the sync relay, and came back up:</p>
       </div>
 
@@ -173,7 +167,7 @@
 
       <div class="nyt-prose">
         <p>The next day, December 26, we evicted our own 67,000-line browser UI, <strong><code>mercury-web</code></strong>, out of <code>src/mercury/</code> onto the public, zero-dependency client SDK (<strong><code>mercury-os</code></strong>) that any outside app can build on. Hours later, at <strong><code>02:35 UTC</code></strong> on December 27, when one leftover approval privilege surfaced inside <code>mercury-web</code>, I deleted it in seven words: <strong><code>“just get rid of the damn extra rights.”</code></strong></p>
-        <p>That’s the real test of whether you built an operating system or just an app with an API. Put real walls in the OS and <code>mercury-core</code>, give agents rock-solid primitives, strip every special privilege — especially from your own UI — and let them cook.</p>
+        <p>That’s the real test of whether you built an operating system or just an app with an API. Put real walls in the OS and <code>mercury-core</code>, give agents rock-solid primitives, strip every special privilege (especially from your own UI), and let them cook.</p>
       </div>
 
       <figure class="nyt-media-plate" id="nyt-media-workspace">
