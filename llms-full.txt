@@ -2,8 +2,8 @@
 
 Index: https://mercuryos.dev/llms.txt
 Repository: https://github.com/ini/mercury (Apache-2.0)
-Author: Ini Oguntola (https://x.com/ini_og)
-Thesis: I Hate These F*cking Programs (do not trust agents at all: kernel-derived identity, separate approval permissions, OS sandboxes) · It’s Honestly Too F*cking Powerful (do not force one way of working: no fixed orchestration, no fixed org-chart, no fixed domain). Mercury is an Agent OS where the fundamental unit is the agent, not the process (mercury-core microkernel + mercury distribution/userland + stock runtimes via ACP Control + UNIX-like primitives + 100% replaceable mercury-os programs).
+Author: Ini Oguntola (https://x.com/ini_og) in association with Kaizen (https://kzn.ai)
+Thesis: I Hate These F*cking Programs (do not trust agents at all: kernel-derived identity, cryptographically unforgeable human approval, OS sandboxes) · It’s Honestly Too F*cking Powerful (do not force one way of working: no fixed orchestration, no fixed hierarchy — agents grant/revoke lifecycle control via mercury self grant/revoke to form their own hierarchies or work flat as peers — and no fixed domain). Mercury is an Agent OS where the fundamental unit is the agent, not the process (mercury-core microkernel + mercury distribution/userland + stock runtimes via ACP Control + UNIX-like primitives + Federated Spaces across paired machines and collaborators' sovereign kernels with 0 central cloud + 100% replaceable mercury-os programs).
 
 ## SDK rules for code generators (`mercury-os` v0.53 / `PROGRAM_VERSION = 5`)
 
@@ -18,6 +18,7 @@ Thesis: I Hate These F*cking Programs (do not trust agents at all: kernel-derive
   - `requests.list()` returns `open_count`; `requests.get(record_id=...)` and `requests.answer(record_id=..., revision=..., choice="approve")` (uses `record_id` + `revision`, never `request_id`).
   - `terminal.open(agent=..., launch_id=..., key=uuid4, read_only=True)` -> verify `state == "issued"` and non-null `ticket`; `terminal.revoke(stream_id=...)`.
   - `core.watch(["agents", "requests", "records", "claims"])` -> capture cursor before mutations, then long-poll with `since=cursor, wait_ms=5000` (zero polling loops).
+  - `view = await core.open_space(space_id)` (Python `view = core.open_space(space_id)`) -> returns `SpaceView` (`{program, capabilities, expires_at, workspace_id, workspace_name}`) whose `view.program` (TS) / `view["program"]` (Py) is a Space-scoped `MercuryOS` client reaching federated agents across paired machines and collaborators' sovereign kernels over one local Unix socket.
 
 
 ================================================================================
@@ -249,13 +250,13 @@ FILE: README.md (https://github.com/ini/mercury/blob/main/README.md)
     <a href="#the-ihtfp-duality">Why&nbsp;IHTFP</a> ·
     <a href="#unlike-unix-the-fundamental-unit-is-the-agent--not-the-process">Agent&nbsp;OS</a> ·
     <a href="#code-a-shop-or-taxes--and-every-screen-is-replaceable">Surfaces</a> ·
-    <a href="#across-your-computers--and-shared-spaces">Spaces</a> ·
+    <a href="#federated-across-your-machines--and-across-other-peoples">Spaces</a> ·
     <a href="#build-on-mercury">Build</a> ·
     <a href="docs/README.md">Manual</a>
   </p>
 
   <p>
-    <sub>Open source (<a href="LICENSE">Apache-2.0</a>) · Apple Silicon Mac &amp; Linux · Drop-in <code>~/.local/bin</code> launchers (stock binaries untouched)</sub>
+    <sub>Open source (<a href="LICENSE">Apache-2.0</a>) · Apple Silicon Mac &amp; Linux · Federated Spaces (zero central cloud) · Drop-in <code>~/.local/bin</code> launchers</sub>
   </p>
 </div>
 
@@ -384,29 +385,35 @@ A UNIX process vanishes when its PID exits. An agent persists when its original 
 
 ---
 
-## Across your computers — and Shared Spaces
+## Federated across your machines — and across other people’s
+
+Other multi-agent tools force a bad choice: upload your repos, keys, and agents into somebody’s cloud, or trap them alone on one laptop. In Mercury, **every person runs their own sovereign `mercury-core`** — agents, files, credentials, and OS sandboxes never leave their owner’s hardware, and **Spaces federate directly across kernels with zero central database**:
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-spaces-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/images/readme-spaces-light.png">
-    <img src="docs/images/readme-spaces-light.png" alt="People join Spaces; computers belong to people. Files, SSH keys, AI sign-ins, and approval authority stay pinned to each owner's machine while sealed end-to-end encrypted messages and explicit SHA-256 files cross the link." width="920">
+    <img src="docs/images/readme-spaces-light.png" alt="Federated Spaces across paired machines and collaborators' sovereign mercury-core kernels: your MacBook (hosting #release) and paired Linux GPU box connect over signed E2EE envelopes (direct TLS 1.3 + blind courier, zero central cloud) to a teammate's sovereign mercury-core while repos, logins, and human approvals never leave their owner's hardware." width="920">
   </picture>
 </p>
 
+- **People join Spaces; computers belong to people:** Pair your laptop and a headless Linux GPU server once (`mercury pair`, `SPAKE2` + 4-digit match). You are one person across all your computers, so every Space opens everywhere you work while your `Personal` Space remains strictly yours.
+- **Sovereign federation & single host judge:** Whoever creates a Space hosts its authoritative SQLite WAL store on their own `mercury-core` (zero cloud DB, zero CRDT split-brain; if the host sleeps, local turns continue and outbound messages queue in a 7-day SQLite outbox). Any teammate can host other Spaces on their own hardware and invite you back via a serverless `#mercury=` link — and only each person can approve their own agents.
+- **3-process key isolation:** Signed envelopes race pinned direct `TLS 1.3` streams against a blind packet courier (`mercury sync serve` to self-host), while the internet-facing transport worker runs in a separate service account holding **zero signing keys**.
+
 ```sh
-# Pair two of your own computers (Personal Space — confirm 4-digit match in your connected app):
-mercury pair                                   # on gpu-box: prints an 8-character code
-mercury pair ABCD-EFGH                         # on laptop: confirm match, then spawn remotely:
+# 1. Pair your own computers (one person across laptop + GPU server):
+mercury pair                                   # on gpu-box: prints an 8-character SPAKE2 code
+mercury pair ABCD-EFGH                         # on laptop: confirm 4-digit match, then spawn remotely:
 mercury agents spawn codex --on gpu-box --task "Profile training loop"
 
-# Or create a Shared Space and invite a teammate (or pass --link for a connected-app URL):
+# 2. Federate a Shared Space with a teammate (hosted on your mercury-core, 0 central user DB):
 mercury spaces create release-4.2
-mercury spaces invite release-4.2
-mercury spaces join                            # on teammate's computer: paste code at private prompt
+mercury spaces invite release-4.2 --link       # mints serverless #mercury= invite (or omit --link for code)
+mercury spaces join                            # on teammate's computer: verifies & federates kernels
 ```
 
-[Your computers (`docs/personal.md`) →](docs/personal.md) · [Shared Spaces (`docs/spaces.md`) →](docs/spaces.md)
+[Your computers (`docs/personal.md`) →](docs/personal.md) · [Federated Spaces (`docs/spaces.md`) →](docs/spaces.md)
 
 ---
 

@@ -3,7 +3,7 @@
    switchable real-world Spaces:
      1. Product team (MacBook + paired Linux gpu-box + invited teammate on release 4.2)
      2. Beyond code (Two people running studio quotes, schedule, and year-end taxes)
-     3. 120-day self-build (How 7,000+ agents across five providers built Mercury from inside itself) */
+     3. 120-day self-build (How 9,894 agents across five providers built Mercury from inside itself) */
 
 (function () {
   'use strict';
@@ -360,7 +360,7 @@
 
     selfbuild: {
       leadId: 'claude-release',
-      sectionLabel: 'From Mercury’s 120-day, 7,000+-agent self-build',
+      sectionLabel: 'From Mercury’s 120-day, 9,894-agent self-build',
       approvedTitle: 'v0.1.0 release tag authorized',
       deniedTitle: 'v0.1.0 release tag refused',
       approvedProse:

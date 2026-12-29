@@ -1117,6 +1117,53 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+
+    .federated-sdk-card {
+      margin-top: 22px;
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 18px;
+      align-items: center;
+      overflow: visible;
+    }
+    .federated-sdk-card h3 {
+      margin: 0 0 7px;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .federated-sdk-card p {
+      margin: 0;
+      font-size: 13.6px;
+      line-height: 1.58;
+      color: var(--ink2);
+    }
+    .federated-sdk-code {
+      min-width: 0;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      overflow-x: auto;
+    }
+    [data-mode="light"] .federated-sdk-code {
+      background: rgba(255, 255, 255, 0.74);
+    }
+    .federated-sdk-code pre {
+      margin: 0;
+      font-family: var(--code-font);
+      font-size: 11.7px;
+      line-height: 1.62;
+      color: var(--ink);
+    }
+    @media (max-width: 860px) {
+      .federated-sdk-card {
+        grid-template-columns: 1fr;
+        padding: 18px;
+        gap: 14px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1149,7 +1196,7 @@
         <span class="space-h1-accent">Mercury gives software the agent.</span>
       </h1>
       <p class="builder-lead">
-        When agents live in the OS instead of inside a single window, <strong>one prompt</strong> or <strong>sixteen lines of code</strong> opens straight into every agent already running in your Space — across Claude Code, Codex, Antigravity, OpenCode, Hermes, Pi, or any <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">ACP</a> provider, on the subscriptions you already use. Close the window, and the work keeps moving.
+        When agents live in the OS instead of inside a single window, <strong>one prompt</strong> or <strong>sixteen lines of code</strong> opens straight into every agent in your Space — across your local terminals, paired Linux GPU servers, and federated Spaces with teammates, across any <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">ACP</a> runtime on the subscriptions you already use. Close the window, and the work keeps moving.
       </p>
 
       <div class="builder-jumps" aria-label="Page sections">
@@ -1287,23 +1334,42 @@
           </div>
         </article>
       </div>
+
+      <div class="m-glass spatial-sheet federated-sdk-card">
+        <div style="min-width: 0;">
+          <div class="kicker" style="margin-bottom: 6px;">Federated Spaces for free · Zero cloud backend to write</div>
+          <h3>Talk to one local Unix socket. Reach federated agents across machines and people.</h3>
+          <p>
+            Building a multi-machine or multi-player agent app normally means hosting auth servers, WebSocket relays, NAT traversal, and a central cloud DB. On <code>mercury-os</code>, federation lives in the OS: call <code>await core.open_space(spaceId)</code> over your local socket and the exact same <code>agents</code>, <code>channels</code>, <code>records</code>, <code>claims</code>, and <code>watch</code> methods span paired GPU boxes and collaborators’ sovereign <code>mercury-core</code> kernels — while files, logins, and approvals stay on each owner’s hardware.
+          </p>
+        </div>
+        <div class="federated-sdk-code">
+<pre><span class="sy-cm">// Local Unix socket -&gt; federated Space</span>
+<span class="sy-kw">const</span> { program: space } =
+  <span class="sy-kw">await</span> core.<span class="sy-fn">open_space</span>(<span class="sy-st">"ws-release"</span>);
+<span class="sy-kw">const</span> dir = <span class="sy-kw">await</span> space.<span class="sy-fn">agents</span>.list({
+  scope: <span class="sy-st">"workspace"</span>,
+});
+<span class="sy-kw">await</span> space.<span class="sy-fn">watch</span>([<span class="sy-st">"agents"</span>, <span class="sy-st">"records"</span>]);</pre>
+        </div>
+      </div>
     </section>
 
     <!-- ACT 3: INTERACTIVE AGENT-OS ANATOMY & LIVE KERNEL EVENT TRACES -->
     <section class="act-block" id="kernel" aria-labelledby="kernel-heading">
       <div class="act-head">
         <div class="kicker">The microkernel underneath · Embeddable stdlib wheel</div>
-        <h2 class="act-title" id="kernel-heading">Trigger an OS event and watch <code>mercury-core</code> handle it.</h2>
+        <h2 class="act-title" id="kernel-heading">Kill it mid-write. Watch nothing get lost.</h2>
         <p class="act-sub">
-          Attach to a user’s existing Mercury install or embed <code>mercury-os-core</code> headless inside your own desktop or server binary. Select an event below to trace the exact boundary frames:
+          Your app never has to build sleep/wake daemons, crash-recovery queues, or approval race handling. Click a failure mode below to watch <code>mercury-core</code> handle it for you:
         </p>
       </div>
 
-      <div class="m-glass spatial-sheet kernel-sheet" id="kernel-sheet" data-trace="sleep">
+      <div class="m-glass spatial-sheet kernel-sheet" id="kernel-sheet" data-trace="sigkill">
         <div class="kernel-bar">
           <div class="trace-pills" role="tablist" aria-label="Kernel lifecycle traces">
-            <button class="trace-pill active" type="button" role="tab" aria-selected="true" data-trace-btn="sleep">1 · Idle 1h → 0-PID Sleep &amp; Wake</button>
-            <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="sigkill">2 · kill -9 Mid-Write → Receipt Recovery</button>
+            <button class="trace-pill active" type="button" role="tab" aria-selected="true" data-trace-btn="sigkill">1 · kill -9 Mid-Write → Receipt Recovery</button>
+            <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="sleep">2 · Idle 1h → 0-PID Sleep &amp; Wake</button>
             <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="refusal">3 · Injected Self-Approval → Refused</button>
             <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="pty">4 · Terminal + Custom App at Once</button>
           </div>
@@ -1400,9 +1466,9 @@
     <section class="act-block" id="explorer" aria-labelledby="explorer-heading">
       <div class="act-head">
         <div class="kicker">11 runnable proofs &amp; full contract reference</div>
-        <h2 class="act-title" id="explorer-heading">Run eleven live programs — or inspect every contract method.</h2>
+        <h2 class="act-title" id="explorer-heading">Eleven programs. Run one now.</h2>
         <p class="act-sub">
-          Start with a self-contained demo in <code>examples/</code>, or search the exact Python 3.12+ and Node 24 TypeScript signatures and grant scopes below.
+          Run inside a clone of <code>ini/mercury</code> (commands referencing <code>/tmp/mercury-dev/env</code> pair with the <a href="#try" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">Seeded Dev Core</a> command below), or search every Python 3.12+ and Node 24 TypeScript contract method underneath.
         </p>
       </div>
 
@@ -1446,6 +1512,7 @@
             <span class="mi-scope" id="mi-scope"></span>
           </div>
           <div class="mi-note" id="mi-note"></div>
+          <div style="margin-top:6px;font-size:11.5px;color:var(--ink3);"><span class="mono" style="color:var(--accent);font-weight:600;">+</span> = keyed idempotent write (supports crash-safe <code>OutcomeUnknown</code> receipt recovery)</div>
         </div>
 
         <div class="exp-body">
@@ -1479,7 +1546,7 @@
 
         <div class="m-glass try-card">
           <div class="try-card-head">
-            <h3>2 · Or run a terminal proof in 1.4 seconds</h3>
+            <h3>2 · Or run the 1.4-second UNIX-pipes proof</h3>
             <p>Run 3 uncoupled OS processes over compare-and-swap state and <code>$0</code> watches, or boot a seeded dev core in <code>/tmp</code> for your own app.</p>
           </div>
           <div class="try-toolbar">
@@ -1584,15 +1651,15 @@
           {
             label: 'Voice Command Deck',
             lang: 'prompt',
-            kicker: 'Generated App · Live in Your Space',
-            badge: '8F2K-9P4M · Matched',
+            kicker: 'Interactive Preview · Generated App',
+            badge: '8F2K-9P4M · Preview',
             caption: 'Paste into any coding agent: builds a standalone local voice & approval deck on mercury-os v0.53 and verifies it in /tmp.',
             code:
 'Read https://mercuryos.dev/llms-full.txt and https://mercuryos.dev/setup.md.\n\n' +
-'Build me a standalone local Voice & Fleet Command Deck on `mercury-os` v0.53 (Node 24 TS or Python 3.12+ stdlib, zero third-party deps):\n' +
-'1. Request a PID-bound `Approval` (`controls`, `conversations`, `answers`) and print the 8-character matching code.\n' +
-'2. Stream `core.watch(["agents", "requests"])`, speak new "Needs you" cards aloud via Web Speech, steer agents via `conversations.input` (catching `OutcomeUnknown`), and let me tap Approve/Deny via `requests.answer`.\n' +
-'3. Test it against a disposable /tmp Mercury core first (follow setup.md if Mercury is not running yet), then print one command to open it.',
+'Build me a standalone local Voice Command Deck on Mercury (zero third-party dependencies):\n' +
+'1. Show every live agent in my Space and stream waiting "Needs you" approval cards.\n' +
+'2. Speak new approval cards aloud in the browser, let me steer any agent by text or voice, and let me tap Approve or Deny on held commands.\n' +
+'3. Verify it against a disposable /tmp Mercury trial first (follow setup.md if Mercury is not installed yet), then print one command to open it.',
             preview:
               '<div class="sim-win">' +
                 '<div class="sim-win-head"><span>Voice Command Deck · localhost:8420</span><span class="sim-pill">PID grant · 0 disk tokens</span></div>' +
@@ -1729,7 +1796,7 @@
                 '<div class="sim-win-head"><span>Python 3.12+ Runtime Trace</span><span class="sim-pill">0 pip dependencies</span></div>' +
                 '<div class="sim-rows">' +
                   '<div class="sim-row"><div class="sim-row-main">Approval(controls=True, conversations=True)<small>Least-privilege scope · answers omitted</small></div><span class="sim-row-tag">APPROVED</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">core.agents.list(scope="workspace")<small>Sees local &amp; SPAKE2-paired @gpu-box agents</small></div><span class="sim-row-tag">live fleet</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">core.agents.list(scope="workspace")<small>Sees local &amp; encrypted paired @gpu-box agents</small></div><span class="sim-row-tag">live fleet</span></div>' +
                   '<div class="sim-row"><div class="sim-row-main">core.conversations.input(key=uuid4)<small>Streams simultaneously in user’s open terminal PTY</small></div><span class="sim-row-tag">queued -> applied</span></div>' +
                   '<div class="sim-row"><div class="sim-row-main">Embeddable headless kernel option<small>pip install mercury-os-core (stdlib-only wheel)</small></div><span class="sim-row-tag">Apache-2.0</span></div>' +
                 '</div>' +
@@ -1766,7 +1833,7 @@
                   '<div class="sim-row"><div class="sim-row-main">terminal.open({ read_only: true })<small>Single-use PTY stream ticket alongside live terminal</small></div><span class="sim-row-tag">shared PTY</span></div>' +
                 '</div>' +
               '</div>' +
-              '<div class="preview-law"><strong>No multi-writer SQLite lock stalls:</strong> 16 concurrent writers commit in <code>66 µs</code> through one kernel daemon instead of <code>3.74 s</code> WAL lock convoys.</div>'
+              '<div class="preview-law"><strong>No multi-writer SQLite lock stalls:</strong> worst-case writes drop from <code>3.74 s</code> (16 direct SQLite writers) to <code>2.97 ms</code> through one serialized kernel daemon (<code>66 µs</code> median).</div>'
           }
         ],
 
@@ -1791,7 +1858,7 @@
 'mercury human authorize --command --title "Tag v4.2.0" "git push origin v4.2.0"',
             preview:
               '<div class="sim-win">' +
-                '<div class="sim-win-head"><span>Live Pipe Execution Across Agents</span><span class="sim-pill">9,894 agents proven</span></div>' +
+                '<div class="sim-win-head"><span>Live Pipe Execution Across Agents</span><span class="sim-pill">Built by 9,894 agents</span></div>' +
                 '<div class="sim-rows">' +
                   '<div class="sim-row"><div class="sim-row-main">Claude claims src/billing/<small>Exclusive 30m lease · auto-expires on crash</small></div><span class="sim-row-tag">lease held</span></div>' +
                   '<div class="sim-row"><div class="sim-row-main">Codex spawns with --handoff none<small>Reads raw code cold · catches 502 retry bug</small></div><span class="sim-row-tag">unbiased</span></div>' +
@@ -1994,9 +2061,9 @@
           ['Step 04 · Fresh PID Wake', 'Same address, new OS process', 'mercury-core spawns fresh PID 52910 via _ctrl/wake with exact event']
         ],
         sigkill: [
-          ['Step 01 · Keyed Write', 'App sends UUIDv4 mutation', 'conversations.input({ agent, key: "9f1c...", prompt }) enters WAL'],
+          ['Step 01 · Keyed Write', 'Python app sends UUIDv4 write', 'conversations.input({ agent, key: "9f1c...", prompt }) commits to WAL'],
           ['Step 02 · Mid-Flight Kill', 'App dies before socket reply', 'kill -9 (exit 137) severs AF_UNIX socket; 0 local state files written'],
-          ['Step 03 · Ambiguity Flagged', 'SDK refuses blind retry', 'Surviving or restarted caller catches OutcomeUnknown(ref="cmd_...")'],
+          ['Step 03 · Cold Recovery', 'Fresh Node process starts cold', 'New caller detects ambiguity (OutcomeUnknown) instead of blind retry'],
           ['Step 04 · Exact Receipt', 'Zero duplicate execution', 'core.receipts.get(ref) returns state="applied" from durable store']
         ],
         refusal: [
@@ -2043,7 +2110,7 @@
         });
       });
 
-      renderTrace('sleep');
+      renderTrace('sigkill');
 
       /* =====================================================================
          3. COMPLETE CONTRACT SURFACE EXPLORER (54 + 23 + 10/21 + _ctrl/*)
@@ -2418,8 +2485,8 @@
           slug: 'paperclip-adapter',
           cat: 'adapters',
           lang: 'Node 24 TypeScript · Least Privilege',
-          title: 'Drop-In External Server Adapter Module',
-          desc: 'Maps external run IDs to deterministic write keys under controls + conversations scopes (never requesting answers authority).',
+          title: 'Drop-In External Server Adapter (Paperclip Example)',
+          desc: 'Maps an external orchestrator’s run IDs to deterministic write keys under controls + conversations scopes (never requesting answers authority).',
           cmd: 'bash examples/paperclip-adapter/run_demo.sh'
         }
       ];

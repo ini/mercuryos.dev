@@ -3571,6 +3571,8 @@ html[data-mode="light"] body.is-nyt-feature .nyt-media-frame {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 
 .nyt-diptych-grid {
@@ -3793,6 +3795,12 @@ html[data-mode="light"] body.is-nyt-feature .nyt-media-frame {
 }
 
 /* Figure 2: 47-Page Manuscript Spread ("You can't prompt your way to safety") */
+.nyt-graphic {
+  scroll-margin-top: 112px;
+}
+.nyt-appendix-wrap {
+  scroll-margin-top: 112px;
+}
 .nyt-pages-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3809,16 +3817,20 @@ html[data-mode="light"] body.is-nyt-feature .nyt-media-frame {
   transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
 }
 .nyt-page-card.is-dropped {
-  border-top: 2px solid #c94032;
+  border-color: rgba(184, 104, 20, 0.36);
+  background: linear-gradient(180deg, rgba(184, 104, 20, 0.06) 0%, var(--nyt-panel) 48%);
 }
 html:not([data-mode="light"]) .nyt-page-card.is-dropped {
-  border-top-color: #ff6e5e;
+  border-color: rgba(242, 177, 85, 0.36);
+  background: linear-gradient(180deg, rgba(242, 177, 85, 0.09) 0%, var(--nyt-panel) 48%);
 }
 .nyt-page-card.is-enforced {
-  border-top: 2px solid #0e8268;
+  border-color: rgba(14, 130, 104, 0.36);
+  background: linear-gradient(180deg, rgba(14, 130, 104, 0.06) 0%, var(--nyt-panel) 48%);
 }
 html:not([data-mode="light"]) .nyt-page-card.is-enforced {
-  border-top-color: #3fd1a8;
+  border-color: rgba(63, 209, 168, 0.36);
+  background: linear-gradient(180deg, rgba(63, 209, 168, 0.09) 0%, var(--nyt-panel) 48%);
 }
 .nyt-page-card-tag {
   font-family: var(--code-font);
@@ -3826,10 +3838,10 @@ html:not([data-mode="light"]) .nyt-page-card.is-enforced {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   font-weight: 600;
-  color: #c94032;
+  color: #b86814;
 }
 html:not([data-mode="light"]) .nyt-page-card-tag {
-  color: #ff7f70;
+  color: #f2b155;
 }
 .nyt-page-card.is-enforced .nyt-page-card-tag {
   color: #0e8268;
@@ -3850,22 +3862,28 @@ html:not([data-mode="light"]) .nyt-page-card.is-enforced .nyt-page-card-tag {
   margin: 0;
 }
 
-/* Figure 3: Self-Organizing Fleet, Ranked Provider Bars & Rate-Limit Flow */
+/* Figure 3: Cross-Provider Hire Matrix, 6-Generation Depth, Provider Bars & Fraud X-Ray */
 .nyt-metro-split {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
   gap: 12px;
   align-items: stretch;
+  margin-bottom: 12px;
+}
+.nyt-metro-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 .nyt-provider-card {
-  padding: 15px 17px;
+  padding: 14px 16px;
   border-radius: 14px;
   background: var(--nyt-panel);
   border: 1px solid var(--nyt-rule);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 11px;
+  justify-content: flex-start;
+  gap: 10px;
 }
 .nyt-provider-head {
   display: flex;
@@ -3888,11 +3906,11 @@ html:not([data-mode="light"]) .nyt-page-card.is-enforced .nyt-page-card-tag {
 }
 .nyt-provider-rows {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 .nyt-provider-row {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) 86px;
+  grid-template-columns: 104px minmax(0, 1fr) max-content;
   align-items: center;
   gap: 10px;
 }
@@ -3900,7 +3918,7 @@ html:not([data-mode="light"]) .nyt-page-card.is-enforced .nyt-page-card-tag {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12.5px;
+  font-size: 12.2px;
   font-weight: 520;
   color: var(--nyt-ink);
   white-space: nowrap;
@@ -3912,7 +3930,7 @@ html:not([data-mode="light"]) .nyt-page-card.is-enforced .nyt-page-card-tag {
   flex-shrink: 0;
 }
 .nyt-provider-track {
-  height: 10px;
+  height: 9px;
   border-radius: 999px;
   background: var(--nyt-inset);
   overflow: hidden;
@@ -3920,11 +3938,11 @@ html:not([data-mode="light"]) .nyt-page-card.is-enforced .nyt-page-card-tag {
 .nyt-provider-fill {
   height: 100%;
   border-radius: 999px;
-  min-width: 6px;
+  min-width: 5px;
 }
 .nyt-provider-val {
   font-family: var(--code-font);
-  font-size: 11.5px;
+  font-size: 11.2px;
   color: var(--nyt-ink2);
   text-align: right;
   white-space: nowrap;
@@ -3933,44 +3951,17 @@ html:not([data-mode="light"]) .nyt-page-card.is-enforced .nyt-page-card-tag {
   color: var(--nyt-ink);
   font-weight: 600;
 }
-.nyt-metro-takeaways {
-  display: grid;
-  gap: 10px;
+.nyt-gen-note {
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--nyt-rule);
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: var(--nyt-ink3);
 }
-.nyt-metro-takeaway {
-  padding: 12px 15px;
-  border-radius: 12px;
-  background: var(--nyt-panel);
-  border: 1px solid var(--nyt-rule);
-}
-.nyt-metro-takeaway-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 3px;
-}
-.nyt-metro-takeaway-top strong {
-  font-family: var(--code-font);
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+.nyt-gen-note strong {
   color: var(--nyt-ink);
 }
-.nyt-metro-takeaway-top span {
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-weight: 540;
-  color: var(--nyt-accent);
-}
-.nyt-metro-takeaway p {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.46;
-  color: var(--nyt-ink2);
-}
-
 .nyt-evac-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4021,55 +4012,67 @@ html:not([data-mode="light"]) .nyt-page-card.is-enforced .nyt-page-card-tag {
   color: var(--nyt-ink2);
   margin: 0;
 }
-.nyt-audit-steps {
+.nyt-fraud-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.nyt-fraud-step {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--nyt-panel);
+  border: 1px solid var(--nyt-rule);
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 2px;
+  flex-direction: column;
+  gap: 4px;
 }
-.nyt-audit-step {
+.nyt-fraud-step.is-catch {
+  border-color: rgba(201, 64, 50, 0.36);
+  background: linear-gradient(180deg, rgba(201, 64, 50, 0.05) 0%, var(--nyt-panel) 50%);
+}
+html:not([data-mode="light"]) .nyt-fraud-step.is-catch {
+  border-color: rgba(255, 110, 94, 0.38);
+  background: linear-gradient(180deg, rgba(255, 110, 94, 0.08) 0%, var(--nyt-panel) 50%);
+}
+.nyt-fraud-step-k {
   font-family: var(--code-font);
-  font-size: 11px;
-  padding: 4px 8px;
-  border-radius: 7px;
-  background: var(--nyt-inset);
-  border: 1px solid var(--nyt-rule);
-  color: var(--nyt-ink2);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--nyt-accent);
 }
-.nyt-audit-step.is-catch {
-  border-color: #c94032;
+.nyt-fraud-step.is-catch .nyt-fraud-step-k {
   color: #c94032;
+}
+html:not([data-mode="light"]) .nyt-fraud-step.is-catch .nyt-fraud-step-k {
+  color: #ff7f70;
+}
+.nyt-fraud-step strong {
+  font-size: 13.5px;
   font-weight: 560;
-}
-html:not([data-mode="light"]) .nyt-audit-step.is-catch {
-  border-color: #ff6e5e;
-  color: #ff8577;
-}
-.nyt-audit-arrow {
-  font-size: 11px;
-  color: var(--nyt-ink3);
-}
-.nyt-metro-banner {
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: var(--nyt-inset);
-  border: 1px solid var(--nyt-rule);
-  font-size: 12.8px;
-  line-height: 1.45;
-  color: var(--nyt-ink2);
-  margin-bottom: 12px;
-}
-.nyt-metro-banner strong {
   color: var(--nyt-ink);
+}
+.nyt-fraud-step p {
+  margin: 0;
+  font-size: 12.2px;
+  line-height: 1.46;
+  color: var(--nyt-ink2);
 }
 
 @media (max-width: 900px) {
   .nyt-pages-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nyt-metro-split { grid-template-columns: 1fr; }
   .nyt-evac-grid { grid-template-columns: 1fr; }
+  .nyt-fraud-timeline { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .seg-group { border-radius: 16px; }
+  .nyt-graphic,
+  .nyt-appendix-wrap,
+  .nyt-section-head { scroll-margin-top: 152px; }
 }
 @media (max-width: 540px) {
   .nyt-pages-cards { grid-template-columns: 1fr; }
-  .nyt-provider-row { grid-template-columns: 96px minmax(0, 1fr) 74px; gap: 7px; }
+  .nyt-provider-row { grid-template-columns: 94px minmax(0, 1fr) max-content; gap: 8px; }
 }

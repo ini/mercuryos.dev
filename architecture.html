@@ -364,11 +364,11 @@
 
   <main class="arch-stage">
     <div class="story-byline">January 2027 · Systems &amp; Security Monograph · Mercury v0.1.0 · Apache-2.0</div>
-    <h1 class="story-h1">Reimagining the Operating System <span class="space-h1-accent">around the agent.</span></h1>
+    <h1 class="story-h1">An operating system that <span class="space-h1-accent">assumes its programs lie.</span></h1>
 
     <div class="prose">
       <p>
-        In UNIX, the fundamental unit is the process: when its PID exits it is gone, and while it runs it executes deterministic code. An AI agent breaks both rules — it outlives its OS process across sleeps and restarts, and it improvises, sometimes around your instructions — so it cannot be handed the ambient authority of your Unix account.
+        In UNIX, when a process exits, its pipes, locks, and memory vanish with it — and while it runs, the OS assumes anything running under your Unix account is executing your will. An AI agent breaks both assumptions: it outlives its OS process across sleeps and restarts, and it improvises, sometimes around your instructions — so it cannot be handed the ambient authority of your Unix account.
       </p>
       <p>
         Mercury is not a model router — the unit is the <strong>agent</strong>, not the model. Claude Code, Codex, Antigravity, OpenCode, Hermes, Pi, or anything speaking <a href="https://zed.dev/acp" target="_blank" rel="noopener">ACP</a> is an agent provider: even when one spins up internal subagents under the hood, to Mercury each instance of that harness is one first-class agent with one address, one inbox, and one sandbox boundary. And this agent can spawn other first-class agents just like it.
@@ -381,7 +381,7 @@
     <nav class="arch-jump" aria-label="Architecture chapters">
       <a href="#microkernel">1. Microkernel</a>
       <a href="#sandboxes">2. Sandboxes &amp; Threat Matrix</a>
-      <a href="#spaces">3. Spaces &amp; Cryptography</a>
+      <a href="#spaces">3. Federated Spaces</a>
       <a href="#programs">4. Replaceable Programs</a>
       <a href="#limits">5. v0.1.0 Limits</a>
     </nav>
@@ -390,7 +390,7 @@
     <!-- LAYERED AGENT OS ARCHITECTURE SVG -->
     <section class="m-glass arch-diagram-sheet" aria-label="Mercury 4-Stratum Agent OS Diagram">
       <div class="arch-svg-wrap">
-        <svg class="arch-svg" viewBox="0 0 900 318" role="img" aria-label="Four-stratum Agent OS stack: 100% replaceable mercury-os userland programs on top, mercury distribution and IPC primitives below, mercury-core microkernel with its declarative syscall table and single-writer SQLite WAL in the center, and unmodified stock runtimes confined inside OS sandboxes at the bottom.">
+        <svg class="arch-svg" viewBox="0 0 900 326" role="img" aria-label="Four-stratum Agent OS stack: 100% replaceable mercury-os userland programs on top, mercury distribution and IPC primitives below, mercury-core microkernel with its declarative syscall table and single-writer SQLite WAL in the center, and unmodified stock runtimes confined inside OS sandboxes at the bottom.">
           <!-- Left Role Column -->
           <text x="16" y="42" fill="var(--svg-ink)" font-size="11.8" font-weight="500">Programs</text>
           <text x="16" y="58" fill="var(--svg-ink3)" font-size="10" class="svg-m">public mercury-os</text>
@@ -401,8 +401,8 @@
           <text x="16" y="202" fill="var(--svg-ink)" font-size="11.8" font-weight="500">mercury-core</text>
           <text x="16" y="218" fill="var(--svg-ink3)" font-size="10" class="svg-m">microkernel</text>
 
-          <text x="16" y="280" fill="var(--svg-ink)" font-size="11.8" font-weight="500">Runtimes</text>
-          <text x="16" y="296" fill="var(--svg-ink3)" font-size="10" class="svg-m">inside OS sandbox</text>
+          <text x="16" y="282" fill="var(--svg-ink)" font-size="11.8" font-weight="500">Runtimes</text>
+          <text x="16" y="298" fill="var(--svg-ink3)" font-size="10" class="svg-m">inside OS sandbox</text>
 
           <!-- Vertical Socket / ABI Connectors (strictly between rows) -->
           <g stroke="var(--svg-cyan)" stroke-width="1.4" stroke-dasharray="4 4">
@@ -415,10 +415,10 @@
             <line x1="518" y1="150" x2="518" y2="176" />
             <line x1="784" y1="150" x2="784" y2="176" />
 
-            <line x1="264" y1="230" x2="264" y2="250" />
-            <line x1="444" y1="230" x2="444" y2="250" />
-            <line x1="624" y1="230" x2="624" y2="250" />
-            <line x1="796" y1="230" x2="796" y2="250" />
+            <line x1="247" y1="230" x2="247" y2="248" />
+            <line x1="427" y1="230" x2="427" y2="248" />
+            <line x1="611" y1="230" x2="611" y2="248" />
+            <line x1="787" y1="230" x2="787" y2="248" />
           </g>
 
           <!-- Row 1: Replaceable Programs -->
@@ -457,18 +457,20 @@
           <text x="513" y="218" text-anchor="middle" fill="var(--svg-cyan-bright)" font-size="10.4" class="svg-m">SO_PEERPIDFD &amp; Mach audit_token · Single-writer STRICT SQLite WAL · LINEAGE barred from question.answer</text>
 
           <!-- Row 4: OS Sandbox Enclosure around Stock Runtimes -->
-          <rect x="148" y="250" width="730" height="58" rx="13" fill="none" stroke="var(--svg-wall-strong)" stroke-width="1.3" stroke-dasharray="6 4" />
-          <rect x="162" y="260" width="170" height="38" rx="9" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
-          <text x="247" y="283" text-anchor="middle" fill="var(--svg-ink)" font-size="11.5" font-weight="500">Claude Code</text>
+          <rect x="148" y="248" width="730" height="70" rx="13" fill="none" stroke="var(--svg-wall-strong)" stroke-width="1.3" stroke-dasharray="6 4" />
+          <rect x="388" y="254" width="250" height="19" rx="9.5" fill="var(--svg-surface-hi)" stroke="var(--svg-cyan)" stroke-width="1" />
+          <text x="513" y="266.5" text-anchor="middle" fill="var(--svg-cyan-bright)" font-size="9.0" font-weight="500" class="svg-m">TRUST BOUNDARY · OS PEER AUTH</text>
+          <rect x="162" y="278" width="170" height="33" rx="9" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
+          <text x="247" y="298.5" text-anchor="middle" fill="var(--svg-ink)" font-size="11.5" font-weight="500">Claude Code</text>
 
-          <rect x="342" y="260" width="170" height="38" rx="9" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
-          <text x="427" y="283" text-anchor="middle" fill="var(--svg-ink)" font-size="11.5" font-weight="500">Codex</text>
+          <rect x="342" y="278" width="170" height="33" rx="9" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
+          <text x="427" y="298.5" text-anchor="middle" fill="var(--svg-ink)" font-size="11.5" font-weight="500">Codex</text>
 
-          <rect x="522" y="260" width="178" height="38" rx="9" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
-          <text x="611" y="283" text-anchor="middle" fill="var(--svg-ink)" font-size="11.5" font-weight="500">Antigravity &amp; OpenCode</text>
+          <rect x="522" y="278" width="178" height="33" rx="9" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
+          <text x="611" y="298.5" text-anchor="middle" fill="var(--svg-ink)" font-size="11.5" font-weight="500">Antigravity &amp; OpenCode</text>
 
-          <rect x="710" y="260" width="154" height="38" rx="9" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
-          <text x="787" y="283" text-anchor="middle" fill="var(--svg-ink)" font-size="11.2" font-weight="500">ACP Registry CLIs</text>
+          <rect x="710" y="278" width="154" height="33" rx="9" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
+          <text x="787" y="298.5" text-anchor="middle" fill="var(--svg-ink)" font-size="11.2" font-weight="500">ACP Registry CLIs</text>
         </svg>
       </div>
       <div class="arch-diagram-cap">
@@ -481,7 +483,7 @@
     <h2 class="chapter-h2 section-gap" id="microkernel">1. The <code>mercury-core</code> microkernel &amp; syscall dispatch table</h2>
     <div class="prose">
       <p>
-        <code>mercury-core</code> ships as a Python 3.12+ standard-library-only wheel (<code>packaging/mercury-core/</code>) with zero third-party runtime dependencies. Every mutation and query enters through a declarative syscall dispatch table (<code>src/mercury/core/ops.py</code>) where caller classes are checked before any handler runs:
+        <code>mercury-core</code> ships as a Python 3.12+ standard-library-only wheel (<code>packaging/mercury-core/</code>) with zero third-party runtime dependencies. Every mutation and query enters through a declarative syscall dispatch table (<code>src/mercury/core/ops.py</code>) that classifies each caller directly from kernel peer credentials before any handler runs: <code>LINEAGE</code> is any process inside an agent’s process tree, <code>OPERATOR</code> is a PID-granted user program, and <code>SERVICE</code>/<code>DAEMON</code>/<code>ROOT</code> are host services:
       </p>
     </div>
 
@@ -524,18 +526,18 @@ AF_UNIX SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; PPI
       </div>
 
       <div class="m-glass spec-card">
-        <h3>Zero-PID sleep &amp; <code>OutcomeUnknown</code></h3>
+        <h3>Process lifecycle &amp; crash-safe writes</h3>
         <p>
-          Token spend drops to <code>$0</code> the instant a turn ends; idle detached agents exit to 0 supervisor + 0 worker PIDs after 1 hour (<code>SLEEP_AFTER_S = 3600</code>) while durable SQLite watches stay armed. On Linux <code>Standard</code>, tearing down the sandbox’s PID-1 namespace reaps every grandchild (on macOS Seatbelt, supervisors signal the process group via <code>killpg</code>). If a socket drops mid-write, SDKs raise <code>OutcomeUnknown</code> so callers inspect <code>receipts.get(exc.ref)</code> without double-execution.
+          Token spend drops to <code>$0</code> the instant a turn ends; idle detached agents exit to 0 supervisor + 0 worker PIDs after 1 hour (<code>SLEEP_AFTER_S = 3600</code>) while durable SQLite watches stay armed. Inside Mercury’s Linux sandbox (<code>Standard</code> access), tearing down the sandbox’s PID-1 namespace reaps every grandchild (on macOS Seatbelt, supervisors signal the process group via <code>killpg</code>). If a socket drops mid-write, SDKs raise <code>OutcomeUnknown</code> so callers inspect <code>receipts.get(exc.ref)</code> without double-execution.
         </p>
       </div>
     </div>
 
     <!-- CHAPTER 2: THREAT MATRIX & MEASURED LINUX VS MACOS SANDBOXES -->
-    <h2 class="chapter-h2 section-gap" id="sandboxes">2. Threat matrix &amp; measured Linux vs. Apple Silicon macOS sandboxes</h2>
+    <h2 class="chapter-h2 section-gap" id="sandboxes">2. What can a hostile agent reach?</h2>
     <div class="prose">
       <p>
-        When password-protected <code>sudo</code> is available (and SIP is enabled on macOS), <code>install.sh</code> isolates <code>mercury-core</code> under a dedicated <code>mercury-server</code> Unix service account (<code>--system</code>). If <code>sudo</code> is absent or passwordless (<code>NOPASSWD</code>), it installs in <code>--personal</code> (where the core runs as your Unix account and requires an approval method on another device or connected app; on Linux <code>install.sh</code> may offer to help tighten passwordless <code>sudo</code>). Beside <code>Standard</code> (Mercury’s OS sandbox) and <code>Full</code> (your Unix account), interactive setup also offers <code>Provider’s own</code> (running under the vendor CLI’s own permissions outside Mercury’s OS sandbox when <code>Standard</code> is unavailable):
+        Every agent runs at one of two access levels — <code>Standard</code> (confined inside Mercury’s OS sandbox, the default) or <code>Full</code> (unsandboxed under your Unix account) — over either a <code>--system</code> daemon (isolated under a dedicated <code>mercury-server</code> UID) or a <code>--personal</code> daemon (under your own UID):
       </p>
     </div>
 
@@ -556,7 +558,7 @@ AF_UNIX SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; PPI
             <td><code>--system</code></td>
             <td><code>Standard</code> (default)</td>
             <td><code>mercury-server</code> UID</td>
-            <td>OS sandbox masks Mercury authority sockets, <code>~/.ssh</code>, browser profiles, and sibling provider credentials; blocks localhost/LAN; core SQLite store isolated under a separate service UID.</td>
+            <td>OS sandbox masks Mercury authority sockets, <code>~/.ssh</code>, browser profiles, and other agents’ credentials; blocks localhost/LAN; core SQLite store isolated under a separate service UID.</td>
           </tr>
           <tr>
             <td><code>--system</code></td>
@@ -568,13 +570,13 @@ AF_UNIX SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; PPI
             <td><code>--personal</code></td>
             <td><code>Standard</code> (default)</td>
             <td>Your Unix account</td>
-            <td>Core runs under your UID; the OS sandbox still blocks access to <code>~/.mercury</code>, <code>~/.ssh</code>, sibling provider tokens, and unapproved writes outside the assigned working folder.</td>
+            <td>Core runs under your UID; the OS sandbox still blocks access to <code>~/.mercury</code>, <code>~/.ssh</code>, other agents’ tokens, and unapproved writes outside the assigned working folder.</td>
           </tr>
           <tr>
             <td><code>--personal</code></td>
             <td><code>Full</code> (opt-in)</td>
             <td>Your Unix account</td>
-            <td>Unsandboxed under your UID with core under your UID — can read <code>~/.mercury</code> directly, like any unsandboxed program you run as yourself.</td>
+            <td>Unsandboxed under your UID with core under your UID — can read <code>~/.mercury</code> directly, like any unsandboxed program you run as yourself; approvals still require your off-machine paired device or connected app’s <code>Ed25519</code> key.</td>
           </tr>
         </tbody>
       </table>
@@ -583,19 +585,22 @@ AF_UNIX SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; PPI
 
     <div class="prose">
       <p>
-        Linux and macOS do not enforce identical primitives. Mercury probes both platforms directly and generates <code>docs/platforms.md</code> from <code>src/mercury/platform/differences.py</code> via <code>tools/platform_table.py</code> (measured on Linux and disposable Apple Silicon macOS 26.6.2 guests):
+        <strong>How <code>install.sh</code> picks your mode:</strong> when password-protected <code>sudo</code> is available (and SIP is enabled on macOS), <code>install.sh</code> installs <code>--system</code>. It refuses passwordless <code>NOPASSWD</code> <code>sudo</code> — because an unsandboxed agent under your UID could otherwise <code>sudo -u mercury-server</code> and tamper with the core — falling back to <code>--personal</code> (requiring off-machine approval; on Linux, <code>install.sh</code> can also help tighten <code>NOPASSWD</code>). Where <code>Standard</code> is unavailable, setup also offers <code>Provider’s own</code> (the vendor CLI’s built-in prompts).
+      </p>
+      <p>
+        Linux and macOS do not enforce identical primitives. Mercury probes both platforms directly and generates <code>docs/platforms.md</code> from <code>src/mercury/platform/differences.py</code> via <code>tools/platform_table.py</code> (measured on Linux and disposable Apple Silicon macOS 15.7–26.7 guests):
       </p>
     </div>
 
     <div class="table-scroll-hint">Scroll table →</div>
     <div class="m-glass table-sheet">
       <div class="table-scroll-inner">
-        <table class="facts-table" aria-label="Empirical Linux vs Apple Silicon macOS 26.6.2 sandbox boundaries">
+        <table class="facts-table" aria-label="Empirical Linux vs Apple Silicon macOS sandbox boundaries">
         <thead>
           <tr>
             <th>OS boundary</th>
             <th>Linux (<code>bwrap</code> + Landlock + <code>seccomp</code>)</th>
-            <th>Apple Silicon macOS 26.6.2 (Seatbelt)</th>
+            <th>Apple Silicon macOS (Seatbelt)</th>
           </tr>
         </thead>
         <tbody>
@@ -629,36 +634,92 @@ AF_UNIX SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; PPI
       </div>
     </div>
 
-    <!-- CHAPTER 3: SPACES & MULTI-COMPUTER CRYPTOGRAPHY -->
-    <h2 class="chapter-h2 section-gap" id="spaces">3. Multi-computer &amp; Shared Spaces cryptography</h2>
+    <!-- CHAPTER 3: FEDERATED SPACES & 3-PROCESS KEY ISOLATION -->
+    <h2 class="chapter-h2 section-gap" id="spaces">3. Federated Spaces: sovereign kernels, blind courier &amp; 3-process key isolation</h2>
     <div class="prose">
       <p>
-        <strong>People join Spaces. Computers belong to people.</strong> Each Space has one authoritative SQLite host installation — the computer that created it (no multi-master CRDT ambiguity; if the host sleeps, remote machines continue local turns while shared cross-machine writes wait).
+        <strong>People join Spaces. Computers belong to people.</strong> Unlike cloud agent platforms that centralize your repos, keys, and runtimes on a vendor server — or peer-to-peer CRDT stores where replicas drift on lock ordering — Mercury Spaces <strong>federate directly across sovereign <code>mercury-core</code> installations</strong> with zero central database. Whoever creates a Space (<code>ws-…</code>) hosts its authoritative SQLite WAL store on their own installation (<code>mi-…</code>) and judges every shared operation just as a local kernel judges local syscalls; any member can host other Spaces on their own hardware in the opposite direction.
+      </p>
+      <p>
+        <strong>Agents stay where they started; only signed envelopes travel.</strong> When collaborators federate into a Space, no agent, repository, credential, or sandbox ever migrates off its owner’s computer. What crosses the internet are kernel-signed envelopes carrying messages, claims, compare-and-swap state, <code>$0</code> watch wakeups, and explicit SHA-256 files — while each person’s internet-facing transport process is stripped of all signing keys:
       </p>
     </div>
 
-    <div class="spec-grid-three">
+    <div class="table-scroll-hint">Scroll diagram →</div>
+    <section class="m-glass arch-diagram-sheet" aria-label="Federated Spaces 3-Process Key-Isolation and Envelope Flow Diagram">
+      <div class="arch-svg-wrap">
+        <svg class="arch-svg" viewBox="0 0 900 186" role="img" aria-label="Federated cross-installation call: on the member machine, local mercury-core signs the envelope with a pairwise key and hands it to an isolated transport worker holding zero signing keys; sealed packets race over direct pinned TLS 1.3 or a blind HTTPS courier to the Space host machine, where the host transport worker unseals the packet and host mercury-core verifies the installation key, membership, and op table before committing in 66 microseconds.">
+          <!-- Left: Member Sovereign Installation -->
+          <rect x="14" y="14" width="322" height="158" rx="14" fill="var(--svg-surface)" stroke="var(--svg-wall-strong)" stroke-width="1.2" stroke-dasharray="6 4" />
+          <text x="28" y="34" fill="var(--svg-ink2)" font-size="9.2" class="svg-k">Member Machine · Sovereign Kernel</text>
+
+          <rect x="26" y="46" width="298" height="48" rx="9" fill="var(--svg-surface-hi)" stroke="var(--svg-cyan)" stroke-width="1.3" />
+          <text x="38" y="66" fill="var(--svg-ink)" font-size="11.1" font-weight="500">Local mercury-core (signs envelope)</text>
+          <text x="38" y="83" fill="var(--svg-cyan-bright)" font-size="9.5" class="svg-m">Holds pairwise signing key · 7-day SQLite outbox</text>
+
+          <line x1="175" y1="94" x2="175" y2="112" stroke="var(--svg-cyan)" stroke-width="1.4" stroke-dasharray="3 3" />
+
+          <rect x="26" y="112" width="298" height="48" rx="9" fill="var(--svg-surface)" stroke="var(--svg-wall-strong)" stroke-width="1.1" />
+          <text x="38" y="132" fill="var(--svg-ink)" font-size="10.9" font-weight="500">Transport Worker (separate service UID)</text>
+          <text x="38" y="149" fill="var(--svg-ink2)" font-size="9.5" class="svg-m">Packet-sealing key ONLY · 0 signing keys</text>
+
+          <!-- Center: Open Internet Transport -->
+          <line x1="336" y1="93" x2="362" y2="93" stroke="var(--svg-cyan)" stroke-width="1.5" stroke-dasharray="5 4" />
+          <line x1="538" y1="93" x2="564" y2="93" stroke="var(--svg-cyan)" stroke-width="1.5" stroke-dasharray="5 4" />
+
+          <rect x="362" y="42" width="176" height="102" rx="12" fill="var(--svg-surface-hi)" stroke="var(--svg-cyan)" stroke-width="1.4" />
+          <text x="450" y="65" text-anchor="middle" fill="var(--svg-cyan-bright)" font-size="8.8" class="svg-k">Open Internet</text>
+          <text x="450" y="86" text-anchor="middle" fill="var(--svg-ink)" font-size="11.2" font-weight="500">Direct TLS 1.3 P2P</text>
+          <text x="450" y="105" text-anchor="middle" fill="var(--svg-cyan-bright)" font-size="9.5" class="svg-m">raced vs. blind courier</text>
+          <text x="450" y="124" text-anchor="middle" fill="var(--svg-ink2)" font-size="9.4" class="svg-m">0 keys · 0 plaintext</text>
+
+          <!-- Right: Space Host Installation -->
+          <rect x="564" y="14" width="322" height="158" rx="14" fill="var(--svg-surface)" stroke="var(--svg-cyan)" stroke-width="1.3" />
+          <text x="578" y="34" fill="var(--svg-cyan-bright)" font-size="9.2" class="svg-k">Space Host Machine · Single Judge</text>
+
+          <rect x="576" y="46" width="298" height="48" rx="9" fill="var(--svg-surface)" stroke="var(--svg-wall-strong)" stroke-width="1.1" />
+          <text x="588" y="66" fill="var(--svg-ink)" font-size="10.9" font-weight="500">Transport Worker (0 signing keys)</text>
+          <text x="588" y="83" fill="var(--svg-ink2)" font-size="9.5" class="svg-m">Unseals packet -&gt; submits to local core socket</text>
+
+          <line x1="725" y1="94" x2="725" y2="112" stroke="var(--svg-cyan)" stroke-width="1.4" stroke-dasharray="3 3" />
+
+          <rect x="576" y="112" width="298" height="48" rx="9" fill="var(--svg-surface-hi)" stroke="var(--svg-cyan)" stroke-width="1.3" />
+          <text x="588" y="132" fill="var(--svg-ink)" font-size="11.1" font-weight="500">Host mercury-core (66&#8239;µs STRICT WAL)</text>
+          <text x="588" y="149" fill="var(--svg-cyan-bright)" font-size="9.5" class="svg-m">Verifies signer key, membership &amp; op table</text>
+        </svg>
+      </div>
+    </section>
+
+    <div class="spec-grid-two">
       <div class="m-glass spec-card">
-        <div class="spec-card-kicker">mercury pair</div>
-        <h3>Pair your computers</h3>
+        <div class="spec-card-kicker">1 · Single Host Judge &amp; Offline Outbox</div>
+        <h3>Zero cloud DB, zero CRDT split-brain</h3>
         <p>
-          Defends against an active-MITM relay by verifying computer names and a 4-digit code out-of-band in your connected app (or a 12-character check via <code>sudo mercury-root computers review</code>), pinning E2E keys locally and racing direct TLS 1.3 streams against the encrypted packet courier.
+          One installation (<code>mi-…</code>) owns a Space’s SQLite WAL log and judges every shared write, claim, and membership revision. If the host laptop sleeps, remote members’ local turns continue uninterrupted, already-delivered inbox pages stay readable offline, and outbound messages retry from a 7-day durable SQLite outbox (while mutations like <code>claim</code> or <code>stop</code> stay single-shot with <code>OutcomeUnknown</code> receipts so retries never double-fire).
         </p>
       </div>
 
       <div class="m-glass spec-card">
-        <div class="spec-card-kicker">mercury spaces invite</div>
-        <h3>Invite collaborators</h3>
+        <div class="spec-card-kicker">2 · 3-Process Privilege Separation</div>
+        <h3>Network parser holds zero signing keys</h3>
         <p>
-          Prints a private join code (entered at <code>mercury spaces join</code>’s prompt) or a browser link (<code>--link</code>, carrying host connection details strictly inside the client-only <code>#mercury=</code> URL fragment). Each person’s logins and approval authority stay on their own machines.
+          On a <code>--system</code> install, the transport worker, identity service, and <code>mercury-core</code> run under separate Unix service accounts. The internet-facing transport worker holds only packet-sealing keys — never pairwise signing keys — so even a remote parser bug cannot forge an agent envelope. Paired computers (<code>mercury pair</code>, <code>SPAKE2</code> + 4-digit match) race pinned direct <code>TLS 1.3</code> streams against the blind courier (self-hostable via <code>mercury sync serve</code>).
         </p>
       </div>
 
       <div class="m-glass spec-card">
-        <div class="spec-card-kicker">mercury-gateway</div>
-        <h3>Vaulted USD budgets</h3>
+        <div class="spec-card-kicker">3 · Fixed Placement &amp; Sovereign Authority</div>
+        <h3>Your files and approvals never migrate</h3>
         <p>
-          Launch agents with <code>--key anthropic --budget 10 --strict</code> to enforce hard dollar spend ceilings inside <code>mercury-gateway</code> without ever exposing raw API key strings to sandboxed workers.
+          An agent’s Space placement is fixed at birth (preventing private <code>Personal</code> history from ever leaking into a Shared Space), and <code>reads_own_records</code> ensures only an agent’s own person on its execution machine gets steering, local disk paths, and <code>answers_as</code> permission authority — teammates see only what the Space keeps.
+        </p>
+      </div>
+
+      <div class="m-glass spec-card">
+        <div class="spec-card-kicker">4 · Serverless Invites &amp; Vaulted Budgets</div>
+        <h3><code>#mercury=</code> links &amp; <code>mercury-gateway</code> caps</h3>
+        <p>
+          <code>mercury spaces invite --link</code> requires no central user server: newcomers verify directly against the host’s own Telegram or Slack bot (with host public keys packed inside the client-only <code>#mercury=</code> URL fragment, plus installation-bound 6-digit Slack join codes). Locally, <code>--key anthropic --budget 10 --strict</code> enforces hard USD caps in <code>mercury-gateway</code> without exposing raw API keys.
         </p>
       </div>
     </div>
@@ -670,7 +731,7 @@ AF_UNIX SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; PPI
         Every few weeks another multi-agent project calls itself an “operating system for AI agents.” You can tell in five minutes by reading its source tree whether it means it: does its own desktop app or TUI import internal database modules, read private config files off disk, and hold privileged IPC paths missing from the public SDK?
       </p>
       <p>
-        Before tagging Mercury v0.1.0, we held our own interface to that rule — evicting Mercury’s spatial web workspace out of <code>src/mercury/</code> into <code>programs/mercury-web/</code> as an independent wheel running on the exact public 54-method <code>mercury-os</code> SDK (<code>v0.53.0</code>, wire <code>PROGRAM_VERSION = 5</code>, plus 23 host/account ops in <code>mercury-distribution</code>; both SDKs and <code>acp-control</code> v1.0.0 version independently of the <code>mercury</code> v0.1.0 distribution). Mercury installs and runs headless with <code>mercury-web</code> absent.
+        Before tagging Mercury v0.1.0, we held our own interface to that rule — evicting Mercury’s spatial web workspace out of <code>src/mercury/</code> into <code>programs/mercury-web/</code> as an independent wheel running strictly on the public 54-method <code>mercury-os</code> SDK. Mercury installs and runs headless with <code>mercury-web</code> absent. <span style="color:var(--ink3);font-size:13.5px;">(Contract versions: <code>mercury-os</code> v0.53.0 / <code>PROGRAM_VERSION = 5</code>, 23 host ops in <code>mercury-distribution</code>, and <code>acp-control</code> v1.0.0 — each versioned independently of <code>mercury</code> v0.1.0.)</span>
       </p>
     </div>
 
@@ -680,7 +741,7 @@ AF_UNIX SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; PPI
         In Mercury’s CI gate, <code>tools/program_boundary.py</code> enforces four checks against <code>programs/mercury-web</code>: zero <code>mercury.*</code> or private <code>mercury_os.*</code> imports, exact parity between Python and TypeScript SDK exports and <code>program-protocol.schema.json</code>, zero generated-schema drift, and a Python audit-hook boot test verifying zero file writes when <code>mercury</code> is absent. It then plants <strong>deliberate boundary violations</strong> across all four checks into a disposable tree copy and fails unless every single violation is refused.
       </p>
       <p>
-        An agent can even write a brand-new program for asking your permission (<code>examples/mercury-inbox</code>) — writing that code confers zero authority until <em>you</em> launch it and approve its running process’s <code>direct_only</code> challenge out-of-band.
+        An agent can even write a brand-new program for asking your permission (<code>examples/mercury-inbox</code>) — writing that code confers zero authority until <em>you</em> launch it and approve its running process’s 8-character matching code out-of-band.
       </p>
     </div>
 
@@ -721,7 +782,8 @@ AF_UNIX SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; PPI
     </div>
 
     <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;">
-      <a class="glass-btn primary" href="./builders.html">Build on Mercury (SDKs &amp; ACP Control) →</a>
+      <a class="glass-btn primary" href="./index.html#get-started">Try in 60 seconds →</a>
+      <a class="glass-btn" href="./builders.html">Build on Mercury (SDKs &amp; ACP Control) →</a>
       <a class="glass-btn" href="./origin.html">Read How Mercury Built Itself →</a>
       <a class="glass-btn" href="https://github.com/ini/mercury/blob/main/docs/platforms.md" target="_blank" rel="noopener">docs/platforms.md ↗</a>
     </div>
