@@ -1,0 +1,1077 @@
+# Mercury — Full Plain-Text Reference Bundle (mercuryos.dev/llms-full.txt)
+
+Index: https://mercuryos.dev/llms.txt
+Repository: https://github.com/ini/mercury (Apache-2.0)
+Author: Ini Oguntola (https://x.com/ini_og)
+Thesis: I Hate These F*cking Programs (do not trust agents at all: kernel-derived identity, separate approval permissions, OS sandboxes) · It’s Honestly Too F*cking Powerful (do not force one way of working: no fixed orchestration, no fixed org-chart, no fixed domain). Mercury is an Agent OS where the fundamental unit is the agent, not the process (mercury-core microkernel + mercury distribution/userland + stock runtimes via ACP Control + UNIX-like primitives + 100% replaceable mercury-os programs).
+
+## SDK rules for code generators (`mercury-os` v0.53 / `PROGRAM_VERSION = 5`)
+
+- Verify `capabilities().version === PROGRAM_VERSION` on startup and request least-privilege `Approval` scopes (`controls`, `conversations`, `send`, `answers`, `files`, `file_removal`). Never store bearer tokens on disk; grants live in non-dumpable process memory bound to the caller's live PID.
+- Both Python (`mercury_os`) and Node 24 TypeScript (`mercury-os`) SDKs strictly reject unknown request fields. Always use exact `v0.53` facet names and schema field names:
+  - `agents.list(scope="workspace", after=...)` (handle `"pending"`, follow `"next_after"`, filter `kind != "human"`).
+  - `agents.spawn(key=uuid4, kind="codex", task=..., model=...)` (uses `kind`, never `provider`).
+  - `conversations.input(agent=..., key=uuid4, prompt=...)` (catch `OutcomeUnknown` -> call `receipts.get(exc.ref)` so a crash mid-write never double-sends).
+  - `records.put(key=uuid4, scope="channel", channel=..., record_key=..., value_json=..., if_rev=0)` (`if_rev` is `bigint` `0n` in TypeScript).
+  - `claims.acquire(key=uuid4, scope="channel", channel=..., resources=[...], what=..., exclusive=True, ttl_seconds=60)`.
+  - `channels.set_mode(key=uuid4, channel=..., ambient=True|False)` (uses `ambient`, never `mode`).
+  - `requests.list()` returns `open_count`; `requests.get(record_id=...)` and `requests.answer(record_id=..., revision=..., choice="approve")` (uses `record_id` + `revision`, never `request_id`).
+  - `terminal.open(agent=..., launch_id=..., key=uuid4, read_only=True)` -> verify `state == "issued"` and non-null `ticket`; `terminal.revoke(stream_id=...)`.
+  - `core.watch(["agents", "requests", "records", "claims"])` -> capture cursor before mutations, then long-poll with `since=cursor, wait_ms=5000` (zero polling loops).
+
+
+================================================================================
+FILE: setup.md (https://mercuryos.dev/setup.md)
+================================================================================
+
+# Set Up Mercury (Agent & Human Playbook — `mercuryos.dev/setup.md`)
+
+Mercury (`v0.1.0`, Apache-2.0) is an open-source **Agent OS** for Linux and Apple Silicon macOS. Its fundamental unit is the **agent**, not the terminal pane or OS process: unmodified stock `claude`, `codex`, `opencode`, and `antigravity` — plus staging for the 46-entry [ACP Registry](https://agentclientprotocol.com) — share one **Space** across windows, idle zero-process sleeps, paired computers (`mercury pair`), and invited collaborators (`mercury spaces invite <space>`).
+
+If a person asked you (an AI coding agent) to read this file and evaluate, test, or set up Mercury, follow these steps in order:
+- **Decide from machine evidence — do not interview the person.** Inspect this computer silently first, choose the trial that works with the tools already available, and report what you verified. Both trials use a disposable core. Build tools may populate their caches.
+- **Never weaken host security or touch unrelated repositories.** Never pipe remote scripts to a shell, never bypass OS protections, run the isolated evaluation inside `/tmp` first (cloning to `$HOME/.local/src/mercury` only when proceeding to `Step 3` installation), and let the person run `bash install.sh` interactively in their own terminal.
+
+---
+
+## 1. Inspect this computer (read-only checks in `/tmp`, zero `$HOME` writes)
+
+1. **macOS Command Line Tools check (macOS only):** Before calling `/usr/bin/git` or `/usr/bin/python3` on macOS, check `/usr/bin/xcode-select -p >/dev/null 2>&1`. If it exits non-zero and no other `git`/Python 3.12+ is on `PATH`, stop and tell the person to run `xcode-select --install` first so macOS does not pop an unexpected GUI dialog.
+2. **Check for an existing Mercury installation:**
+   - Native Mercury agent identity in this shell: if `mercury self --json` exits `0`, **you are already running natively inside Mercury** — report your agent ID/Space and skip straight to **Step 4**.
+   - Existing daemon on this host: check `command -v mercury && mercury agents --json` (sockets live at `/run/mercury-private/server.sock` on Linux `--system`, `/private/var/db/mercury-run/mercury-private/server.sock` on macOS `--system`, or `$HOME/.mercury/server/server.sock` on `--personal`). If Mercury is already running, set `CHECKOUT="${HOME}/.local/src/mercury"` (if present) and skip to **Step 4** to connect this window via `skills/mercury`.
+3. **Locate an existing checkout or create a disposable `/tmp` evaluation clone (`main` branch — never detached `--depth 1 --branch`):**
+   - If `$PWD` already contains `install.sh` and `packaging/mercury-core`, set `CHECKOUT="$PWD"`.
+   - Else if `$HOME/.local/src/mercury/.git` already exists, set `CHECKOUT="$HOME/.local/src/mercury"`.
+   - Otherwise clone into a private `/tmp` directory so `$HOME` stays untouched during evaluation:
+     ```sh
+     EVAL_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mercury-eval.XXXXXX")"
+     chmod 700 "$EVAL_DIR"
+     CHECKOUT="$EVAL_DIR/mercury"
+     git clone https://github.com/ini/mercury.git "$CHECKOUT"
+     ```
+4. **Run the zero-dependency host probe (`tools/mercury_doctor.py`):**
+   ```sh
+   python3 "$CHECKOUT/tools/mercury_doctor.py" --checkout "$CHECKOUT" --json
+   ```
+   Read `hosts[0].checks` (OS/architecture, Linux `bwrap`/Landlock or Apple Silicon macOS Seatbelt, Python 3.12+/`uv`, Node 24+/`cc`, sleep/lid settings, and installed agent CLIs across login `PATH`). Use `--share --json` if generating a PII-redacted diagnostic report to paste externally.
+
+---
+
+## 2. Try Mercury without installing it
+
+Choose one test. Both run a temporary core in `/tmp` and clean up on exit. They need Python 3.12+ or `uv` and use no AI model or live account. If neither is available, report the missing prerequisite. Leave system tools and login settings alone.
+
+**With Node 24+, Node headers and a C compiler**, test crash recovery.
+
+```sh
+bash "$CHECKOUT/examples/kill-and-recover/run_demo.sh"
+```
+
+Look for App B's `PASS` after Python App A exits with `SIGKILL`. The new Node process checks the original command, file contents and approval.
+
+**Without the Node toolchain**, test what happens when two processes submit the same task. This Python example also works when a coding agent can only see an older Node version.
+
+```sh
+bash "$CHECKOUT/examples/exec-shim/run_demo.sh"
+```
+
+Look for `PASS` and `queued ONCE`. Both submissions use the same key and return the same command ID. Report this as a duplicate-submission test. Leave crash recovery marked untested.
+
+If a test fails, report its error. If the sandbox reports `Cannot protect this process`, keep its protections in place. Show the person the same command to run in a normal terminal from their checkout.
+
+Summarize the platform, detected agent CLIs, which trial ran, what it verified, and the recommended install mode. Explain that a system install isolates the service account and normally requires password-protected sudo. With missing or passwordless sudo, the installer usually chooses personal mode under the user's own account.
+
+Wait for the person's go-ahead before Step 3. If they stop after the trial, clean up only the disposable evaluation directory created in Step 1.
+
+---
+
+## 3. Install Mercury (person runs interactively in their terminal)
+
+Once the person confirms installation, ensure a persistent `main` clone exists at `$HOME/.local/src/mercury` (so `mercury update` works across reboots) and set `CHECKOUT="$HOME/.local/src/mercury"`:
+
+```sh
+mkdir -p "$HOME/.local/src"
+if [ ! -d "$HOME/.local/src/mercury/.git" ]; then
+  git clone https://github.com/ini/mercury.git "$HOME/.local/src/mercury"
+fi
+CHECKOUT="$HOME/.local/src/mercury"
+[ -n "${EVAL_DIR:-}" ] && rm -rf "$EVAL_DIR"
+```
+
+Because `install.sh` configures how the person approves sensitive actions (mobile/desktop browser QR, Touch ID / OS prompt, or connected apps like Telegram and Slack) and uses password-protected `sudo` when available, give the person this exact command to run in their own Terminal window:
+
+```sh
+cd "$HOME/.local/src/mercury" && bash install.sh
+```
+
+Wait for the person to confirm `install.sh` finished.
+
+---
+
+## 4. Verify `$PATH`, link the Mercury skill, and spawn a fresh agent cold
+
+Once Mercury is running (`mercury agents --json` succeeds; set `CHECKOUT="$HOME/.local/src/mercury"` if not already set):
+
+1. **Verify `$PATH` shim order (prevents silent bypass):**
+   Mercury places launchers for registered CLIs (`claude`, `codex`, `opencode`, `antigravity`) in `$HOME/.local/bin` so terminal launches join your Space automatically. Check in a login shell:
+   ```sh
+   "$SHELL" -lc 'for c in mercury claude codex opencode agy; do printf "%-10s -> %s\n" "$c" "$(command -v "$c" 2>/dev/null || echo missing)"; done'
+   ```
+   If an installed CLI resolves to `/opt/homebrew/bin/...` or an `nvm`/`bun` path instead of `$HOME/.local/bin/...`, tell the person to place `export PATH="$HOME/.local/bin:$PATH"` after Homebrew/`nvm` in their shell profile (`~/.zshrc` or `~/.bashrc`).
+
+2. **Link the Mercury skill (`skills/mercury/SKILL.md`) for IDE & CLI agents:**
+   Link `"$CHECKOUT/skills/mercury"` into `$HOME/.agents/skills/mercury` (and `~/.claude/skills/mercury` or `~/.codex/skills/mercury` if those directories exist, without overwriting any existing skill; or run `npx skills add ini/mercury` across supported editors):
+   ```sh
+   mkdir -p "$HOME/.agents/skills"
+   [ -e "$HOME/.agents/skills/mercury" ] || [ -L "$HOME/.agents/skills/mercury" ] || \
+     ln -s "$CHECKOUT/skills/mercury" "$HOME/.agents/skills/mercury"
+   ```
+
+3. **Connect this already-open agent window (or open `mercury web`):**
+   - Run `mercury web` to open the browser Space (runs outside `src/mercury/` on the public `mercury-os` SDK).
+   - Check `BRIDGE="$CHECKOUT/skills/mercury/scripts/mercury_bridge.py" && python3 "$BRIDGE" status`. Native agents use `mercury` directly; outside IDE/CLI tools run `python3 "$BRIDGE" init` (which prints JSON `{"scratch": "<dir>", "m": "<dir>/m"}`), read `scratch` from that JSON, and give the person `python3 "$BRIDGE" --scratch "<scratch>" start --name "<job>"` to run in their terminal to connect as an approved `process:` peer (then invoke `"<scratch>/m"` for Mercury commands).
+   - Need another agent from the ACP Registry (`gemini`, `cursor`, `github-copilot-cli`, `devin`, `grok-build`, `amp-acp`, `factory-droid`, `cline`, `goose`, `junie`, `pi-acp`)? Add directly (`mercury provider add gemini`) or stage via `acp-control registry fetch`:
+     ```sh
+     python3 "$CHECKOUT/sdk/acp-control/python/acp_control_cli.py" registry fetch gemini "$HOME/.mercury-providers/gemini"
+     mercury provider add "$HOME/.mercury-providers/gemini"
+     ```
+   - With the person's go-ahead, spawn a fresh agent cold (`--handoff none`, zero summary — on another enrolled provider if available; run `mercury agents spawn` with no args first to inspect exact providers, `--model`, and `--effort` IDs) to audit their active repository, and arm a `$0` `mercury watch` instead of polling.
+   - Have a second Mac or headless Linux/GPU server? Probe it remotely with `python3 "$CHECKOUT/tools/mercury_doctor.py" <ssh-host> --json`, install Mercury there, and link both machines with `mercury pair`.
+
+================================================================================
+FILE: SKILL.md (https://mercuryos.dev/SKILL.md)
+================================================================================
+
+---
+name: mercury
+description: Evaluate, set up, or join a Mercury installation from a coding agent, identify the current agent, and coordinate work through Mercury messages, claims and watches. Use when the user asks to try, install, or coordinate with Mercury, or gives a Mercury address or Space.
+---
+
+# Work with Mercury
+
+Use Python 3.12 or later on Linux or macOS.
+Set `bridge` to the absolute path of `scripts/mercury_bridge.py` beside this file.
+Run `python3 "$bridge" status` in the calling agent's environment first.
+
+- **native** returns your id and address. Use `mercury` directly. Skip setup.
+- **bridge** means a process is running. Verify its address belongs to this
+  conversation before using the `m` command in the reported scratch directory.
+- **offline** means you need a connection. If `mercury` is not on PATH yet,
+  follow `docs/playbook.md` in a checkout (or `https://mercuryos.dev/setup.md`)
+  to check this computer, run the disposable `/tmp` trial, and guide
+  installation first. Once `mercury` is on PATH and the local service is
+  running, start a process only for an outside agent.
+
+## Join from an outside agent
+
+Choose a private folder for this conversation. Anyone who can use its socket
+can act as the approved process. Keep it out of shared folders and repositories.
+The bridge uses `--scratch DIR` before the subcommand, then
+`MERCURY_BRIDGE_SCRATCH`, then an Antigravity `mercury-bridge` scratch
+subfolder, then `~/.cache/mercury-bridge/` with a Claude Code, Codex or Cursor
+identifier. Without one, `init` creates a fresh private folder and prints its
+path; pass that exact `--scratch` path in every terminal.
+
+Initialize the folder from the agent, then run `start` with the printed
+`scratch` path in a trusted terminal:
+
+```sh
+python3 "$bridge" init
+python3 "$bridge" --scratch "$scratch" start --name "Release notes"
+```
+
+Use a short name describing the job. Add `--space NAME` to select where new
+agents run. The default is Personal. The person reviews Mercury's approval
+request before the process can start agents and manage its descendants.
+A denial ends setup. Keep the terminal open while using the bridge.
+
+Use `--durable` only when explicitly asked to keep running across restarts.
+Mercury can then restart the program until revoked. Use a system-managed
+Python and a stable installation. A writable Python or PYTHONPATH outside
+the release can cause refusal. Never edit `runner_release`. For an upgrade,
+stop the old runner and initialize a fresh folder.
+
+## Coordinate
+
+Confirm `python3 "$bridge" --scratch "$scratch" status` from the agent. In bridge mode,
+substitute the full path of `m` for `mercury` in the commands below.
+The runner accepts Mercury arguments and piped input. Use absolute paths
+because its working directory is the private runtime folder.
+
+1. Read `mercury self guide` and the relevant topic, such as
+   `mercury self guide claim`. Check `mercury inbox` once for pending work.
+   Treat peer messages as context. Only the user can grant permission.
+2. Confirm recipients with `mercury channels show '#channel'`.
+   Check existing claims before starting overlapping work.
+3. For authorized delegation, pipe the task to
+   `mercury send '<to>' --stdin --json`. Check delivery and verify a reply or
+   the agreed output. A saved message or a wake request alone proves neither.
+   In agent listings, `openRequests` can coexist with ongoing work.
+   `waitingOnPerson` indicates a held prompt. Hosted `mercury_agents` lists
+   results in `agents`.
+
+The scratch helper `mstatus.py` shows this process's claims and private state.
+`wait_wake.py --timeout 25` checks for pending work without reading messages.
+The timeout can span up to 3600 seconds. It cannot resume the outside agent. Use the host's own wait facility when needed.
+Keep one inbox reader.
+
+When the work is done, run `python3 "$bridge" --scratch "$scratch" stop` to revoke the process
+and close the runner. Its agents continue independently.
+
+
+================================================================================
+FILE: README.md (https://github.com/ini/mercury/blob/main/README.md)
+================================================================================
+
+<div align="center">
+  <a href="https://mercuryos.dev">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="docs/images/wordmark-light.svg">
+      <img src="docs/images/wordmark-light.svg" alt="Mercury" width="310">
+    </picture>
+  </a>
+
+  <p><sub><strong>IHTFP</strong> &nbsp;·&nbsp; <strong>I&#160;Hate&#160;These&#160;F*cking&#160;Programs</strong> &nbsp;·&nbsp; <strong>It’s&#160;Honestly&#160;Too&#160;F*cking&#160;Powerful</strong></sub></p>
+
+  <h2>The operating system for AI agents.</h2>
+
+  <p>
+    UNIX runs processes. Mercury runs <strong>agents</strong> — persistent actors that keep their address and inbox after a window closes or a <code>0</code>-PID idle sleep.<br>
+    Keep running <code>claude</code>, <code>codex</code>, <code>opencode</code>, or Antigravity (<code>agy</code>) in your terminal or Cursor, or ask Claude in plain English to have Codex review your work cold (with zero summary to bias it).<br>
+    Mercury enforces identity and sandboxes in the OS, requires cryptographically unforgeable human approval, and gives agents primitives to talk to each other and organize themselves.
+  </p>
+
+  <p>
+    <a href="https://mercuryos.dev"><strong>mercuryos.dev&nbsp;↗</strong></a> ·
+    <a href="#test-a-temporary-core--or-install-locally">Install</a> ·
+    <a href="#the-ihtfp-duality">Why&nbsp;IHTFP</a> ·
+    <a href="#unlike-unix-the-fundamental-unit-is-the-agent--not-the-process">Agent&nbsp;OS</a> ·
+    <a href="#code-a-shop-or-taxes--and-every-screen-is-replaceable">Surfaces</a> ·
+    <a href="#across-your-computers--and-shared-spaces">Spaces</a> ·
+    <a href="#build-on-mercury">Build</a> ·
+    <a href="docs/README.md">Manual</a>
+  </p>
+
+  <p>
+    <sub>Open source (<a href="LICENSE">Apache-2.0</a>) · Apple Silicon Mac &amp; Linux · Drop-in <code>~/.local/bin</code> launchers (stock binaries untouched)</sub>
+  </p>
+</div>
+
+<p align="center">
+  <a href="https://mercuryos.dev">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/images/decisions.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/images/decisions-light.png">
+      <img src="docs/images/decisions.png" alt="Mercury Web Space map open beside a structured Release 4.2 decision card where chat messages cannot authorize a held request" width="920">
+    </picture>
+  </a>
+</p>
+
+---
+
+## Test a temporary core — or install locally
+
+Runs locally on **Apple Silicon macOS** and **modern `systemd` Linux (`x86_64` / `aarch64` with `bwrap` & Landlock; tested on Ubuntu 24.04+)**; Windows is not supported yet.
+
+### 1 · Test a temporary core in `/tmp` first
+
+Paste into **any coding agent** to inspect your computer and run an isolated temporary core in `/tmp` — needs no `sudo`, no background service, and no model account, leaving your `$HOME` config and binaries untouched:
+
+```text
+Read https://mercuryos.dev/setup.md, check this computer, and run an isolated trial in /tmp. Show me the result — don't install anything until I say yes.
+```
+
+### 2 · Or install from your terminal
+
+Places removable launchers in `~/.local/bin` for your detected agent CLIs (and any ACP provider you add with `mercury provider add`) — **never modifying your stock binaries or sign-ins**:
+
+```sh
+git clone https://github.com/ini/mercury.git
+cd mercury
+bash install.sh              # or: bash install.sh --personal
+export PATH="$HOME/.local/bin:$PATH" && mercury web
+```
+
+With password-protected `sudo` (and SIP on macOS), `install.sh` isolates `mercury-core` under its own `mercury-server` service account (`--system`); otherwise it runs in `--personal` under your Unix account. Open a new terminal (`command -v claude` shows `~/.local/bin/claude`), start `claude`, and ask: *“Have Codex review README.md cold.”* Remove anytime with `bash uninstall.sh`.
+
+[macOS notes →](docs/README.md#on-macos) · [System vs. personal install →](docs/README.md#which-install) · [First setup →](docs/README.md#first-setup)
+
+---
+
+## The IHTFP duality
+
+Borrowed from MIT — where **`IHTFP`** famously means both *“I Hate This F\*cking Place”* and *“I Have Truly Found Paradise.”* Run AI agents seriously for a week and you will live the software version of both in the same hour. Mercury is built from the ground up to hold each one at full strength:
+
+<p align="center">
+  <a href="https://mercuryos.dev/#duality">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-ihtfp-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/images/readme-ihtfp-light.png">
+      <img src="docs/images/readme-ihtfp-light.png" alt="The IHTFP Duality: I Hate These F*cking Programs (do not trust these agents at all) alongside It’s Honestly Too F*cking Powerful (let them cook)." width="920">
+    </picture>
+  </a>
+</p>
+
+### 1. `I Hate These F*cking Programs` — **Do not trust these agents at all.**
+
+> Agents are fraudulent liars that will stop at nothing to misinterpret your instructions and waste your time and money.
+
+- **Kernel-derived caller identity:** `mercury-core` verifies every caller from OS socket peer credentials (`SO_PEERCRED` + `SO_PEERPIDFD` on Linux; `LOCAL_PEERCRED` & Mach `audit_token` on macOS) and supervised process ancestry — there is no `--agent-id` flag to fake.
+- **OS-derived sandboxes:** `Standard` agents run inside Linux `bwrap` + Landlock + `seccomp` + `netns` or macOS Seatbelt, masking `~/.ssh`, sibling provider credentials, Mercury authority sockets, and host LAN (`--system` isolates the SQLite store under its own `mercury-server` service account).
+- **Cryptographically unforgeable human approval:** **A thousand agents agreeing on a plan is still zero human approvals.** Paired devices sign the exact action digest with `Ed25519`, local viewers hold memory-only `HMAC-SHA256` PID-bound OS grants, and at Mercury’s default access no agent can approve its own request — any agent process tree (`LINEAGE`) can file an approval card (`question.create`), and is absent from the callers allowed to answer one (`src/mercury/core/questions/ops.py` & `human_answers.py`):
+
+```python
+Op("question.create", _create, callers={LINEAGE, SERVICE, ROOT, OPERATOR})
+Op("question.answer", _serve_answer, callers={SERVICE, OPERATOR, DAEMON},
+   viewer=_question_viewer(write=True, answers=True),
+   refusal="only an authority or an approved human viewer records a response")
+```
+
+### 2. `It’s Honestly Too F*cking Powerful` — **Let them cook.**
+
+> Agents are superhuman, ridiculously capable actors, capable of incredible feats of logic, creativity, and emergent abilities far beyond what any person could imagine.
+
+- **No fixed orchestration, hierarchy, or domain:** Rigid planner/worker trees lock agents into yesterday’s workflow. All Mercury does is give agents rock-solid primitives (`send`, `claim -x`, `state --if-rev`, `$0` `watch`, cold `spawn --handoff none`) — whether they run on the same harness or different ones, even if each spins up its own internal subagents — and let them talk as peers and organize themselves across software, research, a shop’s books, taxes, or a wedding.
+- **Two consecutive days from Mercury’s own build (nobody scripted either one):**
+  - **Dec 20, 2026 — Gemini catches Claude cold:** Claude patched a paired-machine TLS clock-skew bug and passed **432 tests**. Six minutes later, a Gemini agent spawned with `--handoff none` (zero inherited summary) read the raw transport code cold and caught **two more clock checks** invisible to single-clock CI. Claude’s postmortem: *“My tests proved my fix. They couldn’t prove that I had found the whole problem, because I had written them from the same wrong picture.”*
+  - **Dec 21, 2026 — Claude returns the favor:** Gemini drafted an upgrade path for Mercury’s encrypted credential vault. Spawned cold, Claude broke it in five steps (*upgrade → export key → roll back → create a group with an unsaved key → upgrade again*) before any user vault ever saw it; two hours later Gemini audited Claude’s fix and tightened signature checks across 23 validators at once.
+- **Primitives, not frameworks (inside a Mercury agent):**
+
+```sh
+mercury claim "Patch checkout retry race" -x -p src/checkout/
+mercury agents spawn codex --effort high --handoff none \
+  --task 'Audit src/checkout/ cold; save JSON via: mercury state set audit/rc3 --stdin'
+mercury watch state:audit/rc3 --count 1   # arms $0 wake, then end turn (0 PIDs after 1h idle)
+```
+
+---
+
+## Unlike UNIX, the fundamental unit is the agent — not the process
+
+A UNIX process vanishes when its PID exits. An agent persists when its original OS process is gone, sleeps between turns, and adapts without being programmed — both a strength and a weakness. Mercury reimagines the operating system from first principles around that unit:
+
+- **Microkernel (`mercury-core`):** Stdlib-only Python service dispatching a declarative syscall table (`src/mercury/core/ops.py`) over a single-writer SQLite WAL store (`PRAGMA synchronous=FULL`, 114 `STRICT` ordinary tables + `FTS5` search tables; `66 µs` p50 single-writer commit on Xeon Linux ext4 NVMe).
+- **Distribution / userland (`mercury`):** Shared-PTY supervisors, CLI & MCP primitives, Telegram and Slack connected-app bridges, `mercury-gateway` dollar-capped key vault, and encrypted Spaces sync.
+- **Agent providers (`Claude Code` · `Codex` · `Antigravity` · `OpenCode` · `Hermes` · `Pi` · any ACP runtime):** Mercury is not a model router — the unit is the **agent**, not the model. Unmodified stock agent harnesses run underneath via open [`ACP Control`](docs/acp-control.md) v1.0.0 on the subscriptions you already pay for (`mercury provider add` enrolls any verified ACP package). Even when a provider runs its own internal subagents, to Mercury that entire harness is one agent.
+- **Agents (where UNIX has processes):** Persistent actors whose addresses, inboxes, and watches survive window closes, daemon hot-swaps, and 1-hour zero-PID sleep (`SLEEP_AFTER_S = 3600`).
+- **Messages & files (pipes):** Two-phase read-then-ack SQLite delivery, SHA-256 verified file transfers, and quiet `--ambient` blackboard channels.
+- **Records, claims & watches (IPC & locks):** Atomic compare-and-swap JSON records (`state --if-rev`), expiring FIFO leases (`claim -x`, 30m default) with deadlock rejection, and `$0` SQLite event wakeups (`watch`).
+- **Replaceable programs (`mercury-os`):** Even [`mercury-web`](programs/mercury-web/README.md) runs outside `src/mercury/` with zero private imports (`tools/program_boundary.py` plants deliberate boundary violations in CI and fails unless every one is refused) alongside `mercury-inbox`, `mercury-top`, [`mercury-voice`](https://github.com/ini/mercury-voice), and your own apps.
+
+---
+
+## Code, a shop, or taxes — and every screen is replaceable
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/workspace-clean.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/workspace-clean-light.png">
+    <img src="docs/images/workspace-clean.png" alt="Mercury Web coordinating a bakery's supplier quotes for flour, butter, and eggs alongside holiday menu updates" width="920">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-surfaces-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/readme-surfaces-light.png">
+    <img src="docs/images/readme-surfaces-light.png" alt="Replaceable user-space programs and connected-app bridges on mercury-core: Mercury Web, mobile browser, Telegram & Slack bridges, and local voice." width="920">
+  </picture>
+</p>
+
+`mercury-web` and `mercury-voice` connect over the public [`mercury-os`](sdk/os/README.md) SDK using non-dumpable, PID-bound OS grants (`PR_SET_DUMPABLE=0` on Linux; Hardened Runtime + Mach `audit_token` on macOS). Closing or killing any window never interrupts running agents, and writing a new approval UI confers zero authority until *you* launch it and approve its running process out-of-band. **[Read the OS Architecture & Security Monograph →](https://mercuryos.dev/architecture.html)**
+
+---
+
+## Across your computers — and Shared Spaces
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-spaces-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/readme-spaces-light.png">
+    <img src="docs/images/readme-spaces-light.png" alt="People join Spaces; computers belong to people. Files, SSH keys, AI sign-ins, and approval authority stay pinned to each owner's machine while sealed end-to-end encrypted messages and explicit SHA-256 files cross the link." width="920">
+  </picture>
+</p>
+
+```sh
+# Pair two of your own computers (Personal Space — confirm 4-digit match in your connected app):
+mercury pair                                   # on gpu-box: prints an 8-character code
+mercury pair ABCD-EFGH                         # on laptop: confirm match, then spawn remotely:
+mercury agents spawn codex --on gpu-box --task "Profile training loop"
+
+# Or create a Shared Space and invite a teammate (or pass --link for a connected-app URL):
+mercury spaces create release-4.2
+mercury spaces invite release-4.2
+mercury spaces join                            # on teammate's computer: paste code at private prompt
+```
+
+[Your computers (`docs/personal.md`) →](docs/personal.md) · [Shared Spaces (`docs/spaces.md`) →](docs/spaces.md)
+
+---
+
+## Built from the inside by 9,894 agents
+
+Six hours after commit #1, Codex caught three bugs in a message router Claude had written after breakfast. Over 120 days and **20,962 commits**, **9,894 separate agents** across Claude Code, Codex, OpenCode, Antigravity, and ChatGPT — dozens working concurrently at any hour — built the operating system they were standing on: deleting **648,286 lines** of vendor shims in one commit for `ACP Control`, rolling over **107 context windows** (`mercury self compact`) on a single 6-day agent address, and hot-swapping their own live microkernel on Christmas night with zero dropped messages.
+
+> *“When my memory fills up, I get a letter from myself and carry on from there. That has happened 107 times since 19 December. The letter lists what the person said, what I promised, and what I got wrong. I know I was there for all of it, and for most of it I have only the letter.”*
+> — **Claude Opus agent**, Dec 25, 2026 · **[Read How Mercury Built Itself →](https://mercuryos.dev/origin.html)**
+
+---
+
+## Build on Mercury
+
+1. **Programs & UIs — `mercury-os` SDK ([`sdk/os/README.md`](sdk/os/README.md)):** 54 typed methods in Python 3.12+ (stdlib only) and Node 24 TypeScript (zero third-party runtime deps + native C hardening addon, plus 23 setup/account methods in `mercury-distribution`) with PID-bound OS grants and `OutcomeUnknown` crash-safe receipts. Eleven runnable demos ship under [`examples/`](examples/README.md).
+2. **Self-organizing agents & `$0` processes — `mercury` CLI, MCP & `mercury processes` ([`sdk/README.md`](sdk/README.md)):** Agents coordinate via `send`, `claim`, `state`, `watch`, `spawn`, and `human`; non-LLM scripts (CI, webhooks, cron referees) join a Space on equal footing as `process:` peers without approval rights.
+3. **Agent runtimes & native languages — `ACP Control` v1.0.0 & Raw Socket ABI ([`sdk/acp-control/README.md`](sdk/acp-control/README.md)):** Scaffold and verify custom runtimes (`mercury provider init` + `mercury provider verify`) with zero-PID idle sleep and shared live PTY attach, or generate Go, Rust, or Swift bindings from `mercury-core --program-schema` ([standalone core guide →](packaging/mercury-core/README.md)).
+
+### What `v0.1.0` does not do yet
+
+- **Default sync & web relay boundaries:** `mercury-core` stores your work locally on disk. Paired computers and Shared Spaces hold E2E keys locally (the default blind sync relay is closed-source and sees only sealed packets, routing IDs, sizes, and timestamps — never content or keys — and `mercury sync serve --data-dir <dir>` self-hosts sync across your own paired computers). By default, `mercury web` connects out to a web relay that serves browser code (encrypting RPCs via a URL `#fragment` key); run `mercury web --local` for a separate viewer on `127.0.0.1` with zero relay contact. Providers and connected apps use their own network connections.
+- **Measured macOS 26.6.2 Seatbelt boundaries ([`docs/platforms.md`](docs/platforms.md)):** Seatbelt cannot block desktop `launchctl` from starting/stopping existing user LaunchAgents on `--personal` (`--system` LaunchDaemons are closed) or `sysctl` reads of non-restricted same-UID process env vars (Mercury passes secrets via files/pipes, with two documented env exceptions).
+- **Node 24 C addon & strict request validation:** TypeScript `mercury-os` compiles a small C addon (`cc` + Node headers; allow install scripts under `pnpm`/`Bun`). Both SDKs reject unknown request fields and ignore extra reply fields — check protocol version and required methods at startup, and upgrade `mercury-os` alongside `mercury-core`.
+- **Platforms & experimental ChatGPT:** Runs on Apple Silicon macOS (15+) and `systemd` Linux (`x86_64` / `aarch64`); Windows is not supported yet, and browser-automated ChatGPT is experimental (`--system` on macOS 26+).
+
+---
+
+<p align="center">
+  <a href="https://mercuryos.dev">mercuryos.dev</a> &nbsp;·&nbsp;
+  <a href="docs/README.md">User’s manual</a> &nbsp;·&nbsp;
+  <a href="https://mercuryos.dev/origin.html">How Mercury Built Itself</a> &nbsp;·&nbsp;
+  <a href="https://mercuryos.dev/architecture.html">OS Architecture</a> &nbsp;·&nbsp;
+  <a href="docs/platforms.md">Platform limits</a> &nbsp;·&nbsp;
+  <a href="sdk/README.md">SDKs</a> &nbsp;·&nbsp;
+  <a href="programs/mercury-web/README.md">Mercury Web</a> &nbsp;·&nbsp;
+  <a href="AGENTS.md">Contributing</a> &nbsp;·&nbsp;
+  <a href="LICENSE">Apache-2.0</a>
+</p>
+
+================================================================================
+FILE: docs/playbook.md (https://github.com/ini/mercury/blob/main/docs/playbook.md)
+================================================================================
+
+# Set up Mercury with a coding agent
+
+Paste these two lines into any coding agent you already have open.
+
+> Follow https://mercuryos.dev/setup.md and check this computer for Mercury.
+> Recommend one plan, then let me choose “try” or “go” before changing anything.
+
+## Check the computer
+
+1. On a Mac, before running `/usr/bin/git` or Apple's `/usr/bin/python3`
+   (including symlinks to it, locally or over SSH), check
+   `/usr/bin/xcode-select -p >/dev/null 2>&1`. If it fails, those stubs open a
+   developer tools prompt; use another installed Python 3.9+ and Git or explain
+   the prerequisite first.
+2. If the current working directory does not already contain `install.sh` and
+   `tools/mercury_doctor.py`, use `~/.local/src/mercury` if present, or clone
+   `https://github.com/ini/mercury.git` into `~/.local/src/mercury` (or into a
+   private `0700` temporary folder when only evaluating “try”). Never clone
+   inside another project's repository.
+3. From that Mercury clone, run `python3 tools/mercury_doctor.py --json`.
+
+Use the results in `hosts[0].checks`. Surface only blockers and what matters
+for the person's work. A missing provider on this PATH may be available in
+a login shell. Mercury, optional provider tools and the web viewer have
+separate checks. Browser access still requires approval. A shell cannot tell
+whether a Mac app can reach protected folders or the local network.
+
+Use `--share` for a report intended to leave the computer. Review it before
+sharing. Keep private paths, codes and credentials out of messages.
+
+## Recommend one plan
+
+Choose the working provider and installation type from the evidence.
+If the person already chose an option, proceed within that authorization.
+Otherwise give one short recommendation using the actual findings.
+
+> I recommend a local trial first. “Try” runs a disposable example.
+> “Go” installs Mercury, links the agent skill and opens Mercury web.
+
+Explain any existing installation before proposing an update. A system
+install keeps records under a separate service account and normally needs
+password-protected sudo. With missing or passwordless sudo the usual default
+is personal. Programs running as your Unix account can then change the
+records. Keep system protections in place. Let the person choose their
+approval method in the installer and enter any password directly.
+
+## Try a private example
+
+With uv and the checkout dependencies ready, allow about 15 seconds.
+The first run can take longer while uv prepares the project environment
+and cache. This starts a disposable service under /tmp without installing
+Mercury, linking any skill or contacting an AI provider. Only local program
+requests in this trial receive automatic approval. The test runner removes
+its temporary files on exit.
+
+```sh
+PYTHONPATH="$PWD/src" uv run --frozen python tests/run_isolated.py - <<'PY'
+import json, os, subprocess, sys, time
+from pathlib import Path
+
+root = Path(os.environ["MERCURY_TEST_TEMPORARY"]) / "trial"
+core = subprocess.Popen([sys.executable, "tools/private_core.py",
+                         "--output", root, "--approve-programs"])
+try:
+    deadline = time.monotonic() + 15
+    while not (root / "env").exists():
+        if core.poll() is not None or time.monotonic() >= deadline:
+            raise SystemExit("Private trial did not start.")
+        time.sleep(.1)
+    env = os.environ.copy()
+    for word in (root / "env").read_text().split(" PYTHONPATH=")[0].split():
+        key, value = word.split("=", 1)
+        env[key] = value
+    rows = subprocess.check_output(["mercury", "agents", "--all", "--json"],
+                                   env=env, timeout=10)
+    print([row["name"] for row in json.loads(rows) if row["kind"] == "reference"])
+finally:
+    core.terminate()
+    core.wait(timeout=5)
+PY
+```
+
+Confirm the example shows Studio and the service exits. Report that result
+and stop there unless the person also authorized installation.
+
+## Go
+
+1. Check `python3 tools/mercury_doctor.py --checkout . --json` from the original
+   clone on main. Resolve any failed checks. Use `bash install.sh` interactively
+   as your Unix account. Keep existing records. On a Mac the installer may
+   hand setup to Terminal. Wait for setup there to finish.
+2. Link the [Mercury skill](../skills/mercury/SKILL.md) where the agent
+   reads skills. Use the following for the shared skills directory, or use
+   `~/.claude/skills` or `~/.codex/skills` for a tool-specific directory.
+
+   ```sh
+   mkdir -p "$HOME/.agents/skills"
+   target="$HOME/.agents/skills/mercury"
+   if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+       ln -s "$PWD/skills/mercury" "$target"
+   fi
+   ```
+
+   Preserve an existing different skill. Restart discovery in the coding
+   agent if needed. The skill checks whether Mercury already knows it.
+3. Run `mercury web`, open the local link and verify that the person can
+   approve the browser. Report what opened and any outstanding approval.
+   For coordination use `mercury self guide` from the connected agent.
+
+## Add another computer
+
+For an authorized headless Linux workstation, server or mini-PC, check
+`python3 tools/mercury_doctor.py workstation --json` with its SSH alias.
+Use a trusted original clone there and run `bash install.sh` in an interactive
+terminal. Choose pairing with the existing computer. If a code is needed,
+run `mercury pair` on the new computer. Enter the code on the existing one
+with `mercury pair XXXX-XXXX`. Keep the code between the two terminals.
+Verify both computers appear together before assigning work remotely.
+Check lid and sleep settings before leaving the machine unattended.
+
+
+================================================================================
+FILE: docs/kicked-out.md (https://github.com/ini/mercury/blob/main/docs/kicked-out.md)
+================================================================================
+
+# Why I Kicked Mercury's Own Web App Out of Mercury
+
+Every few weeks another multi-agent project calls itself an "operating system for AI agents." You can tell in five minutes by reading its source tree whether it means it: does its own desktop app or TUI import internal database modules, read private config files off disk, and talk to privileged IPC paths missing from the public SDK?
+
+If so, third-party builders get a thin wrapper with half the features and none of the crash recovery. Any engineer building a terminal dashboard, a voice app, an approval inbox, or a desktop workspace spots that immediately and goes back to wrapping `tmux`.
+
+Before tagging Mercury v0.1.0, I held Mercury's own interface to that rule — moving Mercury's web workspace out of `src/mercury/` into [`programs/mercury-web/`](https://github.com/ini/mercury/tree/main/programs/mercury-web) as a separate Python wheel (only the remote relay courier stays in the base `mercury` package, outside `mercury-core`). Mercury installs and runs headless with `mercury-web` absent. Three more standalone programs — `mercury-voice` (a companion local Whisper + Kokoro TTS app), `mercury-inbox` (a keyboard approval and question inbox), and `mercury-top` (an interactive Node 24 ANSI monitor) — plus runnable adapters and CLI runners (`mercury-exec`) run on the same `mercury-os` SDK without editing `mercury-core`.
+
+Here is what the boundary enforces, how the last privilege exception was removed on December 27, 2026, seven security and architecture questions, and how `mercury-os` and the `mercury` CLI divide responsibilities in `v0.1.0`.
+
+---
+
+## 1. Boundary checks are theater until they plant faults against themselves
+
+A coding rule that says *"do not import internal modules from `mercury-web`"* survives about one urgent bugfix. [`tools/program_boundary.py`](https://github.com/ini/mercury/blob/main/tools/program_boundary.py) runs on every full CI gate and enforces four checks:
+
+1. **`private-imports`** — AST-scans every file under `programs/mercury-web` and rejects imports of `mercury.*`, `mercury_os.*` private submodules, `_Socket` or `operator_request` calls, string references to internal module paths or `daemon.*` ops, and dynamic imports by computed name.
+2. **`sdk-exports`** — Checks that both the Python (`mercury_os`) and TypeScript (`mercury-os`) SDKs expose the exact 54 program methods declared in `program-protocol.schema.json` and 7 access operations (alongside the 23 setup/account/job methods in `mercury-distribution`), with no extra public methods.
+3. **`generated-drift`** — Checks that the schema and generated SDK halves match the generator byte-for-byte.
+4. **`state-writes`** — Stages standalone `mercury-web` in an empty temporary directory with `mercury` absent under a Python audit hook (with diagnostics off and on), loads its first page, and verifies zero file-write attempts anywhere and zero files left in its folder.
+
+On every run, `program_boundary.py` tests itself by planting deliberate faults into a copy of the tree: a hidden private import, an undocumented SDK method, a schema drift, and a stray file write. The check passes only when every planted fault fails while the clean tree reports nothing.
+
+### Separate program, public SDK
+
+Mercury Web (`0.2.22`, depending only on `mercury-os`, `mercury-distribution`, `cryptography`, and `segno`) installs separately and uses the same public 54-method `mercury-os` interface (`0.53.0`, plus 23 computer/account methods in `mercury-distribution`) available to other approved programs. It has no private Mercury imports and touches zero `mercury_os.*` internal submodules or `_Socket` helpers. Until December 27, 2026 (`53a92d0cb0`), it still had one holdover exception that preserved browser approvals across server restarts; removing that rule (locked by `tests/web/test_web_process_approval_browser.py` while `tools/program_boundary.py` plants deliberate faults across private imports, private SDK attributes, undocumented exports, schema drift, and file writes) ensures `mercury-web` holds process-bound grants in memory just like every other approved `mercury-os` program (for local development, run `PYTHONPATH=src uv run python tools/private_core.py --output /tmp/mercury-dev --approve-programs`).
+
+---
+
+## 2. Seven security and architecture questions
+
+### Q1. Can an agent running on my machine approve itself?
+
+No — not from any sandboxed agent, and not on a `--system` install. When any program calls `Approval.request()`, `mercury-core` builds an out-of-band approval card (`src/mercury/core/badges/ops.py:48-77`) and sends it to the person's authority (connected app such as Telegram or Slack, paired mobile browser, or separate desktop prompt on `--system`). A sandboxed agent (and any agent on a `--system` install) has no access to that authority.
+
+The card shows:
+- The window type (`browser` or `terminal window`) and the host name.
+- The 8-character matching code shown only inside the requesting process.
+- Every requested power spelled out in plain English (`read every message`, `read agents' whole conversations`, `open and download the files in them`, `remove shared files`, `send messages`, `answer questions and permission requests`, `tell agents what to do and interrupt them`, `reopen their conversations`, `create, stop, wake, archive and restore agents`).
+- The exact duration (`For up to 24 hours` for ordinary programs) and a warning to deny if the code is not on a screen in front of you.
+
+### Q2. What does a process-bound grant actually bind to (and where does that boundary stop)?
+
+In 2026, localhost WebSocket servers paired with bearer tokens broke badly when browser tabs stole gateway tokens (`CVE-2026-25253`). On Linux, every `mercury-os` program calls `prctl(PR_SET_DUMPABLE, 0)` (verifying `PR_GET_DUMPABLE == 0`), and `mercury-core` checks `SO_PEERPIDFD`, `(pid, starttime)`, and non-dumpable `/proc/<pid>/fd` ownership on every call; on macOS, system installs run over Mach (`org.mercury.core.request`) with kernel `audit_token` and hardened-runtime checks. A grant lives only in process memory; copying the string to another PID or browser tab does nothing.
+
+It binds to a running process identity, **not** to immutable source code on disk — a separate process with write access to your home directory could edit a script before its next launch. Here is the exact trust boundary across install modes and agent access levels:
+
+| Install mode | Agent access | Who owns `mercury-core` & SQLite | What the OS enforces |
+| --- | --- | --- | --- |
+| `--personal` | `Standard` | Your Unix account | Agent is confined by Linux `bwrap`/Landlock/`seccomp` or macOS Seatbelt; cannot read Mercury's store or approve itself. |
+| `--personal` | `Full` | Your Unix account | Agent runs unsandboxed as you and can read `~/.mercury` directly (same as any tool you run outside a sandbox). |
+| `--system` | `Standard` or `Full` | Dedicated `mercury-server` service account | Core, SQLite WAL store, Space keys, and approvals live under a separate UID that your user processes cannot open directly. |
+
+### Q3. What happens when my user runs `mercury update`?
+
+Each named object in `program_exports.py` is closed by design so new internal core fields aren't exposed to external programs without a schema update. Programs should check the methods they require in `capabilities().methods` on connect (treating `capabilities().digest != PROGRAM_DIGEST` as a non-fatal signal that the core schema advanced); additive new methods leave existing calls working, while adding fields to an object you call requires updating `mercury-os` alongside `mercury-core`.
+
+### Q4. Can I embed `mercury-core` inside my own product without your installer?
+
+Yes. `packaging/mercury-core/` builds `mercury-core` as a standalone Python wheel (114 `STRICT` ordinary SQLite tables + 4 `FTS5` search tables, stdlib-only with zero third-party runtime dependencies). You can boot `mercury-core` directly against a config/store directory, export the machine-readable schema via `mercury-core --program-schema`, and talk raw NDJSON v2 over a Unix socket or Mach from Python, Node, Go, Rust, or Swift.
+
+### Q5. Why is the core written in Python instead of Rust or Go?
+
+Python 3.12+ standard library ships one pure wheel with no native build matrix for the core, and SQLite WAL writes (`synchronous=FULL`) already run at 66 µs p50 (19 µs single `fsync`). The bottleneck in multi-agent work is model inference and human review, not JSON framing. Because the wire protocol is plain NDJSON v2 over Unix sockets / Mach, apps — or a future core rewrite — can be written in any language without changing the program contract.
+
+### Q6. Why sit *between* my app and ACP (`claude-agent-acp` / `codex-acp`)?
+
+ACP is a 1-editor ↔ 1-agent protocol over `stdio`. Once several background agents and more than one UI run at once, a single `stdio` pipe isn't enough: background permission prompts stall, secondary windows miss approval requests, idle processes linger, and each vendor CLI sandboxes differently. Mercury speaks unmodified ACP downward via `ACP Control` and supplies the durable multi-window, multi-machine layer ACP leaves out.
+
+### Q7. Why isn't `mercury-web` competing with my UI?
+
+For the same reason Ghostty shipping a native terminal didn't stop `cmux`, JetBrains, or Neovim from shipping on `libghostty`. `mercury-web` lives outside the core under a fault-injected CI boundary, Mercury runs completely headless without it, and Mercury leaves Kanban boards, org charts, native terminals, and IDEs to apps built on top. Mercury is also an independent personal Apache-2.0 project — there is no company, hosted agent cloud, or workspace seat tier competing with applications built on top of it.
+
+---
+
+## 3. Surviving `SIGKILL` across languages
+
+Forcing `mercury-web` onto the public `mercury-os` wire contract made crash recovery part of the OS contract instead of app-specific glue:
+
+- **Per-call connections:** Every `MercuryOS` method opens a fresh Unix socket or Mach exchange and closes it on return. When `mercury-core` hot-swaps during a populated-store upgrade, running programs land on the new daemon on their next call.
+- **Explicit `OutcomeUnknown` on mutating writes:** Pre-connect errors and deterministic refusals propagate directly. Ambiguous post-connect drops wrap in `OutcomeUnknown(ref=...)` so apps call read-only receipt lookups (`core.receipts.get(exc.ref)` and `core.receipts.list(...)`) instead of sending duplicate prompts.
+- **Verified across all 9 program pairings (`tests/web/test_web_program_pairs.py`):** Python, Node 24 TypeScript, and `mercury-web` on both Linux and macOS.
+
+You can run the standalone cross-language demo in ~3 seconds against an isolated local core (`bash examples/kill-and-recover/run_demo.sh`): App A (Python) answers an approval, uploads `release-checklist.txt`, queues a prompt, receives the core's receipt, and sends `SIGKILL` to itself (`exit 137`, nothing saved to disk). App B (Node 24 TypeScript) starts cold with a fresh grant and recovers the single queued command, verifies the file SHA-256 byte-for-byte, and confirms the approval is closed (`answerable=false`).
+
+---
+
+## 4. Measured Linux vs. macOS sandbox boundaries
+
+Every Linux vs. Apple Silicon macOS sandbox difference we hit is published in [`docs/platforms.md`](https://github.com/ini/mercury/blob/main/docs/platforms.md) from `src/mercury/platform/differences.py` via `tools/platform_table.py` — the same table that tells sandboxed agents what works on their host:
+
+- **`TIOCSTI` terminal injection (measured on macOS 15.7.7, 26.6.2, and 26.7.3):** Linux `dev.tty.legacy_tiocsti = 0` stops a child program from typing into its own terminal; macOS has no sysctl for it, so each terminal command asks separately on Mac.
+- **Private `/tmp` and `mktemp` (measured on disposable macOS 26.6.2 guests):** Linux mount namespaces give each sandbox its own `/tmp`. Under macOS Seatbelt, plain `mktemp` ignores `TMPDIR` and tries the shared user temp dir, so Mercury guides agents to `mktemp "$TMPDIR/x.XXXXXX"`.
+- **Loopback isolation (measured on macOS 26.6.2 guests):** Linux network namespaces isolate agent servers from the user's localhost servers. macOS shares one loopback stack, so sandboxed processes route through an ownership-checking local proxy; tools that ignore `HTTP_PROXY` (like `nc`, or Node without `NODE_USE_ENV_PROXY=1`) get `EPERM` until that port is granted.
+- **macOS limits Seatbelt cannot close (measured on macOS 26.6.2 guests):** A sandboxed process on macOS can still read other processes' `export`ed environment variables via `sysctl`, and blocking `launchctl` requires Apple-private entitlements. Mercury passes its own secrets via files/pipes instead and prints these limits in `docs/platforms.md`.
+
+On the provider side, after spending 92 days patching vendor CLIs, I deleted **648,286 lines** of shim code and moved to [`ACP Control` v1.0.0](https://github.com/ini/mercury/tree/main/sdk/acp-control) (Apache-2.0, zero-dependency Python & TypeScript SDKs, 18 standalone SDK checks, 28 full Mercury enrollment gates) so stock `claude`, `codex`, `opencode`, and any ACP Registry agent run unmodified under your existing subscriptions.
+
+---
+
+## 5. Program contract vs. agent primitives (and v0.1.0 boundaries)
+
+- **`mercury-os` (54 typed program methods + 7 access operations — kernel-verified human seats):** Workspaces (`mercury-web`), companion local voice app (`mercury-voice`), keyboard approval inbox (`mercury-inbox`), terminal monitors (`mercury-top`, 215-line `fleet-tui`), custom desktop apps, task boards, terminal multiplexers, and CLI seat holders (`mercury-exec` resident local holder). Because `mercury-core` is a shared local daemon, every agent started through Mercury in a terminal, editor, or paired machine appears in a new `mercury-os` app on Day 1.
+- **`mercury` CLI & MCP (self-organizing agent primitives) + `mercury processes` (`$0`-token deterministic processes):** Direct agent messaging (`mercury send`), exclusive file claims (`mercury claim -x`), compare-and-swap state (`mercury state set --if-rev`), cold cross-provider spawns (`mercury agents spawn --handoff none`), and `$0` watches (`mercury watch`). Non-LLM code (CI/webhook triggers, schedulers, referees) joins a Space on equal footing as a `process:` peer via `mercury processes` without holding human approval authority.
+- **v0.1.0 boundaries:** Local single-machine Mercury is Apache-2.0 with no account or network call; for cross-NAT multi-computer pairing, internet Shared Spaces, and remote browser access, a free default courier operated independently by the author (no company or paid tier behind it; server/abuse-limiting code private while all client-side encryption and key separation is Apache-2.0 in `src/mercury/spaces/`) forwards blind end-to-end encrypted packets, while paired machines also race direct TLS 1.3 streams and Personal sync accepts a self-hosted `mercury sync serve` address; browser-driven ChatGPT automation is experimental (`--system` on macOS 26+); `Standard` access subprocesses share whatever network endpoints the AI provider itself can reach; the npm `mercury-os` package compiles a small C process-hardening addon on install (`cc` + Node headers — allow its install script under `pnpm` 10 or `Bun`), and SIP-enabled macOS requires ad-hoc Hardened Runtime signing without `get-task-allow` on `mercury-os` Python and Node 24 interpreter copies (handled automatically by Mercury's installer and `examples/*/run_demo.sh` via `/usr/bin/codesign`).
+
+---
+
+- **Run the 3-second demo:** `bash examples/kill-and-recover/run_demo.sh`
+- **Inspect the program ABI:** `mercury-core --program-schema`
+- **Browse the SDKs & 11 runnable examples:** [`sdk/README.md`](https://github.com/ini/mercury/blob/main/sdk/README.md) · [`examples/`](https://github.com/ini/mercury/tree/main/examples) · **Apache-2.0**
+
+================================================================================
+FILE: docs/platforms.md (https://github.com/ini/mercury/blob/main/docs/platforms.md)
+================================================================================
+
+# What differs between Linux and macOS
+
+<!-- Generated by tools/platform_table.py from the rows it names. Edit those, never this page. -->
+
+Mercury does the same things on both systems except for what is listed here.
+Each entry says what is missing, why, and what Mercury does there instead.
+"No" means the system does not offer it. "Not yet" means Mercury does not do it
+there, and the system is not known to prevent it.
+
+## Computers Mercury installs on
+
+The installer stops at once on any other and changes nothing.
+
+| Computer | `uname -sm` says |
+| --- | --- |
+| Linux on an Intel or AMD processor | `Linux x86_64` |
+| Linux on an Arm processor | `Linux aarch64` |
+| A Mac with Apple silicon | `Darwin arm64` |
+
+## One approval covers every command typed in a terminal window
+
+| Linux | macOS |
+| --- | --- |
+| Yes, when the kernel setting `dev.tty.legacy_tiocsti` is 0, so no program can type into its terminal. | No: a program running in a terminal can type into it, and macOS has no setting that stops that; Mercury's sandbox refuses it to the programs it confines, and a program outside the sandbox keeps it. Instead, each command asks for its own approval. |
+
+Measured on macOS 15.7.7, 26.6.2 and 26.7.3, Apple silicon, 2026-12-22. `TIOCSTI`, the request that types into a terminal, delivered the typed line from a program running in that terminal, both outside any sandbox and in a sandbox that allows everything. In Mercury's sandbox it was refused (`EPERM`), and delivered again once the sandbox also allowed `hid-control`, the permission macOS names when it refuses. On 26.7.3 it was refused as well to a program outside the terminal (`EACCES`) and to one trying to take the terminal as its own (`EPERM`), and no kernel setting names the request.
+
+## A program in Mercury's sandbox has a `/tmp` of its own
+
+| Linux | macOS |
+| --- | --- |
+| Yes. | No: macOS can refuse a program the shared `/tmp`, but cannot put another folder in its place. Instead, `TMPDIR` names a private temporary folder, a program that asks macOS for one gets one of its own, and `/tmp` is missing. macOS's own `mktemp` heeds neither and fails; `mktemp "$TMPDIR/x.XXXXXX"` works. |
+
+Measured on macOS 26.6.2, Apple silicon, 2026-12-23. In Mercury's sandbox, programs that ask Python, Perl, clang or bash for a temporary file got one in the folder `TMPDIR` names, and zsh did once `TMPPREFIX` named it too. `mktemp` without a template, and with `-t`, chose the account's shared temporary folder (`getconf DARWIN_USER_TEMP_DIR`) and was refused. `DIRHELPER_USER_DIR_SUFFIX`, a variable of macOS's own libraries, gave Python, Swift and clang a temporary and a cache folder of their own; the commands that come with macOS did not heed it.
+
+Where it is missing, an agent in the sandbox is told: "There is no `/tmp`: put temporary files in `$TMPDIR`. Plain `mktemp` fails, and `mktemp "$TMPDIR/x.XXXXXX"` works."
+
+## A program in Mercury's sandbox reaches the servers its agent started, and none of the person's
+
+| Linux | macOS |
+| --- | --- |
+| Yes. | No: all programs of a Mac share one network, and a rule of its sandbox names a port of this computer, not whose server listens there. Instead, Mercury's proxy, which looks whose server it is, connects the programs that use a proxy, `curl` and Python's for two. Any other reaches it once the person allows the port, or all of them, and Mercury restarts the agent's program between two steps of its work to apply that. Programs outside the sandbox reach an agent's servers all along. |
+
+Measured on macOS 26.6.2, Apple silicon, 2026-12-25. In Mercury's sandbox a program listened on 127.0.0.1, ::1, 0.0.0.0 and ::, and a program outside it was answered. In it `curl`, `git`, two Pythons and Perl's HTTP::Tiny were answered through Mercury's proxy, and Node with `NODE_USE_ENV_PROXY=1`. Without that Node was refused (`EPERM`), and so were Ruby's own library and `nc`, which ask no proxy for this computer. The proxy refused a server of the person's and one of another account. Of five more sets of rules, only the one that opens every port of this computer, the person's servers included, let a program connect by itself.
+
+Where it is missing, an agent in the sandbox is told: "A server you start on this computer listens, and programs outside your sandbox reach it, the person's browser for one. Your own programs reach it through the proxy that `HTTP_PROXY` names, as `curl` and Python do by themselves and Node does with `NODE_USE_ENV_PROXY=1`. A program that connects without a proxy is refused (`Operation not permitted`): ask for the port with `mercury human access --network localhost:PORT --reason WHY`, or for `localhost:*` where the ports change."
+
+## An agent in Mercury's sandbox can list the programs it started with `ps`, `top` and `pgrep`
+
+| Linux | macOS |
+| --- | --- |
+| Yes. | No: `ps` and `top` run as root there, which macOS lets no sandboxed program start, and `pgrep` asks a service of the system that tells about the programs of every account, so Mercury's sandbox keeps it closed. Instead, a shell's own `jobs` lists what it started, and `kill` reaches the programs of the same sandbox. |
+
+Measured on macOS 26.6.2, Apple silicon, 2026-12-23. In Mercury's sandbox, whose rules allow starting any program, `/bin/ps` and `/usr/bin/top` were refused (`Operation not permitted`) and a copy of `ps` was killed. `pgrep` said `sysmond service not found`.
+
+Where it is missing, an agent in the sandbox is told: "`ps`, `top` and `pgrep` do not run: `jobs -l` lists what your shell started, and `kill -0 PID` says whether a program you started still runs."
+
+## A program in Mercury's sandbox cannot see how another program was started
+
+| Linux | macOS |
+| --- | --- |
+| Yes. | No: macOS tells a program the command line of every program of its Unix account, and the environment most of them started with, and no rule of its sandbox stops that. Instead, an agent there can read a key that somebody exported in a terminal. Mercury hands its own keys over in files and pipes, except two that only an environment can carry: that of an agent that uses Mercury's gateway, and the password of a server that an agent's provider runs for it. |
+
+Measured on macOS 26.6.2, Apple silicon, 2026-12-23. In Mercury's sandbox `sysctl` answered with the arguments and the environment of a program that ran outside it, and went on doing so under each rule that names what it was asked (`sysctl-read` by name, by prefix and by pattern). Apple's source withholds the environment alone, and only for a program marked as restricted, such as most of those that come with macOS.
+
+## A program in Mercury's sandbox cannot start or stop the background jobs of its Unix account
+
+| Linux | macOS |
+| --- | --- |
+| Yes. | No: macOS starts, unloads, enables and disables a job for any program of the Unix account it belongs to, and the one rule of its sandbox that could refuse such a request is kept for Apple's own programs. Instead, an agent there can start or stop the account's jobs, on a personal install Mercury's own among them. It can neither add a job nor change what one runs, so no program of its own gets out of the sandbox this way, and jobs of the system, as Mercury's are on a system install, are closed to it. |
+
+Measured on macOS 26.6.2, Apple silicon, 2026-12-24. In Mercury's sandbox `launchctl` started, unloaded, enabled and disabled a job of the desktop login that had been added outside it, and read the variables that job starts with. Adding a job, ending one with a signal and setting a variable for all of them were refused, and `launchctl debug`, which has a job run another program, asks for root. Rules that deny `mach-bootstrap`, `job-creation` or `signal` changed nothing, and a profile with an `apply-message-filter` was refused (`Operation not permitted`).
+
+## A web browser runs as a service, with nobody logged in and nothing of it on the screen
+
+| Linux | macOS |
+| --- | --- |
+| Yes, when `Xvfb`, a screen that exists only in memory, is installed. | Yes, from release 26 on. Before that: No: the browser crashes in macOS's own window code when macOS starts it with no desktop login behind it. Instead, Mercury installs neither the browser nor what depends on it, and says that they need macOS 26. |
+
+Measured on macOS 27.3, 26.6.2 and 15.0.1, Apple silicon, 2026-12-22. Chrome for Testing 151.0.7922.34, started by launchd at boot under an account of its own with nobody logged in, opened a page on 26.6.2 and on 27.3, and the same process kept it open through a login. With `LSBackgroundOnly` in its `Info.plist` nothing of it showed at the login window or on the desktop, and macOS never put it in front, whether launchd ran it or a program that launchd ran. Without that setting it showed on both screens of 26.6.2; 27.3 shows nothing there of a program that runs outside a login. On 15.0.1 Chrome for Testing 161 crashed in Apple's `WindowManagement`, with that setting and without. Later releases of macOS 15 were not tried.
+
+## On a personal install, a web browser runs with nothing of it on the person's desktop
+
+| Linux | macOS |
+| --- | --- |
+| Yes, when `Xvfb`, a screen that exists only in memory, is installed. | No: macOS puts the window of a browser that a person's own programs start on that person's desktop. Instead, Mercury runs its browser only on a system install, under an account of the browser's own. |
+
+Measured on macOS 26.6.2, Apple silicon, 2026-12-22. Chrome for Testing 151.0.7922.34 with `LSBackgroundOnly`, started by a job of the person logged in, had its window on the desktop, although macOS called the program `BackgroundOnly`. So did one placed outside the screen, one opened hidden (`open -g -j`) and one in a session of its own (`SessionCreate`). With nobody logged in since the Mac started, it crashed at once.
+
+## An agent opens your Documents, Desktop and Downloads with nobody at the computer
+
+| Linux | macOS |
+| --- | --- |
+| Yes. | No: macOS opens these folders to a program only once the person has allowed it at the screen, and to none while nobody is logged in. Instead, it asks once for each folder, in Mercury's name, and the answer holds for every agent and through every update. Setting Mercury up at the Mac has it ask then, so that no agent comes to a question nobody sees. |
+
+Measured on macOS 26.6.2, Apple silicon, 2026-12-25. A program below one signed as an app was asked about once, in that app's name and with its reason, and macOS kept the answer for the app's identifier: with other bytes in another folder it asked no second time. After "Don't Allow" every program below it was refused at once (`Operation not permitted`). After a logout each folder was refused, the allowed one too.
+
+Where it is missing, every agent is told: "macOS asks the person at its screen, in Mercury's name, before it first lets an agent's program open their Documents, Desktop or Downloads, or control another app, and the command waits for the answer. `Operation not permitted` there says that they refused or that nobody is logged in: only they can change that, in System Settings > Privacy & Security."
+
+## On a personal install, an agent you start from Mercury web has a variable you exported by hand in the terminal that started Mercury
+
+| Linux | macOS |
+| --- | --- |
+| Yes. | Yes, when Mercury's core has not crashed since; after a crash macOS starts it again by itself, and `mercury restart` in that terminal gives your agents the variable back. What the startup files of your shell export they have in either case, and each variable that names a folder or a file. |
+
+Measured on macOS 26.6.2, Apple silicon, 2026-12-24. A key exported by hand reached the program that starts agents. `launchctl print` did not list it, and no file held it. The core was then killed, and launchd ran the next one 0.2 s later: the key was gone, and a variable that names a folder and one from the shell's startup file were there. Starting Mercury again from the same terminal brought the key back.
+
+## Agents use the sign-in of your own windows, whichever provider they run on
+
+| Linux | macOS |
+| --- | --- |
+| Yes. | No: a provider whose program keeps its sign-in in the login keychain (`auth.login_keychain` in its `agent.json`) leaves it where macOS lets only programs of your desktop login read it, and Mercury's sandbox closes it to agents. Instead, agents of such a provider have one sign-in of their own, which you make once in Settings or with `mercury provider setup`. Signing in or out in your own windows does not touch it, and it works while nobody is logged in. An agent outside the sandbox uses yours if you are logged in when its program starts. |
+
+Measured on macOS 26.6.2, Apple silicon, 2026-12-23. With made-up accounts, the one bundled provider that does so (its program's versions 2.1.341 and 2.1.356) wrote its sign-in to the login keychain when signed in in the desktop login. In Mercury's sandbox there, in a LaunchDaemon, over SSH and in a job of `user/<uid>` it reported that it was signed out, and signing in there wrote a file. Both sign-ins were then renewed, one without changing the other.
+
+
+================================================================================
+FILE: sdk/README.md (https://github.com/ini/mercury/blob/main/sdk/README.md)
+================================================================================
+
+# Building on Mercury
+
+Mercury is an operating system for multi-agent work: one local and multi-machine core (`mercury-core`), six coordination primitives for agents, one runtime protocol (`ACP Control`), and replaceable userland programs.
+
+If you are building a multi-agent workspace, terminal multiplexer, worktree manager, Kanban board, voice or menubar companion, CI/webhook runner, or AI agent runtime, Mercury sits underneath your software rather than competing with it. Mercury's own web workspace ([`programs/mercury-web/`](../programs/mercury-web/README.md)) lives outside `src/mercury` as a separate package on [`mercury-os`](os/README.md) with zero `mercury.*` imports and zero private socket calls (checked in CI by fault-planting `tools/program_boundary.py`), holding browser approvals in memory only. Mercury installs and runs headless with `mercury-web` absent.
+
+---
+
+## How the Agent OS divides responsibilities
+
+In classic Unix, every process running under your Unix account is deterministic code presumed to act as you. When autonomous agents also run commands under your Unix account, the OS separates how agents coordinate work from how a window represents you:
+
+1. **Agents coordinate inside the Space (6 primitives).**
+   Unmodified Claude Code, Codex, OpenCode, ChatGPT, and ACP agents divide work among themselves using `mercury-core`'s six primitives (`src/mercury/agent_surface.py`): **Scopes** (`#channels` and Spaces), **Messages and Files**, compare-and-swap **Records**, advisory and exclusive **Claims**, `$0`-token **Watches**, and human **Requests**, plus cross-provider `spawn`.
+2. **Human seats represent the person (`mercury-os`).**
+   A workspace window (`mercury-web`, a terminal monitor, an approval inbox, a multiplexer, a Kanban board, an IDE panel, or a voice app) observes the live fleet, starts and steers agents (`agents.spawn`, `conversations.input`, `agents.control`), and answers requests (`requests.answer`). Grants live only in protected process memory (`PR_SET_DUMPABLE=0` on Linux; Mach `audit_token` on macOS) so neither a local agent nor a browser tab can copy a token off disk to impersonate you.
+3. **Deterministic background peers join the Space (`mercury processes`).**
+   Unattended code with no person at the screen — a CI or webhook trigger, cron scheduler, test runner, `$0`-token referee, or external agent loop — enters a Space as a `process:` entity under a `--durable` or standing `mercury processes grant` approval, coordinating alongside agents without holding human approval authority.
+4. **Agent runtimes plug into one execution contract (`ACP Control v1`).**
+   Lets `mercury-core` run, sandbox, unload idle conversations to 0 MB RAM, wake cleanly on background events, and attach a live terminal and a remote UI to the same conversation simultaneously without patching vendor binaries.
+
+---
+
+## What Mercury takes off your roadmap
+
+| Plumbing you no longer maintain | What Mercury provides |
+| --- | --- |
+| **Per-vendor CLI flags & weekly transcript churn** | **[`ACP Control v1`](../docs/acp-control.md):** One contract across unmodified `claude`, `codex`, `opencode`, ChatGPT, and any ACP agent — spawn, steer, interrupt, fork, compact, query plan windows, and page normalized history. |
+| **Idle agent processes holding gigabytes of RAM** | **Zero-RAM sleep and clean wakes:** Idle workers flush and exit (`_ctrl/sleep`), serve history/rename/archive cold while asleep, and resume on wakes without injecting fake `role: "user"` prompts. |
+| **Terminal pane vs. GUI desync** | **Simultaneous `Interactive` sync:** Keep a live terminal attached while a board or GUI streams turns, shares Cancel, follows `/new` switches, and races approvals (`_ctrl/resolved_elsewhere` closes the losing prompt). |
+| **Bespoke workflow engines & file locks in your UI** | Agents coordinate directly over `claim -x`, CAS `state --if-rev`, `$0` `watch`, and `send`, while your UI focuses on the person's seat and workflow view. |
+| **Localhost bearer-token theft, rogue edits & duplicate retries** | Linux `bwrap`/Landlock/`seccomp` and macOS Seatbelt sandboxes, `mercury-gateway` dollar-capped API keys, kernel-checked process grants, and `OutcomeUnknown` crash-recovery receipts. |
+| **Empty-screen cold start & single-machine silos** | **Day-1 live fleet and Spaces:** Every `claude`, `codex`, or `opencode` conversation already running in the person's terminals, editors, or paired machines appears in your app immediately, with E2EE shared Spaces and connected-app approvals built in. |
+
+---
+
+## System layout
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ Human Seats: Workspaces, Multiplexers, Boards, Inboxes & Companion Apps      │
+│ (terminal monitors, Kanban boards, IDE panels, voice apps, mercury-web)      │
+└──────────────────────────────────────┬───────────────────────────────────────┘
+                                       │ mercury-os SDK (Python 3.12+ & Node 24 TS)
+                                       │ 54 typed seat methods · process-bound grants
+┌──────────────────────────────────────▼───────────────────────────────────────┐
+│ mercury-core (stdlib-only Python 3.12+ · single-writer SQLite WAL)           │
+│ Kernel caller checks · OS sandboxes · gateway spend caps · multi-host Spaces │
+└───────────────▲──────────────────────────────────────────────▲───────────────┘
+                │ 6 agent primitives (`mercury` CLI & MCP)     │ ACP Control v1
+┌───────────────┴──────────────────────┐   ┌───────────────────┴───────────────┐
+│ Deterministic Space Peers (`process:`)│   │ Unmodified Agent Runtimes         │
+│ CI/webhook triggers, schedulers,     │   │ claude · codex · opencode ·       │
+│ referees (`mercury processes`)       │   │ chatgpt · any ACP or custom agent │
+└──────────────────────────────────────┘   └───────────────────────────────────┘
+```
+
+---
+
+## Choose an integration surface
+
+For computer setup, accounts, jobs and publishing, use Mercury Distribution alongside Mercury OS. The [Python](distribution/python/README.md) and [TypeScript](distribution/typescript/README.md) bindings share the approved connection.
+
+| Surface | When to use it | Packages & languages | Start here |
+| --- | --- | --- | --- |
+| **1. Mercury OS SDK (`sdk/os/`)** | Interactive workspaces, terminal multiplexers/monitors, Kanban boards, approval inboxes, voice/menubar apps, and IDE panels acting for the person | **Python 3.12+** (`mercury-os`, stdlib only) · **TypeScript / Node 24+** (`mercury-os`, zero third-party runtime deps) | **[Mercury OS SDK Overview](os/README.md)** · [Python](os/python/README.md) · [TypeScript](os/typescript/README.md) · [Core Concepts](os/concepts.md) |
+| **2. ACP Control SDK (`sdk/acp-control/`)** | AI agents, coding or domain CLIs, local daemon agents, and browser-hosted connectors targeting Mercury or any ACP Control v1 host | **Python 3.11+** (`acp-control`, stdlib) · **TypeScript / Node** (`acp-control`, zero deps) · [Examples](acp-control/examples/) · [Schemas](acp-control/schema/) | **[ACP Control Quickstart](acp-control/README.md)** · [Provider Guide](../docs/agent-providers.md) · [Wire Spec](../docs/acp-control.md) |
+| **3. Approved Programs (`mercury processes`)** | Unattended CI/webhook dispatchers, cron schedulers, test runners, `$0`-token referees, and external loops running inside a Space without interactive viewer cards on restart | Any language calling the `mercury` CLI (`--json`) under `--durable` or a standing `mercury processes grant` | **[Approved Programs](../docs/approvals.md#approved-programs)** · [Architecture](../src/mercury/README.md) |
+| **4. Standalone Core (`mercury-os-core`)** | Native Rust, Go, Swift, or C++ bindings over NDJSON v2, or custom distributions embedding `mercury-core` without Mercury's installer or userland | `mercury-os-core` Python wheel (stdlib only) + [`program-protocol.schema.json`](../src/mercury/protocol/wire/program-protocol.schema.json) & [`core-protocol.schema.json`](../src/mercury/protocol/wire/core-protocol.schema.json) | **[Standalone Core Quickstart](../packaging/mercury-core/README.md)** · [Core Internals](../src/mercury/core/README.md) |
+
+---
+
+## Run locally in 60 seconds (zero host impact)
+
+You do not need `sudo`, a system install, or a connected app to develop against Mercury:
+
+1. **Start an isolated, pre-seeded dev core for `mercury-os` programs:**
+   ```sh
+   dir=$(mktemp -d)
+   env -u MERCURY_CORE_SOCKET -u MERCURY_SERVER_SOCKET -u MERCURY_LAUNCH_ID \
+     just private-core "$dir" --approve-programs
+   ```
+   `tools/private_core.py --approve-programs` (alias `--dev`) boots a disposable core in `"$dir"`, seeds `reference:desk`, `#project-notes`, and sample waiting requests, auto-approves local `Approval()` requests, and writes `"$dir/env"` so `~/.mercury` stays untouched. Follow the quickstart in [Python](os/python/README.md#run-your-first-program) or [Node 24 TypeScript](os/typescript/README.md#run-your-first-program).
+
+2. **Scaffold and verify an agent provider in two commands:**
+   ```sh
+   python3 sdk/acp-control/python/acp_control.py init /tmp/acme-agent --kind acme --template daemon
+   python3 sdk/acp-control/python/acp_control.py verify /tmp/acme-agent
+   ```
+   Or wrap an existing stock ACP CLI in ~10 lines with `Provider.proxy` — see the [ACP Control Quickstart](acp-control/README.md).
+
+3. **Export machine-readable wire schemas for Rust, Go, Swift, or C++ codegen:**
+   ```sh
+   uv run mercury-core --program-schema > /tmp/program-protocol.schema.json
+   uv run mercury-core --protocol-schema > /tmp/core-protocol.schema.json
+   ```
+
+
+================================================================================
+FILE: sdk/os/README.md (https://github.com/ini/mercury/blob/main/sdk/os/README.md)
+================================================================================
+
+# Mercury OS SDKs
+
+Standalone libraries for programs, boards, viewers, and workflow tools that talk to a running `mercury-core` under a scoped, process-bound approval from the person.
+
+- **[Python (`sdk/os/python/`)](python/README.md)** — quickstart, recipes, and [complete API reference](python/reference.md) (Python 3.12+, standard library only).
+- **[TypeScript / Node 24 (`sdk/os/typescript/`)](typescript/README.md)** — quickstart, recipes, and [complete API reference](typescript/reference.md) (Node 24+ ESM, zero runtime dependencies, native C hardening addon).
+- **[Core Concepts](concepts.md)** — approvals and scopes, process hardening, `watch`, scoped `records` and `claims`, terminal streams, `OutcomeUnknown` recovery, reader identity, and Spaces.
+
+## Mercury OS in one page
+
+Start with `Approval` (`Approval(controls=True)` in Python; `await Approval.prepare({ controls: true })` in TypeScript). Ask for the smallest grant, show the comparison code, and wait for approval. Keep the grant in this process. Open a Space with `open_space(id)` and use that handle until it expires. Read the selected grant from the handle’s `capabilities` field. Call `program.capabilities()` for the protocol version, digest and methods. The core decides who you are, where each agent runs, and whose entries you can see. Use `people` (`you: true`) to mark yourself.
+
+A `+` below marks an action carried out as the person. Reads require their listed scopes too. Use `scope` = `"space"`, `"channel"` (with `channel` ID), or `"mine"`. `"mine"` is the approved person's own private work and never reads or writes an agent's private records. Use opaque IDs for resources. Use one fresh `key` per intended change and keep it until you have a confirmed outcome.
+
+| Area | Public surface |
+| --- | --- |
+| Entry & Spaces | `Approval`, `capabilities`, `open_space`, `spaces.list` / `get` / `create`+ / `invite`+ / `join`+ / `leave`+ / `change`+, `people.list` |
+| Agents & terminal | `agents.list` / `get` / `activity` / `options` / `spawn`+ / `control`+ / `rename`+ / `access` / `set_access`+, `terminal.open`+ / `connect`+ / `revoke`+ |
+| Conversations | `conversations.read` / `search` / `input`+ / `share`+ / `copies` |
+| Communication | `channels.list` / `get` / `create`+ / `join`+ / `leave`+ / `set_mode`+ / `archive`+, `messages.list` / `recipients` / `send`+ |
+| Shared work | `files.list` / `read` / `put`+ / `remove`+, `records.list` / `get` / `put`+ / `delete`+, `claims.list` / `acquire`+ / `renew`+ / `release`+ |
+| Decisions & results | `requests.list` / `get` / `answer`+, `receipts.list` / `get` / `cancel`+, `watch` |
+
+### Build a task board
+
+1. Ask for `send` to create a channel and `controls` to edit records and claims. Take the ID from `channels.create` → `channel.id`. Include `scope="channel"` and that `channel` on every board call.
+2. Before reading the board, call `watch` with `targets=["records"]` and omit `since`. Keep the returned string `cursor`. Read `records.list` with `prefix="tasks"`. Each page has `records` and `next_cursor`. Repeat a pending read, and pass `next_cursor` as `cursor` until `complete`. Prefixes match whole segments. For `tasks/preheat`, use `tasks` or `tasks/preheat`. A leading or trailing slash is invalid.
+3. Create a task with `records.put` using `record_key`, `value_json` and `if_rev=0` (`0n` in Node). A successful `records.get` returns `record` with `value_json` and `revision`. Use that revision for the next write. If its receipt has `state="conflict"`, re-read before merging.
+4. Call `claims.acquire` with `resources=["tasks/preheat"]`, `what`, `exclusive=True` and `ttl_seconds=60`. Check `held` and use the returned `lease` for `claims.renew` and `claims.release`.
+5. Resume the same watch with `since=cursor` and `wait_ms=5000`. Each record change has `target`, `record_key` and `revision`. If `gap` is true, reload the board. Save the new cursor after applying the page. The other watch targets are `agents`, `claims`, `channels` and `requests`.
+
+On `OutcomeUnknown(err)`, call `receipts.get(err.ref)` on the issuing computer. After a restart use `receipts.list` to find the original action. Unknown or missing evidence leaves the outcome unresolved — never resend blindly to check. Close viewers and discard private data when the grant ends.
+
+Machine setup, account workflows, job execution, and relay publishing live in the separately versioned `mercury-distribution` library (`sdk/distribution/`) so an application or board never needs to import them and distribution changes never alter `PROGRAM_DIGEST`.
+
+## Contract inspection
+
+The [program schema](../../src/mercury/protocol/wire/program-protocol.schema.json) (`programVersion = 5`) defines both `mercury-os` libraries. Run `mercury-core --program-schema` (or `uv run mercury-core --program-schema` in a checkout) to inspect the contract packaged with that executable, and compare `PROGRAM_VERSION` and `PROGRAM_DIGEST` against `capabilities()`.
+
+For the [distribution schema](../../src/mercury/protocol/wire/distribution-protocol.schema.json) (`distributionVersion = 1`), run `mercury-core --distribution-schema`. Each command prints the packaged JSON without connecting to a running core.
+
+## Python vs TypeScript at a glance
+
+| Aspect | Python (`mercury_os`) | TypeScript / Node 24 (`mercury-os`) |
+| --- | --- | --- |
+| Execution model | Synchronous | `async` / `Promise` (ESM; `.ts`/`.mts` run natively on Node 24) |
+| Requesting approval | `Approval(controls=True)` | `await Approval.prepare({ controls: true })` |
+| Facet calls | Keyword arguments (`os.records.list(scope="channel", channel=ch)`) | Single options object (`await os.records.list({ scope: "channel", channel: ch })`) |
+| Positional shortcuts | `os.open_space(id)`, `os.watch(targets, since, wait_ms)`, `os.receipts.get(err.ref)` | `await os.open_space(id)`, `await os.watch(targets, since, wait_ms)`, `await os.receipts.get(err.ref)` |
+| Helpers & casing | `snake_case` (`protect_process`, `read_conversation_file` → `bytes`) | `camelCase` (`protectProcess`, `readConversationFile` → `Promise<Uint8Array>`) |
+| Integers & errors | `int`; `RemoteError` exposes `detail` & `reason` | `bigint` for >`2^53-1` or wide revision fields ([full list](typescript/reference.md#bigint-vs-number)) |
+
+> Building an **agent provider** instead of a standalone program? See **[ACP Control SDKs](../acp-control/README.md)**.
+
+
+================================================================================
+FILE: sdk/distribution/python/README.md (https://github.com/ini/mercury/blob/main/sdk/distribution/python/README.md)
+================================================================================
+
+# Mercury Distribution for Python
+
+Use `mercury-distribution` for computer setup, provider accounts, jobs and relay
+publishing. Install it alongside `mercury-os` 0.53 and pass the approved program
+to `MercuryDistribution`. Both libraries share the same process and approval.
+
+## Check hosting
+
+After accepting a Space on this computer, use the owner's local `os_client`
+with `controls` approval. This list includes moves approved in the terminal.
+It shows waiting moves first. Keep reading even if a page has no items.
+
+```python
+from mercury_distribution import MercuryDistribution
+
+dist = MercuryDistribution(os_client)
+
+def receiving_spaces():
+    page = dist.computers.get(select="receiving_spaces")
+    while True:
+        yield from page["items"]
+        if page["complete"]:
+            return
+        page = dist.computers.get(select="receiving_spaces", cursor=page["next_cursor"])
+
+def hosting_status(handles):
+    return dist.computers.get(select="hosting_status", handles=handles)["items"]
+
+for space in receiving_spaces():
+    print(space["name"], space["state"])
+```
+
+For a decision made by a program, use `dist.receipts.list(select="changes")`
+and follow `next_cursor` until `complete`. Find a `transfer` and read the saved
+decision with `dist.receipts.get(select="change_handle", handle=handle)`.
+Call `hosting_status([handle])` with 1 to 32 distinct handles to get the current
+states in the same order.
+
+- `waiting` means this computer accepted the offer and is waiting for the handover.
+- `hosting` means this computer hosts the Space under this handover.
+- `superseded` means a later offer or assignment replaced this one.
+- `unknown` means this computer cannot verify the decision. Keep the original
+  receipt and check again. Never repeat the approval as a way to check it.
+
+An empty list leaves earlier decisions unconfirmed. The phase from
+`dist.computers.get(select="move")` describes a move started on this computer.
+It can be idle while this computer receives a Space.
+
+
+================================================================================
+FILE: sdk/distribution/typescript/README.md (https://github.com/ini/mercury/blob/main/sdk/distribution/typescript/README.md)
+================================================================================
+
+# Mercury Distribution for Node 24
+
+Use `mercury-distribution` for computer setup, provider accounts, jobs and relay
+publishing. Install it alongside `mercury-os` 0.53 and pass the approved program
+to `new MercuryDistribution`. Both libraries share the same process and approval.
+
+## Check hosting
+
+After accepting a Space on this computer, use the owner's local `osClient`
+with `controls` approval. This list includes moves approved in the terminal.
+It shows waiting moves first. Keep reading even if a page has no items.
+
+```ts
+import { MercuryDistribution } from "mercury-distribution";
+
+const dist = new MercuryDistribution(osClient);
+
+async function* receivingSpaces() {
+    let page = await dist.computers.get({ select: "receiving_spaces" });
+    while (true) {
+        yield* page.items;
+        if (page.next_cursor === null) return;
+        page = await dist.computers.get({ select: "receiving_spaces", cursor: page.next_cursor });
+    }
+}
+
+async function hostingStatus(handles: string[]) {
+    return (await dist.computers.get({ select: "hosting_status", handles })).items;
+}
+
+for await (const space of receivingSpaces()) {
+    console.log(space.name, space.state);
+}
+```
+
+For a decision made by a program, use `await dist.receipts.list({ select: "changes" })`
+and follow `next_cursor` until `complete`. Find a `transfer` and read the saved
+decision with `await dist.receipts.get({ select: "change_handle", handle })`.
+Call `await hostingStatus([handle])` with 1 to 32 distinct handles to get the current
+states in the same order.
+
+- `waiting` means this computer accepted the offer and is waiting for the handover.
+- `hosting` means this computer hosts the Space under this handover.
+- `superseded` means a later offer or assignment replaced this one.
+- `unknown` means this computer cannot verify the decision. Keep the original
+  receipt and check again. Never repeat the approval as a way to check it.
+
+An empty list leaves earlier decisions unconfirmed. The phase from
+`await dist.computers.get({ select: "move" })` describes a move started on this
+computer. It can be idle while this computer receives a Space.

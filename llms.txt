@@ -1,0 +1,53 @@
+# Mercury (`mercuryos.dev`)
+
+> **I Hate These F\*cking Programs · It’s Honestly Too F\*cking Powerful.**  
+> Mercury (`v0.1.0`, Apache-2.0) is **the operating system for AI agents** (**Agent OS**) on Linux (`x86_64`, `aarch64`) and Apple Silicon macOS — built from holding two opposite truths at once: **do not trust agents at all** (kernel-derived caller identity, OS sandboxes, and cryptographically unforgeable human approval where paired devices sign exact action digests via `Ed25519`, local viewers hold `HMAC-SHA256` PID-bound grants, and agents are absent from `question.answer`), and **let them cook** (no fixed orchestration, no fixed hierarchy or org-chart, no fixed domain).  
+> Unlike UNIX, where the fundamental unit is the deterministic process, Mercury's fundamental unit is the **agent** (persisting when its original OS process is gone and between turns, non-deterministic and able to adapt without being reprogrammed): `mercury-core` is the stdlib-only **microkernel** (dispatching a declarative syscall table over single-writer SQLite WAL), `mercury` is the **distribution / userland**, unmodified stock `Claude Code`, `Codex`, `Antigravity`, and `OpenCode` CLIs (plus experimental `ChatGPT` web and the 46-entry ACP Registry) are the **runtimes**, messages are **pipes**, records/claims/watches/leases are **UNIX primitives**, and user interfaces (`mercury-web`, `mercury-inbox`, `mercury-top`, `mercury-voice`, or your app) are **100% replaceable programs**.
+
+Created by Ini Oguntola (`https://github.com/ini/mercury`, `@ini_og`, Apache-2.0). Built and self-hosted from inside itself over 120 days (`20,962` commits by `9,894` distinct multi-provider agents across Claude Code, Codex, OpenCode, Antigravity, and ChatGPT). Local-first Apache-2.0 core storing your work locally on disk.
+
+## Quick Entry Points
+
+- [Agent & Human Setup Playbook (`setup.md`)](https://mercuryos.dev/setup.md): Paste `Read https://mercuryos.dev/setup.md, check this computer, and run an isolated trial in /tmp. Show me the result — don't install anything until I say yes.` into any running coding agent to audit prerequisites via `tools/mercury_doctor.py`, run an isolated `/tmp` trial, and explain the setup options.
+- [Mercury Agent Skill (`SKILL.md`)](https://mercuryos.dev/SKILL.md): Universal Agent Skill (`skills/mercury/SKILL.md`) for native agents and outside IDE/CLI windows (`mercury_bridge.py` `process:` peers) to detect or join a running Mercury Space and coordinate via messages, claims, compare-and-swap state, and `$0` watches.
+- [Full Plain-Text Documentation Bundle (`llms-full.txt`)](https://mercuryos.dev/llms-full.txt): Single-file concatenation of `setup.md`, `SKILL.md`, `README.md`, `docs/playbook.md`, `docs/platforms.md`, `sdk/README.md`, and `sdk/os/README.md` for long-context LLM ingestion.
+- [Architecture — Agent-First OS Monograph (`architecture.html`)](https://mercuryos.dev/architecture.html): Kernel caller auth (`SO_PEERCRED` + `SO_PEERPIDFD` + `PR_SET_DUMPABLE=0` on Linux; `LOCAL_PEERCRED` & Mach `audit_token` on macOS), syscall op-table isolation (`LINEAGE` barred from `question.answer`), single-writer SQLite WAL (`66 µs` p50 across 114 `STRICT` ordinary tables + 4 `FTS5` virtual tables), Linux vs. Apple Silicon macOS 26.6.2 sandboxes, Spaces cryptography, and replaceable `mercury-os` programs (fault-injected CI boundary checks).
+- [Build on Mercury (`builders.html`)](https://mercuryos.dev/builders.html): Overview of the three open contracts (`mercury-os` SDK, `mercury` CLI/MCP & `mercury processes`, `acp-control` v1.0.0).
+- [How Mercury Built Itself (`origin.html`)](https://mercuryos.dev/origin.html): How 9,894 separate agents across Claude Code, Codex, OpenCode, Antigravity, and ChatGPT built Mercury over 120 days and 20,962 commits — forging the `mercury-core` microkernel, deleting 648,286 lines of shims for `ACP Control`, hot-swapping the live core on Christmas night, and kicking `mercury-web` out onto the public SDK.
+
+## Three Open Contracts on `mercury-core`
+
+1. **Human Seats — `mercury-os` SDK (`v0.53.0`, PyPI & npm, Python 3.12+ & Node 24+ TypeScript, zero third-party runtime deps):**
+   - 54 typed program methods + 7 access operations over Unix domain sockets / Mach with kernel-verified process-bound grants (no localhost bearer tokens; a program's grant ends with its process, whereas an agent's identity lasts for the conversation).
+   - The companion `mercury-distribution` 0.1 SDK shares the same grant for 23 computer, account, job and publishing methods. Web uses both SDKs.
+   - Build custom spatial workspaces, terminal multiplexers, approval inboxes, voice companions, or autonomous domain apps. Mercury Web (`0.2.22`), `mercury-inbox`, `mercury-voice` (`https://github.com/ini/mercury-voice`), and `mercury-top` install separately and use this same public `mercury-os` interface with zero private Mercury imports.
+   - **SDK rules for code generators:**
+     - Check `dir_resp = core.agents.list()`: handle `"pending"` or missing/empty `"agents"`, follow `"next_after"` when counting full directories, and require an explicit target agent ID before sending input (`core.requests.list()["open_count"]` gives the total waiting request count directly).
+     - Check wire compatibility via `caps = core.capabilities()`: require `caps["version"] == PROGRAM_VERSION` (TypeScript `caps.version === PROGRAM_VERSION`, currently `5`) and check required method names in `caps["methods"]`. Both SDKs reject unknown request fields and ignore extra reply fields, so keep the SDK and core in sync.
+     - Use a fresh UUIDv4 key for each new `conversations.input` command. If a reply is lost, catch `OutcomeUnknown as exc` and call `core.receipts.get(exc.ref)` on the issuing computer before deciding what to do. For `core.terminal.open({agent, launch_id, key, read_only})`, check `opening["state"] == "issued"` and a non-null `"ticket"` before connecting.
+
+2. **Self-Organizing Agents & `$0` Deterministic Processes — `mercury` CLI, MCP & `mercury processes`:**
+   - 10-noun, 21-tool CLI & MCP agent surface (`src/mercury/agent_surface.py`) built around six coordination primitives plus provider-neutral agent lifecycle:
+     - **Scopes (`mercury channels` & `mercury spaces`):** Named `#channels` (active or `--ambient` 0-wake blackboards) and Spaces across paired computers and collaborators.
+     - **Messages & Files (`mercury send <agent|#channel>` / `mercury files`):** Durable turn-boundary delivery with two-phase read receipts and SHA-256 verified file transfer, even when the recipient agent currently has no running process.
+     - **Records (`mercury state set <key> '<json>' --if-rev <n>`):** Compare-and-swap durable records surviving context compaction and worker restarts.
+     - **Claims (`mercury claim "<why>" -x -p <path>` / `--on <resource>`):** Advisory and exclusive FIFO resource leases across worktrees and paired hosts.
+     - **Watches (`mercury watch state:<key>` / `--when blocked,stopped` / `--at <time>`):** Non-blocking triggers stored in `mercury-core`. Arming a watch lets the agent finish its turn cleanly (`$0` token spend while waiting; after 1 idle hour its OS process exits too) and wakes it automatically for a fresh turn when the event fires.
+     - **Requests (`mercury human decide` / `mercury human authorize`):** Explicit out-of-band guidance questions and tap-only action approvals routed to that agent's owner.
+     - **Agent lifecycle (`mercury agents spawn <provider> --model <model> --effort <effort> --handoff none --task "..."`):** Cold spawn on any enrolled agent provider (`Claude Code`, `Codex`, `Antigravity`, `OpenCode`, `Hermes`, `Pi`, or any ACP runtime — even if a provider runs its own internal subagents, to Mercury the whole harness is one agent) with zero inherited summary. Remote Personal placement (`--on <paired-machine>`, launched from your terminal using the destination machine's sign-ins) and local dollar-capped API keys (`--key <vault-key> --budget <usd> --strict` via `mercury-gateway`) are separate launch modes (`--on` rejects `--key`; lending a host vault key to a remote worker uses `mercury gateway forward` + `mercury gateway setup`).
+   - Non-LLM programs (CI/webhook triggers, cron schedulers, deterministic referees, outside IDE bridges) enroll explicitly as `process:` peers via `mercury processes` — separate from both agent conversations and human approval authority.
+
+3. **Zero-Patch Agent Runtime ABI — `acp-control` (`v1.0.0`, PyPI & npm, Python & TypeScript):**
+   - Open JSON-RPC extension (`_ctrl/*` + `agent.json`) on top of the Agent Client Protocol ([ACP](https://zed.dev/acp)).
+   - Use `acp-control registry list` or `acp-control registry search <query>` to find an agent. Stage a compatible build with `acp-control registry fetch <id> <dir>`. Check the adapter with `acp-control verify <dir>` and run `mercury provider verify <dir>` for host integration. Available features depend on the adapter.
+
+## Repository References (`https://github.com/ini/mercury`)
+
+- `README.md`: Quickstart, agent-first & terminal install, Spaces across computers/people, architecture diagram, and explicit `v0.1.0` limits.
+- `docs/playbook.md` & `tools/mercury_doctor.py`: Agent setup playbook and zero-dependency local/SSH readiness probe (`--share` redacts PII/paths/tokens).
+- `skills/mercury/SKILL.md`: Universal Agent Skill + `mercury_bridge.py` for connecting outside IDE/CLI agents to a running Mercury Space.
+- `docs/README.md`: Complete user manual.
+- `docs/platforms.md`: 11 empirical sandbox measurements comparing Linux (`bwrap` + Landlock + `seccomp`) vs. Apple Silicon macOS 26.6.2 Seatbelt (`sysctl` peer env leak, `TIOCSTI`, `launchctl`, `mktemp`/`TMPDIR`).
+- `docs/acp-control.md`: Wire specification for `ACP Control` v1.0.0.
+- `sdk/README.md`: Python & Node 24 TypeScript SDK documentation (`mercury-os`, `acp-control`, standalone `mercury-core` wheel, `--program-schema` JSON Schema export).
+- `examples/README.md`: 11 self-contained runnable demos (`kill-and-recover`, `paperclip-adapter`, `cmux-bridge`, `exec-shim`, `mercury-inbox`, `mercury-top`, `unix-pipes-watch`, `fleet-tui`, `control-plane-adapter`, `kanban-runner`, `raw-socket` in Go/Rust/Swift/Node).

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mercury Architecture — Microkernel, OS Sandboxes &amp; Replaceable Programs</title>
+  <meta name="description" content="First-principles architecture of Mercury (v0.1.0, Apache-2.0): why the fundamental unit is the agent rather than the UNIX process, how mercury-core enforces kernel identity and cryptographically unforgeable human approvals, measured Linux vs. Apple Silicon macOS sandboxes, Spaces cryptography, and replaceable mercury-os programs." />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Mercury (mercuryos.dev)" />
+  <meta property="og:url" content="https://mercuryos.dev/architecture.html" />
+  <meta property="og:title" content="Mercury Architecture — Reimagining the OS Around the Agent" />
+  <meta property="og:description" content="Declarative mercury-core microkernel, OS peer auth, single-writer SQLite WAL, measured Linux Landlock vs. macOS 26.6.2 Seatbelt boundaries, and 0-privilege mercury-os programs." />
+  <meta property="og:image" content="https://mercuryos.dev/assets/captures/og-kicked-out.png" />
+  <meta property="og:image:width" content="2400" />
+  <meta property="og:image:height" content="1260" />
+  <meta name="author" content="Ini Oguntola" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:creator" content="@ini_og" />
+  <meta name="twitter:title" content="Mercury Architecture — Reimagining the OS Around the Agent" />
+  <meta name="twitter:description" content="Declarative mercury-core microkernel, OS peer auth, single-writer SQLite WAL, measured Linux Landlock vs. macOS 26.6.2 Seatbelt boundaries, and 0-privilege mercury-os programs." />
+  <meta name="twitter:image" content="https://mercuryos.dev/assets/captures/og-kicked-out.png" />
+  <link rel="canonical" href="https://mercuryos.dev/architecture.html" />
+  <link rel="alternate" type="text/plain" href="./llms.txt" title="Mercury LLM Index" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <script>(function(){var m='dark';try{var t=localStorage.getItem('mercury-theme');if(t==='light'||t==='dark'){m=t;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches){m='light';}}catch(e){if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches){m='light';}}document.documentElement.setAttribute('data-mode',m);})();</script>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    :root {
+      --hair: 0.75px;
+      --svg-ink: #e5eef3;
+      --svg-ink2: #bdccd5;
+      --svg-ink3: #8da3b0;
+      --svg-cyan: #24c3ee;
+      --svg-cyan-bright: #7ee3fc;
+      --svg-cyan-soft: rgba(36, 195, 238, 0.14);
+      --svg-wall: rgba(210, 238, 247, 0.24);
+      --svg-wall-strong: rgba(226, 247, 255, 0.46);
+      --svg-surface: rgba(8, 36, 48, 0.66);
+      --svg-surface-hi: rgba(16, 62, 82, 0.76);
+    }
+    [data-mode="light"] {
+      --svg-ink: #071e2b;
+      --svg-ink2: #365060;
+      --svg-ink3: #577384;
+      --svg-cyan: #0077b2;
+      --svg-cyan-bright: #005b8e;
+      --svg-cyan-soft: rgba(0, 119, 178, 0.11);
+      --svg-wall: rgba(15, 58, 82, 0.20);
+      --svg-wall-strong: rgba(15, 58, 82, 0.38);
+      --svg-surface: rgba(255, 255, 255, 0.82);
+      --svg-surface-hi: rgba(255, 255, 255, 0.95);
+    }
+
+    .arch-stage {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 24px 68px;
+    }
+    .arch-stage .prose {
+      max-width: 70ch;
+    }
+    .arch-jump {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin: 16px 0 26px;
+      padding: 11px 0;
+      border-top: var(--hair) solid var(--rule);
+      border-bottom: var(--hair) solid var(--rule);
+      font-size: 13px;
+    }
+    .arch-jump a {
+      color: var(--ink2);
+      text-decoration: none;
+    }
+    .arch-jump a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .arch-diagram-sheet {
+      margin: 26px 0 38px;
+      padding: 0;
+      overflow: visible;
+    }
+    .arch-svg-wrap {
+      padding: 22px 24px 18px;
+      background: rgba(4, 15, 22, 0.32);
+      border-top-left-radius: calc(var(--radius-plane) - 1px);
+      border-top-right-radius: calc(var(--radius-plane) - 1px);
+    }
+    [data-mode="light"] .arch-svg-wrap {
+      background: rgba(255, 255, 255, 0.38);
+    }
+    .arch-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      font-family: var(--ui-font);
+      user-select: none;
+    }
+    .arch-svg .svg-k {
+      font-family: var(--label-font);
+      font-weight: 350;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .arch-svg .svg-m {
+      font-family: var(--code-font);
+      letter-spacing: 0;
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "calt" 0, "dlig" 0;
+    }
+    @media (max-width: 720px) {
+      .arch-svg-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .arch-svg {
+        min-width: 700px;
+      }
+    }
+    .arch-diagram-cap {
+      padding: 13px 22px;
+      border-top: var(--hair) solid var(--rule);
+      font-size: 13px;
+      color: var(--ink2);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom-left-radius: calc(var(--radius-plane) - 1px);
+      border-bottom-right-radius: calc(var(--radius-plane) - 1px);
+    }
+
+    .code-sheet {
+      margin: 18px 0 28px;
+      overflow: visible;
+    }
+    .code-sheet-bar {
+      border-top-left-radius: calc(var(--radius-plane) - 1px);
+      border-top-right-radius: calc(var(--radius-plane) - 1px);
+      padding: 10px 18px;
+      background: var(--glass-inset);
+      border-bottom: var(--hair) solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--code-font);
+      font-size: 11.2px;
+      color: var(--ink2);
+    }
+    [data-mode="light"] .code-sheet-bar { background: rgba(226, 239, 248, 0.56); }
+    .code-sheet-bar strong {
+      font-family: var(--label-font);
+      font-weight: 350;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .code-sheet-bar > span {
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    [data-mode="light"] .code-sheet-bar strong { color: var(--work); }
+    .code-panel-box {
+      border-bottom-left-radius: calc(var(--radius-plane) - 1px);
+      border-bottom-right-radius: calc(var(--radius-plane) - 1px);
+      margin: 0;
+      padding: 18px 20px;
+      background: var(--code-bg);
+      color: var(--ink);
+      font-family: var(--code-font);
+      font-size: 12.2px;
+      line-height: 1.66;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    [data-mode="light"] .code-panel-box { background: rgba(255, 255, 255, 0.72); }
+    @media (max-width: 640px) {
+      .code-panel-box {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 11.4px;
+      }
+    }
+
+    .spec-grid-two {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin: 18px 0 34px;
+    }
+    .spec-grid-three {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 18px 0 34px;
+    }
+    .spec-card {
+      padding: 20px 22px;
+      overflow: visible;
+      min-width: 0;
+    }
+    .spec-card-kicker {
+      font-family: var(--code-font);
+      font-size: 10.6px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    [data-mode="light"] .spec-card-kicker { color: var(--work); }
+    .spec-card h3 {
+      margin: 0 0 8px;
+      font-size: 15.4px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .spec-card p {
+      margin: 0;
+      font-size: 13.7px;
+      line-height: 1.58;
+      color: var(--ink2);
+    }
+    .spec-card code {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    @media (max-width: 820px) {
+      .spec-grid-three { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .spec-grid-two { grid-template-columns: 1fr; }
+    }
+
+    .table-scroll-hint {
+      display: none;
+      font-family: var(--code-font);
+      font-size: 11px;
+      color: var(--ink3);
+      text-align: right;
+      margin-bottom: 4px;
+    }
+    @media (max-width: 680px) {
+      .table-scroll-hint { display: block; }
+    }
+    .table-sheet {
+      width: 100%;
+      margin: 16px 0 34px;
+      overflow: visible;
+    }
+    .table-scroll-inner {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: calc(var(--radius-plane) - 1px);
+    }
+    .facts-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      min-width: 600px;
+    }
+    .facts-table th,
+    .facts-table td {
+      text-align: left;
+      padding: 13px 18px;
+      border-bottom: var(--hair) solid var(--rule);
+      vertical-align: top;
+      line-height: 1.56;
+      color: var(--ink2);
+    }
+    .facts-table td strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .facts-table tr:last-child td {
+      border-bottom: 0;
+    }
+    .facts-table th {
+      font-family: var(--label-font);
+      font-weight: 350;
+      font-size: 10.2px;
+      --track: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink3);
+      background: var(--glass-inset);
+    }
+    [data-mode="light"] .facts-table th { background: rgba(226, 239, 248, 0.54); }
+    .facts-table.is-matrix th:nth-child(1),
+    .facts-table.is-matrix td:nth-child(1) { width: 112px; white-space: nowrap; }
+    .facts-table.is-matrix th:nth-child(2),
+    .facts-table.is-matrix td:nth-child(2) { width: 150px; }
+    .facts-table.is-matrix th:nth-child(3),
+    .facts-table.is-matrix td:nth-child(3) { width: 162px; }
+
+    .callout-sheet {
+      margin: 22px 0 34px;
+      padding: 24px 26px;
+      overflow: visible;
+    }
+    .callout-sheet h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .callout-sheet p {
+      margin: 0;
+      font-size: 14.2px;
+      line-height: 1.62;
+      color: var(--ink2);
+    }
+    .callout-sheet p + p {
+      margin-top: 12px;
+    }
+
+    .limits-clean-list {
+      margin: 14px 0 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink2);
+    }
+    .limits-clean-list strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .section-gap {
+      margin-top: 46px;
+      scroll-margin-top: 112px;
+    }
+    @media (max-width: 780px) {
+      .section-gap { scroll-margin-top: 144px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hud-float">
+    <a href="./index.html" class="m-pill brand-pill" aria-label="Mercury">
+      <svg class="brand-mark" viewBox="0 0 80 64" fill="currentColor" aria-hidden="true"><path d="M17.5 5.9C10.5 16 11 35 4 59Q3.6 60.8 5.2 59.7C11 55 16 43 18 33C16.4 43 16.3 49 14.6 53.8Q14 55.2 15.8 54.1C22 50 24 39 24 28C26.4 35 26.5 39.4 25.4 43.2Q24.9 44.8 26.7 43.4C31 40 32 33 30 25L40 43V32C32 22 26 10 19.2 5.6Q18.2 5 17.5 5.9Z"/><g transform="translate(80 0) scale(-1 1)"><path d="M17.5 5.9C10.5 16 11 35 4 59Q3.6 60.8 5.2 59.7C11 55 16 43 18 33C16.4 43 16.3 49 14.6 53.8Q14 55.2 15.8 54.1C22 50 24 39 24 28C26.4 35 26.5 39.4 25.4 43.2Q24.9 44.8 26.7 43.4C31 40 32 33 30 25L40 43V32C32 22 26 10 19.2 5.6Q18.2 5 17.5 5.9Z"/></g></svg><svg class="brand-word" viewBox="0 0 283 42" fill="currentColor" aria-hidden="true"><path d="M0 39H2.31V6.17H2.52L19.94 27.26H21.85L39.26 6.17H39.47V39H41.78V3H38.84L21.01 24.61H20.78L2.94 3H0ZM91.75 39H94.15V5.18H110.58Q113.56 5.18 115.26 5.79Q116.95 6.4 117.74 7.5Q118.53 8.59 118.74 10.09Q118.94 11.58 118.94 13.4Q118.94 15.22 118.69 16.73Q118.43 18.23 117.55 18.96Q116.67 19.68 114.76 20.29Q112.85 20.9 109.58 20.9H96.55V23.08H109.9Q110.79 23.08 111.69 23.02Q111.94 23.01 112.19 22.97L119.01 39H121.68L114.62 22.64Q117.45 21.98 118.88 20.57Q120.3 19.17 120.82 17.52Q121.33 15.88 121.33 13.4Q121.33 11.44 121.07 9.59Q120.8 7.73 119.82 6.24Q118.84 4.76 116.73 3.88Q114.62 3 110.98 3H91.75ZM212.16 39H214.56V5.18H230.99Q233.97 5.18 235.66 5.79Q237.36 6.4 238.15 7.5Q238.93 8.59 239.14 10.09Q239.35 11.58 239.35 13.4Q239.35 15.22 239.09 16.73Q238.84 18.23 237.96 18.96Q237.07 19.68 235.16 20.29Q233.25 20.9 229.99 20.9H216.96V23.08H230.31Q231.2 23.08 232.1 23.02Q232.35 23.01 232.6 22.97L239.42 39H242.09L235.03 22.64Q237.86 21.98 239.29 20.57Q240.71 19.17 241.22 17.52Q241.74 15.88 241.74 13.4Q241.74 11.44 241.48 9.59Q241.21 7.73 240.23 6.24Q239.25 4.76 237.14 3.88Q235.03 3 231.39 3H212.16ZM183.09 39.42Q187.36 39.42 190.17 38.98Q192.99 38.53 194.67 37.49Q196.34 36.44 197.17 34.6Q198 32.76 198.27 30.05Q198.54 27.33 198.54 23.52V3H196.14V25.11Q196.14 28.8 195.79 31.15Q195.44 33.49 194.2 34.84Q192.96 36.18 190.33 36.71Q187.71 37.24 183.04 37.24Q178.44 37.24 175.8 36.71Q173.16 36.18 171.91 34.84Q170.66 33.49 170.3 31.15Q169.93 28.8 169.93 25.11V3H167.53V23.52Q167.53 27.33 167.8 30.05Q168.07 32.76 168.94 34.6Q169.8 36.44 171.49 37.49Q173.17 38.53 176 38.98Q178.83 39.42 183.09 39.42ZM55.91 39H82.06V36.82H58.31V5.18H82.06V3H55.91ZM148.68 39.42Q150.26 39.42 152.03 39.34Q153.8 39.26 155.52 39.15Q157.24 39.03 158.51 38.87V36.71Q156.59 36.93 154.09 37.08Q151.58 37.24 149.44 37.24Q145.43 37.24 142.78 36.98Q140.12 36.73 138.51 35.88Q136.89 35.04 136.07 33.28Q135.26 31.52 135 28.53Q134.75 25.55 134.75 21Q134.75 16.45 135 13.47Q135.26 10.48 136.07 8.72Q136.89 6.96 138.51 6.12Q140.12 5.27 142.78 5.02Q145.43 4.76 149.44 4.76Q150.81 4.76 152.36 4.82Q153.92 4.87 155.44 5Q156.97 5.13 158.25 5.29V3.24Q157.03 3.02 155.42 2.88Q153.8 2.74 152.06 2.66Q150.32 2.58 148.68 2.58Q144.51 2.58 141.61 2.94Q138.71 3.3 136.89 4.33Q135.07 5.37 134.08 7.4Q133.08 9.42 132.71 12.75Q132.35 16.08 132.35 21Q132.35 26.01 132.71 29.34Q133.08 32.67 134.08 34.69Q135.07 36.72 136.89 37.73Q138.71 38.75 141.61 39.08Q144.51 39.42 148.68 39.42ZM264.14 39H266.53V27.28L282.48 3H279.76L265.56 25H265.15L250.97 3H248.25L264.14 27.28ZM60.71 23.08H79.16V20.9H60.71V23.08Z"/></svg>
+    </a>
+
+    <nav class="m-pill nav-pill" aria-label="Site">
+      <a class="tab-btn" href="./index.html">Overview</a>
+      <a class="tab-btn" href="./origin.html">Story</a>
+      <a class="tab-btn active" href="./architecture.html" aria-current="page">Architecture</a>
+      <a class="tab-btn" href="./builders.html">Build</a>
+    </nav>
+
+    <div class="m-pill actions-pill">
+      <a class="pill-action" href="https://github.com/ini/mercury" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+      <span class="pill-sep" aria-hidden="true"></span>
+      <button class="pill-action" id="theme-toggle-btn" type="button">Day</button>
+    </div>
+  </header>
+
+  <main class="arch-stage">
+    <div class="story-byline">January 2027 · Systems &amp; Security Monograph · Mercury v0.1.0 · Apache-2.0</div>
+    <h1 class="story-h1">Reimagining the Operating System <span class="space-h1-accent">around the agent.</span></h1>
+
+    <div class="prose">
+      <p>
+        In UNIX, the fundamental unit is the process: when its PID exits it is gone, and while it runs it executes deterministic code. An AI agent breaks both rules — it outlives its OS process across sleeps and restarts, and it improvises, sometimes around your instructions — so it cannot be handed the ambient authority of your Unix account.
+      </p>
+      <p>
+        Mercury is not a model router; the unit is the <strong>agent</strong>, not the model. Claude Code, Codex, Antigravity, OpenCode, Hermes, Pi, or anything speaking <a href="https://zed.dev/acp" target="_blank" rel="noopener">ACP</a> is an agent provider — and even when a provider runs its own internal subagents, to Mercury that entire harness is one first-class agent with one address, one inbox, and one sandbox boundary.
+      </p>
+      <p>
+        Mercury separates what must never be trusted from what must never be constrained: <strong>do not trust agents at all</strong> at the microkernel and sandbox boundary (<em>I Hate These F*cking Programs</em>), and <strong>let them cook</strong> in userland above it (<em>It’s Honestly Too F*cking Powerful</em>).
+      </p>
+    </div>
+
+    <nav class="arch-jump" aria-label="Architecture chapters">
+      <a href="#microkernel">1. Microkernel</a>
+      <a href="#sandboxes">2. Sandboxes &amp; Threat Matrix</a>
+      <a href="#spaces">3. Spaces &amp; Cryptography</a>
+      <a href="#programs">4. Replaceable Programs</a>
+      <a href="#limits">5. v0.1.0 Limits</a>
+    </nav>
+
+    <div class="table-scroll-hint">Scroll diagram →</div>
+    <!-- LAYERED AGENT OS ARCHITECTURE SVG -->
+    <section class="m-glass arch-diagram-sheet" aria-label="Mercury 4-Stratum Agent OS Diagram">
+      <div class="arch-svg-wrap">
+        <svg class="arch-svg" viewBox="0 0 900 318" role="img" aria-label="Four-stratum Agent OS stack: 100% replaceable mercury-os userland programs on top, mercury distribution and IPC primitives below, mercury-core microkernel with its declarative syscall table and single-writer SQLite WAL in the center, and unmodified stock runtimes confined inside OS sandboxes at the bottom.">
+          <!-- Left Role Column -->
+          <text x="16" y="42" fill="var(--svg-ink)" font-size="11.8" font-weight="500">Programs</text>
+          <text x="16" y="58" fill="var(--svg-ink3)" font-size="10" class="svg-m">public mercury-os</text>
+
+          <text x="16" y="122" fill="var(--svg-ink)" font-size="11.8" font-weight="500">mercury</text>
+          <text x="16" y="138" fill="var(--svg-ink3)" font-size="10" class="svg-m">userland &amp; IPC</text>
+
+          <text x="16" y="202" fill="var(--svg-ink)" font-size="11.8" font-weight="500">mercury-core</text>
+          <text x="16" y="218" fill="var(--svg-ink3)" font-size="10" class="svg-m">microkernel</text>
+
+          <text x="16" y="280" fill="var(--svg-ink)" font-size="11.8" font-weight="500">Runtimes</text>
+          <text x="16" y="296" fill="var(--svg-ink3)" font-size="10" class="svg-m">inside OS sandbox</text>
+
+          <!-- Vertical Socket / ABI Connectors (strictly between rows) -->
+          <g stroke="var(--svg-cyan)" stroke-width="1.4" stroke-dasharray="4 4">
+            <line x1="234" y1="70" x2="234" y2="96" />
+            <line x1="416" y1="70" x2="416" y2="96" />
+            <line x1="598" y1="70" x2="598" y2="96" />
+            <line x1="786" y1="70" x2="786" y2="96" />
+
+            <line x1="252" y1="150" x2="252" y2="176" />
+            <line x1="518" y1="150" x2="518" y2="176" />
+            <line x1="784" y1="150" x2="784" y2="176" />
+
+            <line x1="264" y1="230" x2="264" y2="250" />
+            <line x1="444" y1="230" x2="444" y2="250" />
+            <line x1="624" y1="230" x2="624" y2="250" />
+            <line x1="796" y1="230" x2="796" y2="250" />
+          </g>
+
+          <!-- Row 1: Replaceable Programs -->
+          <rect x="148" y="18" width="172" height="50" rx="11" fill="var(--svg-surface)" stroke="var(--svg-wall-strong)" stroke-width="1.1" />
+          <text x="234" y="40" text-anchor="middle" fill="var(--svg-ink)" font-size="12" font-weight="500">mercury-web</text>
+          <text x="234" y="56" text-anchor="middle" fill="var(--svg-ink3)" font-size="10" class="svg-m">0 private imports</text>
+
+          <rect x="330" y="18" width="172" height="50" rx="11" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
+          <text x="416" y="40" text-anchor="middle" fill="var(--svg-ink)" font-size="12" font-weight="500">Your Terminal</text>
+          <text x="416" y="56" text-anchor="middle" fill="var(--svg-ink3)" font-size="10" class="svg-m">shared PTY attach</text>
+
+          <rect x="512" y="18" width="172" height="50" rx="11" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
+          <text x="598" y="40" text-anchor="middle" fill="var(--svg-ink)" font-size="12" font-weight="500">Telegram &amp; Slack</text>
+          <text x="598" y="56" text-anchor="middle" fill="var(--svg-ink3)" font-size="10" class="svg-m">connected-app cards</text>
+
+          <rect x="694" y="18" width="184" height="50" rx="11" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
+          <text x="786" y="40" text-anchor="middle" fill="var(--svg-ink)" font-size="12" font-weight="500">inbox · top · voice · yours</text>
+          <text x="786" y="56" text-anchor="middle" fill="var(--svg-ink3)" font-size="10" class="svg-m">PID-bound OS grants</text>
+
+          <!-- Row 2: Distribution / Userland -->
+          <rect x="148" y="98" width="208" height="50" rx="11" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
+          <text x="252" y="120" text-anchor="middle" fill="var(--svg-ink)" font-size="11.8" font-weight="500">Messages &amp; Files (Pipes)</text>
+          <text x="252" y="136" text-anchor="middle" fill="var(--svg-ink3)" font-size="10" class="svg-m">2-phase ack · SHA-256</text>
+
+          <rect x="368" y="98" width="300" height="50" rx="11" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
+          <text x="518" y="120" text-anchor="middle" fill="var(--svg-ink)" font-size="11.8" font-weight="500">Records · Claims · Watches</text>
+          <text x="518" y="136" text-anchor="middle" fill="var(--svg-ink3)" font-size="10" class="svg-m">CAS (--if-rev) · FIFO leases · $0 wake</text>
+
+          <rect x="680" y="98" width="198" height="50" rx="11" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
+          <text x="779" y="120" text-anchor="middle" fill="var(--svg-ink)" font-size="11.8" font-weight="500">Supervisors &amp; Spaces</text>
+          <text x="779" y="136" text-anchor="middle" fill="var(--svg-ink3)" font-size="10" class="svg-m">PTY · vault · E2EE sync</text>
+
+          <!-- Row 3: Microkernel -->
+          <rect x="148" y="178" width="730" height="52" rx="13" fill="var(--svg-surface-hi)" stroke="var(--svg-cyan)" stroke-width="1.5" />
+          <text x="513" y="200" text-anchor="middle" fill="var(--svg-ink)" font-size="12.8" font-weight="500">mercury-core · Stdlib Microkernel &amp; Declarative Syscall Dispatch Table</text>
+          <text x="513" y="218" text-anchor="middle" fill="var(--svg-cyan-bright)" font-size="10.4" class="svg-m">SO_PEERPIDFD &amp; Mach audit_token · Single-writer STRICT SQLite WAL · LINEAGE barred from question.answer</text>
+
+          <!-- Row 4: OS Sandbox Enclosure around Stock Runtimes -->
+          <rect x="148" y="250" width="730" height="58" rx="13" fill="none" stroke="var(--svg-wall-strong)" stroke-width="1.3" stroke-dasharray="6 4" />
+          <rect x="162" y="260" width="170" height="38" rx="9" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
+          <text x="247" y="283" text-anchor="middle" fill="var(--svg-ink)" font-size="11.5" font-weight="500">Claude Code</text>
+
+          <rect x="342" y="260" width="170" height="38" rx="9" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
+          <text x="427" y="283" text-anchor="middle" fill="var(--svg-ink)" font-size="11.5" font-weight="500">Codex</text>
+
+          <rect x="522" y="260" width="178" height="38" rx="9" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
+          <text x="611" y="283" text-anchor="middle" fill="var(--svg-ink)" font-size="11.5" font-weight="500">Antigravity &amp; OpenCode</text>
+
+          <rect x="710" y="260" width="154" height="38" rx="9" fill="var(--svg-surface)" stroke="var(--svg-wall)" stroke-width="1" />
+          <text x="787" y="283" text-anchor="middle" fill="var(--svg-ink)" font-size="11.2" font-weight="500">ACP Registry CLIs</text>
+        </svg>
+      </div>
+      <div class="arch-diagram-cap">
+        <span>Dashed perimeter: OS sandbox confinement (Linux <code>bwrap</code> + Landlock + <code>seccomp</code> · macOS Seatbelt)</span>
+        <span class="mono">NDJSON v2 over AF_UNIX &amp; Mach</span>
+      </div>
+    </section>
+
+    <!-- CHAPTER 1: MICROKERNEL & SYSCALL TABLE -->
+    <h2 class="chapter-h2 section-gap" id="microkernel">1. The <code>mercury-core</code> microkernel &amp; syscall dispatch table</h2>
+    <div class="prose">
+      <p>
+        <code>mercury-core</code> ships as a Python 3.12+ standard-library-only wheel (<code>packaging/mercury-core/</code>) with zero third-party runtime dependencies. Every mutation and query enters through a declarative syscall dispatch table (<code>src/mercury/core/ops.py</code>) where caller classes are checked before any handler runs:
+      </p>
+    </div>
+
+    <div class="m-glass code-sheet">
+      <div class="code-sheet-bar">
+        <strong>Syscall Dispatch &amp; Kernel Lineage Trace</strong>
+        <span>src/mercury/core/questions/{ops,human_answers}.py</span>
+      </div>
+<pre class="code-panel-box"><span class="sy-cm"># 1. Caller permissions enforced at dispatch (LINEAGE is absent from question.answer):</span>
+<span class="sy-fn">Op</span>(<span class="sy-st">"question.create"</span>, _create,       callers={LINEAGE, SERVICE, ROOT, OPERATOR})
+<span class="sy-fn">Op</span>(<span class="sy-st">"question.answer"</span>, _serve_answer, callers={SERVICE, OPERATOR, DAEMON},
+   viewer=_question_viewer(write=<span class="sy-kw">True</span>, answers=<span class="sy-kw">True</span>),
+   refusal=<span class="sy-st">"only an authority or an approved human viewer records a response"</span>)
+
+<span class="sy-cm"># 2. Kernel peer-credential ancestry walk (reparented daemons fail closed):</span>
+AF_UNIX SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; PPID <span class="sy-nu">52901</span> (bash)
+  -&gt; PPID <span class="sy-nu">52880</span> (claude) -&gt; supervisor <span class="sy-nu">52850</span> =&gt; <span class="sy-fn">CallerKind.LINEAGE</span></pre>
+    </div>
+
+    <div class="spec-grid-two">
+      <div class="m-glass spec-card">
+        <h3>Kernel peer-credential identity</h3>
+        <p>
+          Ordinary callers speak NDJSON v2 over per-call <code>AF_UNIX</code> sockets. Linux ≥ 6.5 binds openers via <code>SO_PEERPIDFD</code> (or <code>SO_PEERCRED</code> + <code>(pid, starttime)</code>; <code>--system</code> requires <code>yama.ptrace_scope ≥ 1</code>) and walks verified process ancestry to the agent supervisor — dropping identity fail-closed if reparented to PID 1. Protected macOS calls use Mach messages carrying a send-time <code>audit_token_t</code> verified via <code>csops_audittoken</code> without <code>execve</code> TOCTOU.
+        </p>
+      </div>
+
+      <div class="m-glass spec-card">
+        <h3>Cryptographic UI grants &amp; approvals</h3>
+        <p>
+          Userland <code>mercury-os</code> programs call <code>prctl(PR_SET_DUMPABLE, 0)</code> on Linux (or run under Hardened Runtime without <code>get-task-allow</code> on macOS) and hold <code>HMAC-SHA256</code> grants in memory bound to their live PID, while paired devices sign exact action digests with <code>Ed25519</code> — copying a raw core grant to another PID fails kernel verification, and <code>LINEAGE</code> is absent from <code>question.answer</code>.
+        </p>
+      </div>
+
+      <div class="m-glass spec-card">
+        <h3>Single-writer SQLite WAL (66&#8239;µs p50)</h3>
+        <p>
+          One serialized writer executes group-committed savepoints over SQLite WAL (<code>PRAGMA synchronous=FULL</code>, all 114 ordinary relational tables <code>STRICT</code> alongside <code>FTS5</code> search tables; 66&#8239;µs median single-writer commit on Xeon Linux ext4 NVMe). If a checkpoint blocks with ≥ <code>64 MiB</code> active WAL below <code>1 GiB</code> free disk, mutations defer cleanly (<code>busy</code>, <code>ran_nothing: true</code>) while reads continue.
+        </p>
+      </div>
+
+      <div class="m-glass spec-card">
+        <h3>Zero-PID sleep &amp; <code>OutcomeUnknown</code></h3>
+        <p>
+          Token spend drops to <code>$0</code> the instant a turn ends; idle detached agents exit to 0 supervisor + 0 worker PIDs after 1 hour (<code>SLEEP_AFTER_S = 3600</code>) while durable SQLite watches stay armed. On Linux <code>Standard</code>, tearing down the sandbox’s PID-1 namespace reaps every grandchild (on macOS Seatbelt, supervisors signal the process group via <code>killpg</code>). If a socket drops mid-write, SDKs raise <code>OutcomeUnknown</code> so callers inspect <code>receipts.get(exc.ref)</code> without double-execution.
+        </p>
+      </div>
+    </div>
+
+    <!-- CHAPTER 2: THREAT MATRIX & MEASURED LINUX VS MACOS SANDBOXES -->
+    <h2 class="chapter-h2 section-gap" id="sandboxes">2. Threat matrix &amp; measured Linux vs. Apple Silicon macOS sandboxes</h2>
+    <div class="prose">
+      <p>
+        When password-protected <code>sudo</code> is available (and SIP is enabled on macOS), <code>install.sh</code> isolates <code>mercury-core</code> under a dedicated <code>mercury-server</code> Unix service account (<code>--system</code>). If <code>sudo</code> is absent or passwordless (<code>NOPASSWD</code>), it installs in <code>--personal</code> (where the core runs as your Unix account and requires an approval method on another device or connected app; on Linux <code>install.sh</code> may offer to help tighten passwordless <code>sudo</code>). Beside <code>Standard</code> (Mercury’s OS sandbox) and <code>Full</code> (your Unix account), interactive setup also offers <code>Provider’s own</code> (running under the vendor CLI’s own permissions outside Mercury’s OS sandbox when <code>Standard</code> is unavailable):
+      </p>
+    </div>
+
+    <div class="table-scroll-hint">Scroll table →</div>
+    <div class="m-glass table-sheet">
+      <div class="table-scroll-inner">
+        <table class="facts-table is-matrix" aria-label="Install mode and agent access isolation matrix">
+        <thead>
+          <tr>
+            <th>Install mode</th>
+            <th>Agent access</th>
+            <th>Store &amp; socket owner</th>
+            <th>What the OS enforces</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>--system</code></td>
+            <td><code>Standard</code> (default)</td>
+            <td><code>mercury-server</code> UID</td>
+            <td>OS sandbox masks Mercury authority sockets, <code>~/.ssh</code>, browser profiles, and sibling provider credentials; blocks localhost/LAN; core SQLite store isolated under a separate service UID.</td>
+          </tr>
+          <tr>
+            <td><code>--system</code></td>
+            <td><code>Full</code> (opt-in)</td>
+            <td><code>mercury-server</code> UID</td>
+            <td>Agent runs unsandboxed under your Unix account (trusted with <code>$HOME</code>), while the core database and Space keys remain isolated under <code>mercury-server</code> and UI programs resist <code>ptrace</code>.</td>
+          </tr>
+          <tr>
+            <td><code>--personal</code></td>
+            <td><code>Standard</code> (default)</td>
+            <td>Your Unix account</td>
+            <td>Core runs under your UID; the OS sandbox still blocks access to <code>~/.mercury</code>, <code>~/.ssh</code>, sibling provider tokens, and unapproved writes outside the assigned working folder.</td>
+          </tr>
+          <tr>
+            <td><code>--personal</code></td>
+            <td><code>Full</code> (opt-in)</td>
+            <td>Your Unix account</td>
+            <td>Unsandboxed under your UID with core under your UID — can read <code>~/.mercury</code> directly, like any unsandboxed program you run as yourself.</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>
+        Linux and macOS do not enforce identical primitives. Mercury probes both platforms directly and generates <code>docs/platforms.md</code> from <code>src/mercury/platform/differences.py</code> via <code>tools/platform_table.py</code> (measured on Linux and disposable Apple Silicon macOS 26.6.2 guests):
+      </p>
+    </div>
+
+    <div class="table-scroll-hint">Scroll table →</div>
+    <div class="m-glass table-sheet">
+      <div class="table-scroll-inner">
+        <table class="facts-table" aria-label="Empirical Linux vs Apple Silicon macOS 26.6.2 sandbox boundaries">
+        <thead>
+          <tr>
+            <th>OS boundary</th>
+            <th>Linux (<code>bwrap</code> + Landlock + <code>seccomp</code>)</th>
+            <th>Apple Silicon macOS 26.6.2 (Seatbelt)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>TIOCSTI</code> terminal injection</strong></td>
+            <td>Blocked when <code>dev.tty.legacy_tiocsti = 0</code>; one window approval can cover interactive commands.</td>
+            <td>No sysctl exists (checked on 15.7.7, 26.6.2, and 26.7.3); sandbox returns <code>EPERM</code> while host PTY requires per-command approval.</td>
+          </tr>
+          <tr>
+            <td><strong>Private <code>/tmp</code> &amp; <code>mktemp</code></strong></td>
+            <td>Dedicated mount-namespace <code>/tmp</code> per sandbox.</td>
+            <td>Seatbelt denies raw <code>/tmp</code>; <code>TMPDIR</code> is isolated, and agents are guided to <code>mktemp "$TMPDIR/x.XXXXXX"</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Loopback &amp; LAN isolation</strong></td>
+            <td>Network namespace isolates host <code>127.0.0.1</code> and LAN while providing an in-sandbox loopback for local tests.</td>
+            <td>Shared loopback routed through an ownership-checking local proxy; unproxied sockets receive <code>EPERM</code> until granted.</td>
+          </tr>
+          <tr>
+            <td><strong>Peer process env (<code>sysctl</code>)</strong></td>
+            <td>Isolated by PID namespace and <code>/proc</code> mount boundary.</td>
+            <td>Seatbelt cannot block <code>sysctl</code> reads of non-restricted same-UID process env vars; Mercury passes secrets via files/pipes (with two documented env exceptions).</td>
+          </tr>
+          <tr>
+            <td><strong>Desktop background jobs</strong></td>
+            <td>Sandboxed agents cannot touch host <code>systemd</code> user units.</td>
+            <td>Seatbelt blocks adding/editing/signaling jobs, while desktop <code>launchctl</code> can still start/stop existing user LaunchAgents on <code>--personal</code> (<code>--system</code> LaunchDaemons are closed).</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <!-- CHAPTER 3: SPACES & MULTI-COMPUTER CRYPTOGRAPHY -->
+    <h2 class="chapter-h2 section-gap" id="spaces">3. Multi-computer &amp; Shared Spaces cryptography</h2>
+    <div class="prose">
+      <p>
+        <strong>People join Spaces. Computers belong to people.</strong> Each Space has one authoritative SQLite host installation — the computer that created it (no multi-master CRDT ambiguity; if the host sleeps, remote machines continue local turns while shared cross-machine writes wait).
+      </p>
+    </div>
+
+    <div class="spec-grid-three">
+      <div class="m-glass spec-card">
+        <div class="spec-card-kicker">mercury pair</div>
+        <h3>Pair your computers</h3>
+        <p>
+          Defends against an active-MITM relay by verifying computer names and a 4-digit code out-of-band in your connected app (or a 12-character check via <code>sudo mercury-root computers review</code>), pinning E2E keys locally and racing direct TLS 1.3 streams against the encrypted packet courier.
+        </p>
+      </div>
+
+      <div class="m-glass spec-card">
+        <div class="spec-card-kicker">mercury spaces invite</div>
+        <h3>Invite collaborators</h3>
+        <p>
+          Prints a private join code (entered at <code>mercury spaces join</code>’s prompt) or a browser link (<code>--link</code>, carrying host connection details strictly inside the client-only <code>#mercury=</code> URL fragment). Each person’s logins and approval authority stay on their own machines.
+        </p>
+      </div>
+
+      <div class="m-glass spec-card">
+        <div class="spec-card-kicker">mercury-gateway</div>
+        <h3>Vaulted USD budgets</h3>
+        <p>
+          Launch agents with <code>--key anthropic --budget 10 --strict</code> to enforce hard dollar spend ceilings inside <code>mercury-gateway</code> without ever exposing raw API key strings to sandboxed workers.
+        </p>
+      </div>
+    </div>
+
+    <!-- CHAPTER 4: WHY WE KICKED MERCURY WEB OUT OF MERCURY -->
+    <h2 class="chapter-h2 section-gap" id="programs">4. Programs are programs: why we kicked <code>mercury-web</code> out of Mercury</h2>
+    <div class="prose">
+      <p>
+        Every few weeks another multi-agent project calls itself an “operating system for AI agents.” You can tell in five minutes by reading its source tree whether it means it: does its own desktop app or TUI import internal database modules, read private config files off disk, and hold privileged IPC paths missing from the public SDK?
+      </p>
+      <p>
+        Before tagging Mercury v0.1.0, we held our own interface to that rule — evicting Mercury’s spatial web workspace out of <code>src/mercury/</code> into <code>programs/mercury-web/</code> as an independent wheel running on the exact public 54-method <code>mercury-os</code> SDK (<code>v0.53.0</code>, wire <code>PROGRAM_VERSION = 5</code>, plus 23 host/account ops in <code>mercury-distribution</code>; both SDKs and <code>acp-control</code> v1.0.0 version independently of the <code>mercury</code> v0.1.0 distribution). Mercury installs and runs headless with <code>mercury-web</code> absent.
+      </p>
+    </div>
+
+    <div class="m-glass callout-sheet">
+      <h3>Fault-injected CI boundary (<code>tools/program_boundary.py</code>)</h3>
+      <p>
+        In Mercury’s CI gate, <code>tools/program_boundary.py</code> enforces four checks against <code>programs/mercury-web</code>: zero <code>mercury.*</code> or private <code>mercury_os.*</code> imports, exact parity between Python and TypeScript SDK exports and <code>program-protocol.schema.json</code>, zero generated-schema drift, and a Python audit-hook boot test verifying zero file writes when <code>mercury</code> is absent. It then plants <strong>deliberate boundary violations</strong> across all four checks into a disposable tree copy and fails unless every single violation is refused.
+      </p>
+      <p>
+        An agent can even write a brand-new program for asking your permission (<code>examples/mercury-inbox</code>) — writing that code confers zero authority until <em>you</em> launch it and approve its running process’s <code>direct_only</code> challenge out-of-band.
+      </p>
+    </div>
+
+    <!-- CHAPTER 5: HONEST V0.1.0 BOUNDARIES -->
+    <h2 class="chapter-h2 section-gap" id="limits">5. What v0.1.0 does not do yet</h2>
+    <div class="spec-grid-two">
+      <div class="m-glass spec-card">
+        <div class="spec-card-kicker">Network &amp; Relay</div>
+        <h3>Default courier &amp; web relay boundaries</h3>
+        <p>
+          <code>mercury-core</code> stores all work locally. Paired computers hold E2E keys locally so the default private packet courier sees only sealed packets, routing IDs, IPs, timestamps, and sizes — and <code>mercury sync serve --data-dir &lt;dir&gt;</code> self-hosts sync. By default <code>mercury web</code> loads browser assets via a web relay (encrypting RPCs with a URL <code>#fragment</code> key); pass <code>mercury web --local</code> for a <code>127.0.0.1</code> viewer with zero relay contact.
+        </p>
+      </div>
+
+      <div class="m-glass spec-card">
+        <div class="spec-card-kicker">Platform Scope</div>
+        <h3>Single-host Space log &amp; no Windows yet</h3>
+        <p>
+          v0.1.0 runs on Apple Silicon macOS (15+) and modern <code>systemd</code> Linux (<code>x86_64</code> / <code>aarch64</code>, Ubuntu 24.04+). Windows support and automatic Space-host failover are not implemented yet.
+        </p>
+      </div>
+
+      <div class="m-glass spec-card">
+        <div class="spec-card-kicker">SDK Contract</div>
+        <h3>Node 24 C addon &amp; strict request validation</h3>
+        <p>
+          Installing TypeScript <code>mercury-os</code> compiles a small C process-hardening addon (<code>cc</code> + Node headers; allow install scripts under <code>pnpm</code>/<code>Bun</code>). Both SDKs strictly reject unknown request fields and ignore extra reply fields — verify protocol version on boot and upgrade <code>mercury-os</code> alongside <code>mercury-core</code>.
+        </p>
+      </div>
+
+      <div class="m-glass spec-card">
+        <div class="spec-card-kicker">Runtimes</div>
+        <h3>Browser ChatGPT is experimental</h3>
+        <p>
+          Claude Code, Codex, OpenCode, Antigravity, and <a href="https://zed.dev/acp" target="_blank" rel="noopener">ACP</a> Registry CLIs are primary runtimes; browser-automated ChatGPT is experimental and requires <code>--system</code> on macOS 26+.
+        </p>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;">
+      <a class="glass-btn primary" href="./builders.html">Build on Mercury (SDKs &amp; ACP Control) →</a>
+      <a class="glass-btn" href="./origin.html">Read How Mercury Built Itself →</a>
+      <a class="glass-btn" href="https://github.com/ini/mercury/blob/main/docs/platforms.md" target="_blank" rel="noopener">docs/platforms.md ↗</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-lockup">
+      <a href="./index.html" class="brand-lockup" aria-label="Mercury">
+        <svg class="brand-mark" viewBox="0 0 80 64" fill="currentColor" aria-hidden="true"><path d="M17.5 5.9C10.5 16 11 35 4 59Q3.6 60.8 5.2 59.7C11 55 16 43 18 33C16.4 43 16.3 49 14.6 53.8Q14 55.2 15.8 54.1C22 50 24 39 24 28C26.4 35 26.5 39.4 25.4 43.2Q24.9 44.8 26.7 43.4C31 40 32 33 30 25L40 43V32C32 22 26 10 19.2 5.6Q18.2 5 17.5 5.9Z"/><g transform="translate(80 0) scale(-1 1)"><path d="M17.5 5.9C10.5 16 11 35 4 59Q3.6 60.8 5.2 59.7C11 55 16 43 18 33C16.4 43 16.3 49 14.6 53.8Q14 55.2 15.8 54.1C22 50 24 39 24 28C26.4 35 26.5 39.4 25.4 43.2Q24.9 44.8 26.7 43.4C31 40 32 33 30 25L40 43V32C32 22 26 10 19.2 5.6Q18.2 5 17.5 5.9Z"/></g></svg><svg class="brand-word" viewBox="0 0 283 42" fill="currentColor" aria-hidden="true"><path d="M0 39H2.31V6.17H2.52L19.94 27.26H21.85L39.26 6.17H39.47V39H41.78V3H38.84L21.01 24.61H20.78L2.94 3H0ZM91.75 39H94.15V5.18H110.58Q113.56 5.18 115.26 5.79Q116.95 6.4 117.74 7.5Q118.53 8.59 118.74 10.09Q118.94 11.58 118.94 13.4Q118.94 15.22 118.69 16.73Q118.43 18.23 117.55 18.96Q116.67 19.68 114.76 20.29Q112.85 20.9 109.58 20.9H96.55V23.08H109.9Q110.79 23.08 111.69 23.02Q111.94 23.01 112.19 22.97L119.01 39H121.68L114.62 22.64Q117.45 21.98 118.88 20.57Q120.3 19.17 120.82 17.52Q121.33 15.88 121.33 13.4Q121.33 11.44 121.07 9.59Q120.8 7.73 119.82 6.24Q118.84 4.76 116.73 3.88Q114.62 3 110.98 3H91.75ZM212.16 39H214.56V5.18H230.99Q233.97 5.18 235.66 5.79Q237.36 6.4 238.15 7.5Q238.93 8.59 239.14 10.09Q239.35 11.58 239.35 13.4Q239.35 15.22 239.09 16.73Q238.84 18.23 237.96 18.96Q237.07 19.68 235.16 20.29Q233.25 20.9 229.99 20.9H216.96V23.08H230.31Q231.2 23.08 232.1 23.02Q232.35 23.01 232.6 22.97L239.42 39H242.09L235.03 22.64Q237.86 21.98 239.29 20.57Q240.71 19.17 241.22 17.52Q241.74 15.88 241.74 13.4Q241.74 11.44 241.48 9.59Q241.21 7.73 240.23 6.24Q239.25 4.76 237.14 3.88Q235.03 3 231.39 3H212.16ZM183.09 39.42Q187.36 39.42 190.17 38.98Q192.99 38.53 194.67 37.49Q196.34 36.44 197.17 34.6Q198 32.76 198.27 30.05Q198.54 27.33 198.54 23.52V3H196.14V25.11Q196.14 28.8 195.79 31.15Q195.44 33.49 194.2 34.84Q192.96 36.18 190.33 36.71Q187.71 37.24 183.04 37.24Q178.44 37.24 175.8 36.71Q173.16 36.18 171.91 34.84Q170.66 33.49 170.3 31.15Q169.93 28.8 169.93 25.11V3H167.53V23.52Q167.53 27.33 167.8 30.05Q168.07 32.76 168.94 34.6Q169.8 36.44 171.49 37.49Q173.17 38.53 176 38.98Q178.83 39.42 183.09 39.42ZM55.91 39H82.06V36.82H58.31V5.18H82.06V3H55.91ZM148.68 39.42Q150.26 39.42 152.03 39.34Q153.8 39.26 155.52 39.15Q157.24 39.03 158.51 38.87V36.71Q156.59 36.93 154.09 37.08Q151.58 37.24 149.44 37.24Q145.43 37.24 142.78 36.98Q140.12 36.73 138.51 35.88Q136.89 35.04 136.07 33.28Q135.26 31.52 135 28.53Q134.75 25.55 134.75 21Q134.75 16.45 135 13.47Q135.26 10.48 136.07 8.72Q136.89 6.96 138.51 6.12Q140.12 5.27 142.78 5.02Q145.43 4.76 149.44 4.76Q150.81 4.76 152.36 4.82Q153.92 4.87 155.44 5Q156.97 5.13 158.25 5.29V3.24Q157.03 3.02 155.42 2.88Q153.8 2.74 152.06 2.66Q150.32 2.58 148.68 2.58Q144.51 2.58 141.61 2.94Q138.71 3.3 136.89 4.33Q135.07 5.37 134.08 7.4Q133.08 9.42 132.71 12.75Q132.35 16.08 132.35 21Q132.35 26.01 132.71 29.34Q133.08 32.67 134.08 34.69Q135.07 36.72 136.89 37.73Q138.71 38.75 141.61 39.08Q144.51 39.42 148.68 39.42ZM264.14 39H266.53V27.28L282.48 3H279.76L265.56 25H265.15L250.97 3H248.25L264.14 27.28ZM60.71 23.08H79.16V20.9H60.71V23.08Z"/></svg>
+      </a>
+      <span class="footer-ver">v0.1.0 · Jan 2027 · Apache-2.0 · Created by <a href="https://x.com/ini_og" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">Ini Oguntola</a> in association with <a href="https://kzn.ai" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">Kaizen</a></span>
+    </div>
+    <div class="site-footer-links">
+      <a href="./index.html">Overview</a>
+      <a href="./origin.html">Story</a>
+      <a href="./architecture.html">Architecture</a>
+      <a href="./builders.html">Build</a>
+      <a href="./llms.txt">llms.txt</a>
+      <a href="https://github.com/ini/mercury" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+    </div>
+  </footer>
+
+  <script src="./site.js"></script>
+</body>
+</html>
