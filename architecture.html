@@ -371,7 +371,7 @@
         In UNIX, the fundamental unit is the process: when its PID exits it is gone, and while it runs it executes deterministic code. An AI agent breaks both rules — it outlives its OS process across sleeps and restarts, and it improvises, sometimes around your instructions — so it cannot be handed the ambient authority of your Unix account.
       </p>
       <p>
-        Mercury is not a model router — the unit is the <strong>agent</strong>, not the model. Run twenty <code>claude</code>, <code>codex</code>, <code>opencode</code>, Antigravity, Hermes, Pi, or <a href="https://zed.dev/acp" target="_blank" rel="noopener">ACP</a> instances at once and that’s twenty Mercury agents, each with its own durable address, inbox, and OS sandbox. If one of them spins up internal subagents under the hood, Mercury doesn’t reach inside it: that whole instance is still one agent to the OS.
+        Mercury is not a model router — the unit is the <strong>agent</strong>, not the model. Claude Code, Codex, Antigravity, OpenCode, Hermes, Pi, or anything speaking <a href="https://zed.dev/acp" target="_blank" rel="noopener">ACP</a> is an agent provider: even when one spins up internal subagents under the hood, to Mercury each instance of that harness is one first-class agent with one address, one inbox, and one sandbox boundary. And this agent can spawn other first-class agents just like it.
       </p>
       <p>
         Mercury separates what must never be trusted from what must never be constrained: <strong>do not trust agents at all</strong> at the microkernel and sandbox boundary (<em>I Hate These F*cking Programs</em>), and <strong>let them cook</strong> in userland above it (<em>It’s Honestly Too F*cking Powerful</em>).
