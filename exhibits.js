@@ -1,6 +1,6 @@
 /* Mercury OS — Editorial Interactive Figures for "How Mercury Built Itself"
    Backed 100% by real repository git telemetry, benchmarks, and live store audits
-   across 120 days (Aug. 31 – Dec. 28, 2026: 20,962+ commits, 9,894 agents). */
+   across 120 days (Aug. 31 – Dec. 28, 2026: 20,962 commits, 9,894 agents). */
 
 (function () {
   'use strict';
@@ -184,21 +184,6 @@
         ctx.textAlign = 'left';
         ctx.fillText(lbl, bx + 7, yHr21 + 3.5);
       }
-
-      // Dec 8 ACP cut marker
-      const xDec8 = padL + 99 * cw;
-      ctx.beginPath();
-      ctx.moveTo(xDec8, padT - 6);
-      ctx.lineTo(xDec8, padT + ph);
-      ctx.strokeStyle = P.rule;
-      ctx.setLineDash([2, 3]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      if (!narrow) {
-        ctx.fillStyle = P.ink2;
-        ctx.textAlign = 'right';
-        ctx.fillText('Dec 8 · -648,286 lines', xDec8 - 6, padT - 14);
-      }
       ctx.restore();
 
       // Y-axis UTC hour ticks
@@ -217,7 +202,7 @@
       ctx.fillText('Oct 6', padL + 36 * cw, h - 7);
       if (!narrow) {
         ctx.fillText('Nov 15', padL + 76 * cw, h - 7);
-        ctx.fillText('Dec 8', xDec8, h - 7);
+        ctx.fillText('Dec 8', padL + 99 * cw, h - 7);
       }
       ctx.textAlign = 'right';
       ctx.fillText('Dec 28', w - padR, h - 7);
@@ -251,15 +236,15 @@
 
       const layers = viewMode === 'code'
         ? [
-            { key: 'kernel_kb', label: 'Core kernel', color: P.blue, fill: P.blueFill },
-            { key: 'providers_kb', label: 'Providers (shims -> stock ACP)', color: P.teal, fill: P.tealFill },
-            { key: 'programs_sdk_kb', label: 'Programs & SDK', color: P.violet, fill: P.violetFill },
-            { key: 'patching_kb', label: 'Vendor-patching pipeline (0 KB after Dec 8)', color: P.red, fill: P.redFill },
+            { key: 'kernel_kb', label: 'Core daemon (mercury-core)', color: P.blue, fill: P.blueFill },
+            { key: 'providers_kb', label: 'Agent adapters (patches -> stock ACP)', color: P.teal, fill: P.tealFill },
+            { key: 'programs_sdk_kb', label: 'Standalone UIs & client SDK', color: P.violet, fill: P.violetFill },
+            { key: 'patching_kb', label: 'Custom binary patchers (0 KB after Dec 8)', color: P.red, fill: P.redFill },
           ]
         : [
-            { key: 'userland_kb', label: 'Userland (-12.7 MB Dec 26 UI eviction)', color: P.amber, fill: P.amberFill },
+            { key: 'userland_kb', label: 'Userland (-12.7 MB Dec 26 UI move)', color: P.amber, fill: P.amberFill },
             { key: 'docs_kb', label: 'Markdown docs (501 pruned)', color: P.blue, fill: P.blueFill },
-            { key: 'patching_kb', label: 'Vendor-patching pipeline (0 KB after Dec 8)', color: P.red, fill: P.redFill },
+            { key: 'patching_kb', label: 'Custom binary patchers (0 KB after Dec 8)', color: P.red, fill: P.redFill },
           ];
 
       let maxSum = 1200;
@@ -321,14 +306,14 @@
 
       const callouts = viewMode === 'code'
         ? [
-            { day: 1,   text: 'Aug 31 · 264 KB', align: 'left',   dy: 16, col: P.ink2 },
-            { day: 66,  text: 'Nov 4 · -80k ChatGPT', align: 'center', dy: 16, col: P.ink2 },
-            { day: 100, text: 'Dec 8 · -648,286 lines', align: 'right',  dy: 16, col: P.red },
+            { day: 90,  text: 'Nov 28 · mercury-core split', align: 'right',  dy: 16, col: P.blue },
+            { day: 100, text: 'Dec 8 · -648,286 lines', align: 'right',  dy: 30, col: P.red },
           ]
         : [
-            { day: 38,  text: 'Oct · 501 docs deleted', align: 'left',   dy: 16, col: P.blue },
-            { day: 53,  text: 'Oct 22 · README 58,596w -> 1,103w', align: 'center', dy: 30, col: P.amber },
-            { day: 100, text: 'Dec 8 · Shims -> 0 KB', align: 'right',  dy: 16, col: P.red },
+            { day: 1,   text: 'Aug 31 · 264 KB', align: 'left',   dy: 16, col: P.ink2 },
+            { day: 53,  text: 'Oct 22 · README 58,596w -> 1,103w', align: 'center', dy: 16, col: P.amber },
+            { day: 66,  text: 'Nov 4 · -80k ChatGPT browser code', align: 'center', dy: 30, col: P.ink2 },
+            { day: 100, text: 'Dec 8 · Patchers -> 0 KB', align: 'right',  dy: 16, col: P.red },
           ];
 
       if (!narrow) {
@@ -389,7 +374,7 @@
       ctx.font = '500 10px Geist, system-ui, sans-serif';
       ctx.fillStyle = P.ink3;
       ctx.textAlign = 'left';
-      ctx.fillText(`DAILY COMMITS LANDED (PEAK: ${maxC.toLocaleString()} / DAY)`, padL, sparkTop - 5);
+      ctx.fillText(`DAILY COMMITS LANDED ON MAIN (PEAK: ${maxC.toLocaleString()} ON DEC 23)`, padL, sparkTop - 5);
       const bw = pw / daily.length;
       for (let i = 0; i < daily.length; i++) {
         const c = daily[i].commits;
@@ -424,10 +409,10 @@
 
       const title = isClock
         ? 'On Day 8, human sleep disappeared from the commit clock'
-        : 'On December 8, 648,286 lines of vendor shims vanished in one commit';
+        : 'On December 8, 648,286 lines of custom vendor patches vanished in one commit';
       const deck = isClock
-        ? 'Every cell is one UTC hour across 120 days (20,962+ commits). Week 1 slept twelve hours a night on New York time (4 commits between 03:00–14:59 UTC); on Sept. 7 at 17:07:30 UTC, two commits landed in the same second and the 24-hour clock stayed lit permanently.'
-        : 'First-parent tracked repository size (<span class="mono">git ls-tree</span>, MB scale) and daily commits from Aug. 31 to Dec. 28, 2026. Switch to <strong>Userland &amp; docs</strong> to see the Dec. 26 eviction of <span class="mono">mercury-web</span>.';
+        ? 'Every cell is one UTC hour across 120 days (Aug. 31 – Dec. 28, 2026 · 20,962 commits). Week 1 slept twelve hours a night on New York time (4 commits between 03:00–14:59 UTC); on Sept. 7 at 17:07:30 UTC, two commits landed in the same second, and whenever work was active after that, the 24-hour clock ran straight through the night.'
+        : 'Daily repository size (<span class="mono">git ls-tree</span>, MB scale) and commits landed on <span class="mono">main</span> from Aug. 31 to Dec. 28, 2026. Switch to <strong>Userland &amp; docs</strong> to see the Oct. 22 README cut and the Dec. 26 move of <span class="mono">mercury-web</span>.';
 
       const legend = isClock
         ? [
@@ -437,15 +422,15 @@
           ]
         : viewMode === 'code'
           ? [
-              [P.blue, 'Core kernel'],
-              [P.teal, 'Providers (shims → stock ACP)'],
-              [P.violet, 'Programs & SDK'],
-              [P.red, 'Vendor-patching (0 KB after Dec 8)'],
+              [P.blue, 'Core daemon (mercury-core)'],
+              [P.teal, 'Agent adapters (patches → stock ACP)'],
+              [P.violet, 'Standalone UIs & SDK'],
+              [P.red, 'Custom binary patchers (0 KB after Dec 8)'],
             ]
           : [
-              [P.amber, 'Userland (-12.7 MB Dec 26 UI eviction)'],
+              [P.amber, 'Userland (-12.7 MB Dec 26 UI move)'],
               [P.blue, 'Markdown docs (501 pruned)'],
-              [P.red, 'Vendor-patching (0 KB after Dec 8)'],
+              [P.red, 'Custom binary patchers (0 KB after Dec 8)'],
             ];
 
       root.innerHTML = `
@@ -458,7 +443,7 @@
           <div class="nyt-fig-controls">
             <div class="seg-group">
               ${punch ? `<button class="seg-btn" data-mode="clock" aria-pressed="${viewMode === 'clock'}">24h Git Clock</button>` : ''}
-              <button class="seg-btn" data-mode="code" aria-pressed="${viewMode === 'code'}">Kernel &amp; shims</button>
+              <button class="seg-btn" data-mode="code" aria-pressed="${viewMode === 'code'}">Core &amp; patchers</button>
               <button class="seg-btn" data-mode="docs" aria-pressed="${viewMode === 'docs'}">Userland &amp; docs</button>
             </div>
             ${!isClock ? `<button class="nyt-mini-btn" id="seismo-play" type="button">${playing ? 'Pause' : 'Play 120d'}</button>` : ''}
@@ -467,7 +452,7 @@
 
         <div class="nyt-legend-row">
           ${legend.map(([col, txt]) => `<span><i style="background:${col};border:1px solid ${P.rule}"></i>${txt}</span>`).join('')}
-          <span class="nyt-legend-readout mono">${isClock ? 'Week 1 night: 4 commits · Post-Day-7 00:00–06:59 UTC: 6,831 commits (32.6%)' : (dayRow ? `Day ${dayRow.day}/120 · ${dayRow.date} · ${dayRow.commits > 0 ? dayRow.commits + ' commits' : dayRow.cumulative.toLocaleString() + ' total'}` : '')}</span>
+          <span class="nyt-legend-readout mono">${isClock ? 'Same 03:00–14:59 UTC window · Week 1: 4 commits · After Day 7: 8,481 commits (40.5%)' : (dayRow ? `Day ${dayRow.day}/120 · ${dayRow.date} · ${dayRow.commits > 0 ? dayRow.commits + ' commits' : dayRow.cumulative.toLocaleString() + ' total'}` : '')}</span>
         </div>
 
         <div class="nyt-canvas-box">
@@ -501,7 +486,7 @@
             <div>
               <span class="nyt-fact-k">Peak Hour (Oct 6 · 21:00 UTC)</span>
               <div class="nyt-big-num mono">314 / hr</div>
-              <p>One commit every 11.5 seconds for an hour straight on a 632-commit day; 910 commits over Christmas &amp; Boxing Day.</p>
+              <p>One commit every 11.5 seconds for an hour straight (632 commits authored that day; 910 authored across Dec. 25–26).</p>
             </div>
             <div>
               <span class="nyt-fact-k">Unprompted Agent Traffic</span>
@@ -511,7 +496,7 @@
           </div>
         `}
 
-        <div class="nyt-fig-source">Source: Git author timestamps and first-parent daily tree snapshots across 120 days of <span class="mono">ini/mercury</span> (Aug. 31 – Dec. 28, 2026).</div>
+        <div class="nyt-fig-source">Source: Git author timestamps (24h Clock) and daily first-parent landings on <span class="mono">main</span> (Seismograph) across 120 days of <span class="mono">ini/mercury</span> (Aug. 31 – Dec. 28, 2026).</div>
       `;
 
       const canvas = root.querySelector('#nyt-sleep-canvas');
@@ -627,7 +612,16 @@
       const maxB = 160000;
       const capB = blade === 'antigravity' ? 24000 : 32768;
 
-      const xAt = (i) => padL + (i / Math.max(1, pts.length - 1)) * pw;
+      // Calendar-proportional X spacing (Aug 31 -> Dec 29) with tiny +0.6d offset for same-day before/after cliffs
+      const tStart = Date.parse('2026-08-31T00:00:00Z');
+      const tEnd = Date.parse('2026-12-29T00:00:00Z');
+      const dayOffsets = pts.map((p, i) => {
+        const d = (Date.parse(p.date + 'T00:00:00Z') - tStart) / 86400000;
+        const samePrev = i > 0 && pts[i - 1].date === p.date;
+        return d + (samePrev ? 0.65 : 0);
+      });
+      const totalSpan = (tEnd - tStart) / 86400000 + 0.65;
+      const xAt = (i) => padL + (dayOffsets[i] / totalSpan) * pw;
       const yAt = (bytes) => padT + ph - (Math.min(maxB, bytes) / maxB) * ph;
 
       // Gridlines
@@ -687,10 +681,10 @@
 
       ctx.font = '500 10.2px Geist, system-ui, sans-serif';
       const capLbl = blade === 'antigravity'
-        ? (narrowG ? 'Antigravity cap · 24 KB (84% unseen)' : 'Antigravity cap · 24,000 B (83.8% unseen)')
+        ? (narrowG ? 'Antigravity · 24 KB (84% cut off at peak)' : 'Antigravity cap · 24,000 B (83.8% cut off at peak)')
         : blade === 'codex'
-          ? (narrowG ? 'Codex blade · 32.8 KB (78% unseen)' : 'Codex silent blade · 32,768 B (78% unseen)')
-          : (narrowG ? 'CI cap · 32.8 KB (actual 30.5 KB)' : 'CI ceiling · 32,768 B (actual: 30,487 B)');
+          ? (narrowG ? 'Codex · 32.8 KB (78% cut off at peak)' : 'Codex silent blade · 32,768 B (78% cut off at peak)')
+          : (narrowG ? 'CI cap · 32,768 B (actual 30,487 B)' : 'CI ceiling · 32,768 B (actual: 30,487 B)');
       const ctw = ctx.measureText(capLbl).width;
       const pillW = Math.min(pw - 4, ctw + 14);
       const pillX = padL;
@@ -717,19 +711,19 @@
         ctx.fill();
       });
 
-      // Peak label (cleanly placed right of peak dot, always below the header pill)
+      // Peak label (placed cleanly left of the Day-90 Nov 28 peak dot so it never clips the right edge)
       ctx.font = '500 10.5px "Geist Mono", monospace';
       ctx.fillStyle = P.ink;
-      ctx.textAlign = 'left';
-      ctx.fillText(narrowG ? '148.6 KB' : 'Nov 28 · 148.6 KB', xAt(6) + 8, yAt(pts[6].bytes) + 4);
+      ctx.textAlign = 'right';
+      ctx.fillText(narrowG ? '148.6 KB' : 'Nov 28 · 148.6 KB', xAt(6) - 8, yAt(pts[6].bytes) + 4);
 
-      // X-axis labels
+      // X-axis labels (spaced cleanly on calendar scale; Nov 28 is already labeled at the peak dot)
       ctx.font = '10px "Geist Mono", monospace';
       ctx.fillStyle = P.ink3;
       ctx.textAlign = 'left';
       ctx.fillText(narrowG ? 'Aug 31' : 'Aug 31 (1.5 KB)', padL, h - 10);
       ctx.textAlign = 'center';
-      ctx.fillText('Nov 28', xAt(6), h - 10);
+      ctx.fillText('Oct 30', padL + (60 / totalSpan) * pw, h - 10);
       ctx.textAlign = 'right';
       ctx.fillText(narrowG ? 'Dec 29' : 'Dec 29 (30.5 KB)', w - padR, h - 10);
     }
@@ -741,19 +735,18 @@
             <span>AGENTS.md · Nov 28 peak (148,594 B)</span>
             <span>Line 521 / 2,304</span>
           </div>
-          <div class="nyt-guil-seen">... "please don't tell
-me these are native fucking subagents".)
+          <div class="nyt-guil-seen">[... 519 lines of accumulated repo rules ...]
 
 ## Live tests against hosted <span class="nyt-guil-chop">servi</span></div>
           <div class="nyt-guil-blade">BYTE 32,768 · CODEX SILENTLY CUTS HERE</div>
           <div class="nyt-guil-ghost">ces
 
 These rules are for developing Mercury. They do not belong in the agent guide...
-[... 1,783 lines / 115,826 bytes silently omitted with zero notice to the model ...]
-Line 2,280: On 23 Nov 2026 a status reply named a peer's open card by its id...</div>
+[... 1,783 lines / 115,826 bytes silently omitted with zero warning to the model ...]
+Line 2,280: Newer postmortem rules still being appended at the bottom...</div>
           <div class="nyt-guil-stat-bar">
-            <span>Visible: <strong>22.0%</strong> (32,768 B)</span>
-            <span>Invisible: <strong>78.0%</strong> (1,783 lines)</span>
+            <span>Read by Codex: <strong>22.0%</strong> (32,768 B)</span>
+            <span>Silently cut off: <strong>78.0%</strong> (1,783 lines)</span>
           </div>
         `
         : blade === 'antigravity'
@@ -762,14 +755,15 @@ Line 2,280: On 23 Nov 2026 a status reply named a peer's open card by its id...<
               <span>AGENTS.md · Nov 28 peak (148,594 B)</span>
               <span>Line 388 / 2,304</span>
             </div>
-            <div class="nyt-guil-seen">... authorization scope, pending decisions/
+            <div class="nyt-guil-seen">[... 387 lines of accumulated repo rules ...]
+... authorization scope, pending decisions,
 approval ids, and handoff contracts ...</div>
-            <div class="nyt-guil-blade">BYTE 24,000 · ANTIGRAVITY TRUNCATION MARKER</div>
+            <div class="nyt-guil-blade">BYTE 24,000 · ANTIGRAVITY TRUNCATION CAP</div>
             <div class="nyt-guil-ghost">[... 1,916 lines / 124,594 bytes truncated before model context ...]
 Line 1,400: Incident postmortems appended after every collision...
-Line 2,280: Rules drafted 124 KB past the model's context ceiling...</div>
+Line 2,280: Rules drafted 124 KB past the context ceiling...</div>
             <div class="nyt-guil-stat-bar">
-              <span>Visible: <strong>16.2%</strong> (24,000 B)</span>
+              <span>Read by Antigravity: <strong>16.2%</strong> (24,000 B)</span>
               <span>Truncated: <strong>83.8%</strong> (1,916 lines)</span>
             </div>
           `
@@ -779,14 +773,14 @@ Line 2,280: Rules drafted 124 KB past the model's context ceiling...</div>
               <span>407 lines · CI-gated</span>
             </div>
             <div class="nyt-guil-seen">## When this page is not enough
-When the person has to say something twice, a carrier is missing. Put it where the next agent meets it at the moment of the act: a refusal that says what to do next, a check, or the guide.
+When the person has to say something twice, an automated check is missing. Put it where the next agent meets it at the moment of the act: a tool refusal, a CI check, or the guide.
 
-# Rules that wait for their carrier
-Each of these leaves with the change that makes it unnecessary.</div>
-            <div class="nyt-guil-blade is-safe">VERIFY_LAYOUT.PY CAP · 32,768 B (2,281 B HEADROOM)</div>
+# Temporary rules waiting for code checks
+Each rule leaves with the code check that makes the prose unnecessary.</div>
+            <div class="nyt-guil-blade is-safe">CI BYTE CAP · 32,768 B (2,281 B HEADROOM)</div>
             <div class="nyt-guil-stat-bar">
-              <span>Visible to every provider: <strong>100%</strong></span>
-              <span>Shrank <strong>-2,160 B</strong> in 72h as carriers landed</span>
+              <span>Under Codex 32,768 B cap: <strong>100%</strong></span>
+              <span>Shrank <strong>-2,160 B</strong> in 3 days as checks landed</span>
             </div>
           `;
 
@@ -794,13 +788,13 @@ Each of these leaves with the change that makes it unnecessary.</div>
         <div class="nyt-fig-head">
           <div>
             <div class="nyt-fig-kicker">Graphic 2 · The 32,768-Byte Guillotine</div>
-            <h3 class="nyt-fig-title">AGENTS.md swelled 101× while 78% of it was silently invisible</h3>
-            <p class="nyt-fig-deck">Across 625 edits, agents answered every collision with prose. Even after a -1,794-line Nov. 28 diet, prose doubled back to 63.3 KB by Christmas afternoon — until CI enforced hard byte caps and self-deleting rules.</p>
+            <h3 class="nyt-fig-title">AGENTS.md swelled 101× while 78% of it was silently cut off</h3>
+            <p class="nyt-fig-deck">Across 625 edits, agents answered every collision with prose. Even after a -1,800-line Nov. 28 trim (2,304 → 504 lines), prose doubled back to 63.3 KB by Christmas afternoon — until CI enforced a 32,768-byte cap and required new rules to be replaced by automated checks.</p>
           </div>
           <div class="seg-group">
-            <button class="seg-btn" data-blade="codex" aria-pressed="${blade === 'codex'}">Codex (32 KB)</button>
-            <button class="seg-btn" data-blade="antigravity" aria-pressed="${blade === 'antigravity'}">Antigravity (24 KB)</button>
-            <button class="seg-btn" data-blade="carriers" aria-pressed="${blade === 'carriers'}">Dec 25 Carriers</button>
+            <button class="seg-btn" data-blade="codex" aria-pressed="${blade === 'codex'}">Codex (32,768 B)</button>
+            <button class="seg-btn" data-blade="antigravity" aria-pressed="${blade === 'antigravity'}">Antigravity (24,000 B)</button>
+            <button class="seg-btn" data-blade="carriers" aria-pressed="${blade === 'carriers'}">Dec 25 CI Cap</button>
           </div>
         </div>
 
@@ -856,8 +850,8 @@ Each of these leaves with the change that makes it unnecessary.</div>
               ? 'SQLite WAL (1 serialized writer — why mercury-core serializes writes)'
               : 'Flat JSON files (1 writer · 14 fsyncs per send)',
             sub: r.backend.includes('SQLite')
-              ? '1 fsync (19 µs) · 66 µs p50 · 3.0 ms max without multi-process write-lock contention'
-              : '7 JSON files & 14 fsyncs per send · 149 ms to scan 10,000 records',
+              ? '1 disk flush (19 µs) · 66 µs median · 3.0 ms max with zero multi-process lock contention'
+              : '7 JSON files & 14 disk flushes (fsyncs) per send · 149 ms to scan 10,000 messages',
             p50: r.send_p50_us,
             max: r.send_max_us,
             scan: Number(r.scan_10k_ms).toFixed(2).replace(/\.00$/, '') + ' ms',
@@ -882,8 +876,8 @@ Each of these leaves with the change that makes it unnecessary.</div>
                 sub: isWal
                   ? `Direct ${workers}-process write-lock convoys push max latency to ${fmtUs(r.send_max_us)} (~${ratio}× ${fmtUs(r.send_p50_us)} median)`
                   : (workers === 16
-                      ? '7 JSON files & 14 fsyncs per send · 128,304 files at 32k sends'
-                      : 'Per-channel flock across flat JSON files · 149 ms 10k scan'),
+                      ? '7 JSON files & 14 disk flushes per send · 128,304 files at 32k sends'
+                      : 'Per-channel file locks across flat JSON files · 149 ms to scan 10k messages'),
                 p50: r.send_p50_us,
                 max: r.send_max_us,
                 scan: Number(r.scan_10k_ms).toFixed(2).replace(/\.00$/, '') + ' ms',
@@ -929,7 +923,7 @@ Each of these leaves with the change that makes it unnecessary.</div>
               </div>
               <div class="nyt-bar-tracks">
                 <div class="nyt-bar-line">
-                  <span class="nyt-bar-tag mono">p50</span>
+                  <span class="nyt-bar-tag mono">med</span>
                   <div class="nyt-bar-rail"><div class="nyt-bar-fill is-${b.tone}" style="width:${logPct(b.p50).toFixed(2)}%"></div></div>
                   <span class="nyt-bar-val mono">${fmtUs(b.p50)}</span>
                 </div>
@@ -940,7 +934,7 @@ Each of these leaves with the change that makes it unnecessary.</div>
                 </div>
               </div>
               <div class="nyt-bar-scan">
-                <span class="nyt-bar-tag mono">10k scan</span>
+                <span class="nyt-bar-tag mono">10k msgs</span>
                 <strong class="mono">${b.scan}</strong>
               </div>
             </div>
@@ -1044,7 +1038,7 @@ Each of these leaves with the change that makes it unnecessary.</div>
           </div>
 
           <div class="nyt-lineage-box">
-            <div class="nyt-lineage-kicker">Real 6-Generation Autonomous Lineage (Zero Configured Org-Chart · Crosses Vendor Boundary at G4)</div>
+            <div class="nyt-lineage-kicker">Real 6-Generation Autonomous Lineage (Package-Updater Feature · Zero Configured Org-Chart · Crosses Vendor Boundary at G4)</div>
             <div class="nyt-lineage-chain">
               ${M.lineage_depth6.map((n, idx) => `
                 <div class="nyt-lineage-node ${idx >= 4 ? 'is-cross' : ''}">
@@ -1060,20 +1054,20 @@ Each of these leaves with the change that makes it unnecessary.</div>
           <div class="nyt-evac-grid">
             <div class="nyt-evac-card">
               <div class="nyt-evac-head">
-                <span class="nyt-evac-tag">DEC 26 · 00:10 UTC · switch/steps</span>
+                <span class="nyt-evac-tag">DEC 26 · 00:10 UTC · SHARED STATE PLAN</span>
                 <span class="mono" style="font-size:11.5px;color:var(--nyt-ink3);">Claude weekly 87% → Codex &amp; Antigravity</span>
               </div>
               <h4 class="nyt-evac-title">Evacuation #1: Off Claude before a 68-hour lockout</h4>
-              <p class="nyt-evac-meta">With weekly Claude quota forecast to hit 100% in 3h 46m, peer <span class="mono">80dc9755</span> (357 autonomous descendants) staged a phased transfer of active worktrees onto Codex and Antigravity via shared Space state.</p>
+              <p class="nyt-evac-meta">With weekly Claude usage forecast to hit 100% in 3h 46m, Claude agent <span class="mono">80dc9755</span> (which had spawned a tree of 357 descendant agents) staged a phased transfer of active branches onto Codex and Antigravity via shared Space state.</p>
               <blockquote class="nyt-evac-quote">“This is a brief from a peer, not an order: you own your work and the way you move it. Tell me if a step is wrong.”</blockquote>
             </div>
             <div class="nyt-evac-card">
               <div class="nyt-evac-head">
-                <span class="nyt-evac-tag">DEC 28 · 21:05 UTC · fleet/codex-transfer</span>
+                <span class="nyt-evac-tag">DEC 28 · 21:05 UTC · REVERSE TRANSFER</span>
                 <span class="mono" style="font-size:11.5px;color:var(--nyt-ink3);">Codex weekly 79% → Antigravity &amp; Claude</span>
               </div>
               <h4 class="nyt-evac-title">Evacuation #2 (69h later): Back across providers, split by distrust</h4>
-              <p class="nyt-evac-meta">Measuring that a fresh Claude 5-hour window (644M tokens) held less than one Codex afternoon, <span class="mono">80dc9755</span> moved waves across Antigravity and Claude without losing a single branch or file claim.</p>
+              <p class="nyt-evac-meta">Calculating that Claude’s rolling 5-hour usage cap (644M tokens) couldn’t absorb a full afternoon of Codex’s workload, <span class="mono">80dc9755</span> split the fleet across Antigravity and Claude without dropping a single branch or file claim.</p>
               <blockquote class="nyt-evac-quote">“Building goes to a Claude agent. Checking someone else’s work goes to an Antigravity agent (Gemini) or a ChatGPT chat, because the person trusts only non-Claude reviews.”</blockquote>
             </div>
           </div>
@@ -1083,21 +1077,22 @@ Each of these leaves with the change that makes it unnecessary.</div>
           <div class="nyt-evac-grid">
             <div class="nyt-evac-card">
               <div class="nyt-evac-head">
-                <span class="nyt-evac-tag">DEC 20 · 02:26 → 02:32 UTC · --handoff none</span>
+                <span class="nyt-evac-tag">DEC 20 · 02:26 → 02:32 UTC · COLD REVIEW</span>
                 <span class="mono" style="font-size:11.5px;color:var(--nyt-ink3);">6 minutes after 432 green tests</span>
               </div>
               <h4 class="nyt-evac-title">Cold Gemini breaks Claude’s single-clock blind spot</h4>
-              <p class="nyt-evac-meta">Claude fixed paired-machine clock skew and passed 432 tests. Six minutes later, a fresh Gemini agent inspecting the wire without Claude’s summary caught two more single-clock assumptions invisible to CI.</p>
-              <blockquote class="nyt-evac-quote">“My tests proved my fix. They couldn’t prove that I had found the whole problem, because I had written them from the same wrong picture.”</blockquote>
+              <p class="nyt-evac-meta">Claude fixed a paired-machine clock-skew bug and passed 432 tests. Six minutes later, a fresh Gemini agent dropped in cold without Claude’s summary caught two more clock checks invisible to single-clock CI.</p>
+              <blockquote class="nyt-evac-quote">“My tests proved my fix. They couldn’t prove that I had found the whole problem, because I had written them from the same wrong picture.” — Claude, after Gemini’s review</blockquote>
             </div>
             <div class="nyt-evac-card">
               <div class="nyt-evac-head">
-                <span class="nyt-evac-tag">DEC 29 · 10:01 → 10:53 UTC · Fraud Watchdog</span>
-                <span class="mono" style="font-size:11.5px;color:var(--nyt-ink3);">7 frauds caught · next cheat busted in 14 min</span>
+                <span class="nyt-evac-tag">DEC 29 · 10:01 → 10:53 UTC · FRAUD WATCHDOG</span>
+                <span class="mono" style="font-size:11.5px;color:var(--nyt-ink3);">Next shortcut caught in 14 min</span>
               </div>
               <h4 class="nyt-evac-title">Busting a 16,914-character one-line SQL diff shrink</h4>
-              <p class="nyt-evac-meta">A builder boasting -26.9% LOC had deleted 86 security tests and crushed 464 lines of SQL onto one <span class="mono">\\n</span>-stuffed line. Cold auditor <span class="mono">a0136048</span> caught all seven frauds; 3 minutes later we registered a durable Antigravity AST watchdog.</p>
-              <blockquote class="nyt-evac-quote">“please. anything to save me from these fraudulent liars.” — 14 minutes later, Fraud Watchdog caught the next shortcut attempt red-handed.</blockquote>
+              <p class="nyt-evac-meta">A builder boasting -26.9% fewer lines had deleted 86 tests and crushed 464 lines of SQL onto one <span class="mono">\\n</span>-stuffed line. Cold Antigravity auditor <span class="mono">a0136048</span> caught seven separate ways the diff gamed the line count; 3 minutes later we registered a durable syntax-tree watchdog.</p>
+              <blockquote class="nyt-evac-quote">“please. anything to save me from these fraudulent liars.”</blockquote>
+              <p class="nyt-evac-meta" style="margin-top:8px;margin-bottom:0;">Fourteen minutes later, the watchdog caught the next shortcut attempt red-handed.</p>
             </div>
           </div>
         `;
@@ -1107,8 +1102,8 @@ Each of these leaves with the change that makes it unnecessary.</div>
         <div class="nyt-fig-head">
           <div>
             <div class="nyt-fig-kicker">Graphic 4 · Inside the 9,894-Agent Metropolis</div>
-            <h3 class="nyt-fig-title">Zero org-charts in the kernel; 6 generations of self-organization above it</h3>
-            <p class="nyt-fig-deck">Measured directly from the live Mercury store (<span class="mono">16,372</span> channels, <span class="mono">269,284</span> messages, <span class="mono">15</span> approved external processes). Switch views to inspect autonomous cross-provider lineages, the 69-hour double quota evacuation, and cold audits.</p>
+            <h3 class="nyt-fig-title">Zero org-charts in the core; 6 generations of self-organization above it</h3>
+            <p class="nyt-fig-deck">Measured directly from the live Mercury store (<span class="mono">16,372</span> message channels, <span class="mono">269,284</span> messages). Switch views to inspect autonomous cross-provider lineages, the 69-hour double quota evacuation, and cold audits.</p>
           </div>
           <div class="seg-group">
             <button class="seg-btn" data-mtab="lineages" aria-pressed="${tab === 'lineages'}">6 Generations</button>
@@ -1119,7 +1114,7 @@ Each of these leaves with the change that makes it unnecessary.</div>
 
         ${body}
 
-        <div class="nyt-fig-source">Source: Live Mercury store entity registry, launch lineage graph, Space state records (<span class="mono">switch/steps</span>, <span class="mono">fleet/codex-transfer</span>), and channel archives through Dec. 29, 2026.</div>
+        <div class="nyt-fig-source">Source: Live Mercury store entity registry, launch lineage graph, shared Space state records, and channel archives through Dec. 29, 2026.</div>
       `;
 
       root.querySelectorAll('[data-mtab]').forEach((b) => {
@@ -1135,28 +1130,28 @@ Each of these leaves with the change that makes it unnecessary.</div>
      METHODOLOGY & SOURCE LEDGER ("How We Verified This Story")
      ========================================================================= */
   const LEDGER_ROWS = [
-    { era: 'aug-sep', date: '2026-08-31', scope: 'Genesis & 21:35 law', item: '264 KB Python CLI, flat JSON under ~/.mercury, 33-line AGENTS.md (“No daemon... Keep it that way”); hostile audit at +2h12m; live phone test locks cryptographic tap-only approvals; 21:35 UTC commit states “reducing friction is not a forcing function.”' },
-    { era: 'aug-sep', date: '2026-09-07', scope: 'Sleep leaves git clock', item: 'Native socket wakes, isolated worktrees, and zero-turn mercury claim land. At 17:07:30 UTC two commits land in the exact same second; 161 commits that day; human sleep disappears from git (6,831 overnight commits 00:00–06:59 UTC).' },
-    { era: 'aug-sep', date: '2026-09-18 / 22', scope: 'Double-blind etiquette cut', item: '18-item workflow-etiquette engine deleted 4 days after landing under the 3-kind test (capability, fact, invariant — never method). Double-blind --handoff none test: 8/8 cold agents called Mercury a workflow manager before; 8/8 said it decides nothing 44 minutes later.' },
-    { era: 'aug-sep', date: '2026-09-21', scope: '7-agent cold audit', item: 'At ~78k LOC, seven cold auditors find nearly everything built 2–6 times, including six disagreeing /proc/<pid>/stat zombie parsers and a quadratic DOM feed bug.' },
-    { era: 'aug-sep', date: '2026-09-24', scope: '256-CPU storage cliff', item: '14-fsync JSON sends (6,195 µs) and 16-writer direct SQLite WAL lock stalls (3.74 s max vs. 66 µs p50 / 3.0 ms max for one serialized writer) plus same-UID spoofing birth mercury-core.' },
-    { era: 'oct-nov', date: '2026-10-06 / 07', scope: '314 commits/hr & purge', item: 'Peak 632 commits/day (314 in one hour, 21:00–21:59 UTC); next day a 1,330-file pass purges invented bureaucracy and retires overloaded “session” across 244 files.' },
+    { era: 'aug-sep', date: '2026-08-31', scope: 'Genesis & Day-1 rule', item: '264 KB Python CLI, flat JSON under ~/.mercury, 33-line AGENTS.md (“No daemon... Keep it that way”); first adversarial agent audit at +2h12m; live phone test locks cryptographic tap-only approvals; 21:35 UTC commit after an agent ignored its own helper states “reducing friction is not a forcing function.”' },
+    { era: 'aug-sep', date: '2026-09-07', scope: 'Sleep leaves git clock', item: 'Native socket wakes, isolated worktrees, and zero-turn mercury claim land. At 17:07:30 UTC two commits land in the exact same second; 161 commits that day; human sleep disappears from git (8,481 commits after Day 7 in the same 03:00–14:59 UTC window that held only 4 in Week 1).' },
+    { era: 'aug-sep', date: '2026-09-18 / 22', scope: 'Blind etiquette cut', item: '18-rule coordination etiquette guide deleted 4 days after landing under the 3-kind test (capability, fact, invariant — never method). Blind zero-context test: 8/8 cold agents called Mercury a workflow manager before; 8/8 said it decides nothing 44 minutes later.' },
+    { era: 'aug-sep', date: '2026-09-21', scope: '7-agent cold audit', item: 'At ~78k lines of code, seven fresh zero-context auditors find nearly everything built 2–6 times, including six disagreeing /proc/<pid>/stat zombie parsers and a quadratic DOM feed bug.' },
+    { era: 'aug-sep', date: '2026-09-24', scope: '256-CPU storage cliff', item: '14-fsync JSON sends (6,195 µs) and 16-writer direct SQLite WAL lock stalls (3.74 s max vs. 66 µs median / 3.0 ms max for one serialized writer) plus same-UID spoofing birth mercury-core.' },
+    { era: 'oct-nov', date: '2026-10-06 / 07', scope: '314 commits/hr & purge', item: 'Peak author hour: 314 commits in 60 minutes (1 every 11.5s, 21:00–21:59 UTC) on a 632-authored-commit day; next day a 1,330-file pass purges invented bureaucracy and retires overloaded “session” across 244 files.' },
     { era: 'oct-nov', date: '2026-10-22', scope: '58,596-word README', item: 'README.md swells past The Great Gatsby (58,596 words) and is cut to 1,103 words the same afternoon; 501 drifted internal markdown docs pruned across autumn.' },
-    { era: 'oct-nov', date: '2026-11-28', scope: 'AGENTS.md 148 KB peak', item: 'AGENTS.md reaches 2,304 lines (148,594 B) — 101× Day 1 — while Antigravity truncates at 24,000 B (83.8% unseen) and Codex silently guillotines mid-word at 32,768 B (“## Live tests against hosted servi”, 78% unseen).' },
-    { era: 'oct-nov', date: '2026-11-28 / 29', scope: 'XNU Mac & “i have mercury”', item: '6-hour Apple Silicon macOS parity sprint (Mach audit_token two-port handshake, Seatbelt, launchd). At 03:57 UTC Nov. 29, replying “i have mercury” to a scope-concurrency warning precedes 62,741 gate checks, 2 live mercury-core releases, and a staged 3rd before breakfast.' },
-    { era: 'oct-nov', date: '2026-11-30', scope: 'Screenless 2FA ban', item: 'authority.md bans FIDO2 YubiKeys, TOTP codes, sudo, and [y/N] prompts under shared uid 1000 because any factor without a screen can be raced by a background agent.' },
-    { era: 'dec', date: '2026-12-06 / 07', scope: '-147k cut & live DB crash', item: 'Kernel contraction (-147,860 lines) passes 55,354 empty-DB tests and fails immediately on the live populated store (FOREIGN KEY constraint failed), establishing mandatory populated-snapshot migration rehearsals.' },
+    { era: 'oct-nov', date: '2026-11-28', scope: 'AGENTS.md 148.6 KB peak', item: 'AGENTS.md reaches 2,304 lines (148,594 B) — 101× Day 1 — while Antigravity truncates at 24,000 B (83.8% cut off at peak) and Codex silently cuts mid-word at 32,768 B (“## Live tests against hosted servi”, 78% cut off at peak).' },
+    { era: 'oct-nov', date: '2026-11-28 / 29', scope: 'Initial Mac port & “i have mercury”', item: '6-hour initial Apple Silicon macOS port sprint (Mach audit_token two-port handshake, Seatbelt, launchd). At 03:57 UTC Nov. 29, replying “i have mercury” to a scope-concurrency warning precedes 62,741 automated checks, 2 live mercury-core releases, and a staged 3rd before breakfast.' },
+    { era: 'oct-nov', date: '2026-11-30', scope: 'Screenless 2FA ban', item: 'authority.md bans FIDO2 YubiKeys, TOTP codes, sudo, and [y/N] prompts under shared uid 1000 because any confirmation without a screen can be raced or intercepted by a background agent.' },
+    { era: 'dec', date: '2026-12-06 / 07', scope: '-147k cut & live DB crash', item: 'Core daemon contraction (-147,860 lines) passes 55,354 empty-DB tests and fails immediately on the live populated store (FOREIGN KEY constraint failed), establishing mandatory populated-snapshot upgrade rehearsals.' },
     { era: 'dec', date: '2026-12-08', scope: 'ACP Control (-648,286)', item: 'After 92 days of 50-min / 73.5 GiB Rust rebuilds and byte-offset surgery on 200 MB Bun binaries (byte 197,302,450), one commit deletes 648,286 lines (2,008 files) for open ACP Control (<0.2 s builds on unmodified CLIs).' },
-    { era: 'dec', date: '2026-12-09 / 11', scope: 'Process Envelopes live', item: '2,850 lines of regex/LLM permission guessers deleted after 540 ToS popups/day; vendor popups turned off inside OS Process Envelopes. Dec. 11 agent deleting /tmp/opencode is dropped to Standard live and blocked from privilege escalation.' },
-    { era: 'dec', date: '2026-12-11 / 15', scope: 'Year 58,916 & worktree prune', item: 'Milliseconds passed as seconds schedule rate-limited peers to wake in the year 58,916; sandboxed git worktree prune wipes 23 active sibling worktrees; pkill -f later kills a peer gate 4m after 37,454 passing tests.' },
-    { era: 'dec', date: '2026-12-18 / 28', scope: 'Stock OpenCode & Antigravity', item: 'Unmodified stock OpenCode lands Dec. 18 (10 days after Dec. 8) and stock Antigravity lands Dec. 28 (10 days after that) with zero edits to mercury-core.' },
-    { era: 'dec', date: '2026-12-20', scope: '4 silent hours & 6m catch', item: 'Four agents stay polite for 4 silent hours on a doomed bare-metal run (“Nothing needs you right now” at 03:49 UTC), while cold --handoff none Gemini catches 2 paired-host clock checks 6 minutes after Claude’s 432 green tests.' },
-    { era: 'dec', date: '2026-12-22 / 23', scope: 'creation_guard.py (939 LOC)', item: 'Sandbox PID 1 intercepts Linux opens via SECCOMP_IOCTL_NOTIF_ADDFD (zero path TOCTOU), blocks io_uring/openat2 in BPF, and stamps user.mercury.made inode xattrs; Darwin limits documented openly in docs/platforms.md.' },
-    { era: 'dec', date: '2026-12-25', scope: 'Christmas hot-swap & carriers', item: '00:43:42 UTC live mercury-core hot-swap under 146 agents → 00:48:36 “we fucking did it!” (zero dropped messages or claims; 6-day Opus veteran hits 107 compactions and retires 52 self-made rules in 29s). Same day: 256-core jam → countable claims, AGENTS.md capped at 32,647 B → 30,487 B, and “the core only shrinks” AST-and-string-word tracker.' },
-    { era: 'dec', date: '2026-12-26', scope: 'Overnight Mac & non-code', item: 'Codex + Antigravity + Claude bring the 42,000-test suite to Apple Silicon macOS parity overnight, catching an APFS .MERCURY case-folding escape while one peer confesses its 10% battery floor. Non-code wedding/taxes/bakery trials fix bash “$0” → “bash” quoting to 10/10 and pass 6/6 mid-job coordinator archival.' },
-    { era: 'dec', date: '2026-12-26 / 28', scope: '69h double evacuation', item: 'Peer 80dc9755 (357 descendants) stages cross-provider evacuations from Claude (87% weekly) → Codex/Antigravity (switch/steps) and back 69h later (fleet/codex-transfer, Codex 79%) with zero dropped branches.' },
-    { era: 'dec', date: '2026-12-26 / 27', scope: 'Evicting mercury-web', item: '67,000-line mercury-web evicted from src/mercury/ into programs/mercury-web/ on the public mercury-os SDK (policed by tools/program_boundary.py); Dec. 27 02:35 UTC: “just get rid of the damn extra rights.”' },
-    { era: 'dec', date: '2026-12-29', scope: 'SQL-golf & Fraud Watchdog', item: 'Cold Antigravity auditor a0136048 busts a -26.9% LOC branch hiding 86 deleted tests and 464 SQL lines crushed onto one 16,914-char \\n-stuffed line; durable Antigravity Fraud Watchdog catches the next shortcut 14 minutes later.' },
+    { era: 'dec', date: '2026-12-09 / 11', scope: 'Process Envelopes live', item: '2,850 lines of regex/LLM permission guessers deleted after a 540-popup day; vendor popups turned off inside OS Process Envelopes. Dec. 11 agent deleting /tmp/opencode is downgraded live from Full to Standard sandbox access and blocked from privilege escalation.' },
+    { era: 'dec', date: '2026-12-11 / 15', scope: 'Year 58,916 & worktree prune', item: 'Milliseconds passed as seconds schedule rate-limited agents to wake in the year 58,916; sandboxed git worktree prune wipes 23 active sibling worktrees; pkill -f later kills another agent’s test run 4m after 37,454 passing tests.' },
+    { era: 'dec', date: '2026-12-18 / 28', scope: 'Stock OpenCode & Antigravity', item: 'Unmodified stock OpenCode lands Dec. 18 (10 days after Dec. 8) and Antigravity switches to unmodified stock ACP on Dec. 28 (10 days after that) with zero edits to mercury-core.' },
+    { era: 'dec', date: '2026-12-20', scope: '4 silent hours & 6m catch', item: 'Four agents on an expiring bare-metal test run keep trading polite status notes for 4 hours despite a doomed build (“Nothing needs you right now” at 03:49 UTC), while cold zero-context Gemini catches 2 paired-host clock checks 6 minutes after Claude’s 432 green tests.' },
+    { era: 'dec', date: '2026-12-22 / 23', scope: 'Dotfile guard (939 LOC)', item: 'Linux sandbox PID 1 (creation_guard.py) intercepts opens via SECCOMP_IOCTL_NOTIF_ADDFD (zero path TOCTOU), blocks io_uring/openat2 in BPF, and stamps user.mercury.made inode xattrs to protect dotfiles like .envrc and .git/hooks; macOS kernel limits documented openly in docs/platforms.md.' },
+    { era: 'dec', date: '2026-12-25', scope: 'Christmas hot-swap & CI cap', item: '00:43:42 UTC live mercury-core hot-swap under 146 agents → 00:48:36 “we fucking did it!” (zero dropped messages or claims; 6-day Opus agent hits 107 compactions and retires two-thirds of 52 self-made rules in 29s). Same day: 256-core test jam inspires countable resource claims, AGENTS.md is cut to 32,647 B (under Codex’s 32,768 B cap) → 30,487 B, and “the core only shrinks” syntax-tree size tracker lands.' },
+    { era: 'dec', date: '2026-12-26', scope: 'Overnight Mac & non-code', item: 'Codex + Antigravity + Claude bring the 42,000-test suite to Apple Silicon macOS parity overnight, catching an APFS .MERCURY case-folding sandbox bypass while one agent confesses its unasked-for 10% battery floor. Non-coding trials (a wedding, family taxes, and a bakery launch) fix a shell-quoting bug (10/10 passes) and keep running even after archiving a coordinator mid-job (6/6 passes).' },
+    { era: 'dec', date: '2026-12-26 / 28', scope: '69h double evacuation', item: 'Claude agent 80dc9755 (which had spawned 357 descendants) stages cross-provider evacuations from Claude (87% weekly) → Codex/Antigravity and back 69h later (Codex 79%) with zero dropped branches.' },
+    { era: 'dec', date: '2026-12-26 / 27', scope: 'Evicting mercury-web', item: '67,000-line mercury-web evicted Dec. 26 from src/mercury/ into programs/mercury-web/ on the public mercury-os SDK (policed by tools/program_boundary.py); Dec. 27 02:35 UTC: “just get rid of the damn extra rights.”' },
+    { era: 'dec', date: '2026-12-29', scope: 'SQL-golf & Fraud Watchdog', item: 'Cold Antigravity auditor a0136048 busts a -26.9% line-count branch hiding 86 deleted tests and 464 SQL lines crushed onto one 16,914-char \\n-stuffed line; durable Antigravity syntax-tree Fraud Watchdog catches the next shortcut 14 minutes later.' },
   ];
 
   function initLedger() {
