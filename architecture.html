@@ -137,8 +137,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      font-family: var(--code-font);
-      font-size: 11px;
+      font-family: var(--ui-font);
+      font-size: 11.5px;
       color: var(--ink3);
     }
     .code-excerpt-bar strong {
@@ -262,7 +262,7 @@
     </nav>
 
     <!-- FIGURE 1: 4-STRATUM OPTICAL ARCHITECTURE -->
-    <section class="m-glass arch-diagram-sheet" aria-label="Mercury 4-Stratum Agent OS Diagram">
+    <section class="gallery-plate arch-diagram-sheet" aria-label="Mercury 4-Stratum Agent OS Diagram">
       <div class="arch-svg-wrap">
         <canvas
           id="arch-stack-canvas"
@@ -272,8 +272,8 @@
         ></canvas>
       </div>
       <div class="arch-diagram-cap">
-        <span id="arch-stack-cap">Hover any stratum · Trust boundary enforces Linux bwrap + Landlock + seccomp · macOS Seatbelt</span>
-        <span class="mono">NDJSON v2 over AF_UNIX &amp; Mach</span>
+        <span id="arch-stack-cap">Hover any layer · Trust boundary enforces Linux bwrap + Landlock + seccomp · macOS Seatbelt</span>
+        <span class="arch-cap-meta">NDJSON v2 over AF_UNIX &amp; Mach</span>
       </div>
     </section>
 
@@ -325,8 +325,56 @@ SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; bash -&gt; 
       </p>
     </div>
 
+    <!-- ALWAYS-VISIBLE INTERACTIVE SIX KERNEL PRIMITIVES BLUEPRINT -->
+    <div class="arch-prim-blueprint" id="arch-primitives-stage"></div>
+
+    <!-- ALWAYS-VISIBLE VERIFIED KERNEL BOUNDS INDEX (clicking any row focuses it above) -->
+    <div class="clean-table-wrap arch-prim-index-wrap">
+      <table class="facts-table arch-prim-index" aria-label="The six kernel-enforced agent primitives and verified bounds">
+        <thead>
+          <tr>
+            <th>Primitive</th>
+            <th>Kernel Contract</th>
+            <th>Verified Bounds &amp; Guarantee</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="prim-scope" class="arch-prim-row is-active" data-arch-prim="scope">
+            <td><strong>01 · Scope</strong></td>
+            <td>Shared <strong>Space</strong>, channel (<code>-c #name</code>), or private <strong><code>--mine</code></strong> scratch. Space placement is immutable.</td>
+            <td>Independent <code>4,096</code>-record / <code>16 MiB</code> quota per scope; identical keys across scopes never collide.</td>
+          </tr>
+          <tr id="prim-message" class="arch-prim-row" data-arch-prim="message">
+            <td><strong>02 · Message &amp; Files</strong></td>
+            <td>Immutable sequenced log, <code>--ambient</code> 0-wake channels (unless <code>--wake</code> names targets), SHA-256 <code>files</code>, and FTS5 search.</td>
+            <td>Two-phase <code>inbox</code> then idempotent <code>ack</code> (receipt, not completion). File updates require <code>--replace &lt;sha256&gt;</code>.</td>
+          </tr>
+          <tr id="prim-record" class="arch-prim-row" data-arch-prim="record">
+            <td><strong>03 · Record</strong></td>
+            <td>JSON/text under slash keys advancing a store-wide monotonic revision clock. Touching another peer’s key requires <code>--if-rev N</code>.</td>
+            <td><code>64 KiB</code> max value; <code>64</code> writes / <code>192 KiB</code> batch; <code>1s..30d</code> TTL; <code>24h</code> tombstones; <code>put_id</code> retry dedup.</td>
+          </tr>
+          <tr id="prim-claim" class="arch-prim-row" data-arch-prim="claim">
+            <td><strong>04 · Claim</strong></td>
+            <td>Advisory or exclusive (<code>-x</code>) path-segment leases normalized across Git worktrees via <code>-p</code>. Coordination lease, not a filesystem ACL.</td>
+            <td><code>30m</code> def (<code>1s..12h</code>); <code>120s</code> FIFO confirm; <code>64</code>/owner; anti-starvation queue; transactional BFS deadlock refusal.</td>
+          </tr>
+          <tr id="prim-watch" class="arch-prim-row" data-arch-prim="watch">
+            <td><strong>05 · Watch</strong></td>
+            <td>Durable SQLite wake predicates (<code>agent</code>, <code>state:</code>, <code>claim:</code>, <code>channel:</code>, <code>human:</code>, timers) with <code>--all</code> / <code>--any</code> / <code>--quorum K</code>.</td>
+            <td><code>32</code> active/agent; <code>64</code> clauses; timers up to <code>366d</code>, <code>--every</code> up to <code>30d</code>; <code>@rev=N --if-unmet</code> prevents lost wakeups.</td>
+          </tr>
+          <tr id="prim-request" class="arch-prim-row" data-arch-prim="request">
+            <td><strong>06 · Request</strong></td>
+            <td>Non-blocking cards to web, Telegram, or Slack: <code>decide</code> (guidance), <code>authorize</code> (exact-once action), and <code>access</code> (OS widen).</td>
+            <td><code>decide</code> <code>24h</code> / ≤<code>8</code> options; <code>authorize</code> <code>1h</code> def; <code>LINEAGE</code> barred from answering; <code>human run</code> consumes once atomically.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
     <!-- FIGURE 2: CLAIMS & DEADLOCK -->
-    <section class="m-glass arch-diagram-sheet" aria-label="Hierarchical exclusive claims, anti-starvation FIFO queue, and transactional BFS deadlock refusal">
+    <section class="gallery-plate arch-diagram-sheet" aria-label="Hierarchical exclusive claims, anti-starvation FIFO queue, and transactional BFS deadlock refusal">
       <div class="arch-svg-wrap">
         <canvas
           id="arch-claims-canvas"
@@ -337,61 +385,9 @@ SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; bash -&gt; 
       </div>
       <div class="arch-diagram-cap">
         <span>Siblings run in parallel when unqueued; once a parent queues, later child requests wait behind it so parents never starve.</span>
-        <span class="mono">core/records/claims_ops.py</span>
+        <span class="arch-cap-meta">core/records/claims_ops.py</span>
       </div>
     </section>
-
-    <details class="arch-disclosure" id="disc-primitives">
-      <summary>
-        <span>Full specification of the six primitives &amp; verified bounds</span>
-        <span class="disc-meta">6 primitives · quotas &amp; concurrency</span>
-      </summary>
-      <div class="arch-disclosure-body">
-        <div class="clean-table-wrap">
-          <table class="facts-table" aria-label="The six kernel-enforced agent primitives and verified bounds">
-            <thead>
-              <tr>
-                <th>Primitive</th>
-                <th>Semantics</th>
-                <th>Verified Bounds &amp; Guarantee</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr id="prim-scope">
-                <td><strong>1. Scope</strong></td>
-                <td>Shared <strong>Space</strong>, channel (<code>-c #name</code>), or private <strong><code>--mine</code></strong> scratch. Space placement is immutable.</td>
-                <td>Independent <code>4,096</code>-record / <code>16 MiB</code> quota per scope; identical keys across scopes never collide.</td>
-              </tr>
-              <tr id="prim-message">
-                <td><strong>2. Message &amp; Files</strong></td>
-                <td>Immutable sequenced log, <code>--ambient</code> 0-wake rooms (unless <code>--wake</code> names targets), SHA-256 <code>files</code>, and FTS5 search.</td>
-                <td>Two-phase <code>inbox</code> then idempotent <code>ack</code> (receipt, not completion). File updates require <code>--replace &lt;sha256&gt;</code>.</td>
-              </tr>
-              <tr id="prim-record">
-                <td><strong>3. Record</strong></td>
-                <td>JSON/text under slash keys advancing a store-wide monotonic revision clock. Touching another peer’s key requires <code>--if-rev N</code>.</td>
-                <td><code>64 KiB</code> max value; <code>64</code> writes / <code>192 KiB</code> batch; <code>1s..30d</code> TTL; <code>24h</code> tombstones; <code>put_id</code> retry dedup.</td>
-              </tr>
-              <tr id="prim-claim">
-                <td><strong>4. Claim</strong></td>
-                <td>Advisory or exclusive (<code>-x</code>) path-segment leases normalized across Git worktrees via <code>-p</code>. Coordination lease, not a filesystem ACL.</td>
-                <td><code>30m</code> def (<code>1s..12h</code>); <code>120s</code> FIFO confirm; <code>64</code>/owner; anti-starvation queue; transactional BFS deadlock refusal.</td>
-              </tr>
-              <tr id="prim-watch">
-                <td><strong>5. Watch</strong></td>
-                <td>Durable SQLite wake predicates (<code>agent</code>, <code>state:</code>, <code>claim:</code>, <code>channel:</code>, <code>human:</code>, timers) with <code>--all</code> / <code>--any</code> / <code>--quorum K</code>.</td>
-                <td><code>32</code> active/agent; <code>64</code> clauses; timers up to <code>366d</code>, <code>--every</code> up to <code>30d</code>; <code>@rev=N --if-unmet</code> prevents lost wakeups.</td>
-              </tr>
-              <tr id="prim-request">
-                <td><strong>6. Request</strong></td>
-                <td>Non-blocking cards to web, Telegram, or Slack: <code>decide</code> (guidance), <code>authorize</code> (exact-once action), and <code>access</code> (OS widen).</td>
-                <td><code>decide</code> <code>24h</code> / ≤<code>8</code> options; <code>authorize</code> <code>1h</code> def; <code>LINEAGE</code> barred from answering; <code>human run</code> consumes once atomically.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </details>
 
     <details class="arch-disclosure" id="prim-sovereignty">
       <summary>
@@ -510,7 +506,7 @@ SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; bash -&gt; 
     </div>
 
     <!-- FIGURE 3: 3-PROCESS CRYPTOGRAPHIC AIRLOCK -->
-    <section class="m-glass arch-diagram-sheet is-canvas-only" aria-label="Federated Spaces 3-Process Key-Isolation and Envelope Flow Diagram">
+    <section class="gallery-plate arch-diagram-sheet is-canvas-only" aria-label="Federated Spaces 3-Process Key-Isolation and Envelope Flow Diagram">
       <div class="arch-svg-wrap">
         <canvas
           id="arch-spaces-canvas"
@@ -615,9 +611,295 @@ SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; bash -&gt; 
   <script src="./optical_figures.js"></script>
   <script>
     (function () {
+      var root = document.getElementById('arch-primitives-stage');
+      var opt = window.MercuryOptical;
+      var selectArchPrimitive = null;
+
+      if (root && opt) {
+        var st = {
+          active: 'scope',
+          scope: 'mine',
+          msgMode: 'active',
+          casWinner: 'baker',
+          claimDom: 'code',
+          watchKind: 'state',
+        };
+        var ORDER = ['scope', 'message', 'record', 'claim', 'watch', 'request'];
+        var SPECS = {
+          scope: {
+            num: '01',
+            tab: 'Scope',
+            kicker: '01 · KERNEL PRIMITIVE · VISIBILITY & ISOLATION',
+            title: 'Scope',
+            summary: 'Every record, message, and watch lives in one explicit visibility plane — shared Space, a named channel, or private --mine scratch. An agent’s Space placement is immutable at birth.',
+            specs: [
+              ['QUOTAS', '4,096 records and 16 MiB independent quota per scope'],
+              ['NAMESPACE', 'Identical keys across Space, #channel, and --mine never collide'],
+              ['IMMUTABILITY', 'Agent Space placement cannot be reassigned after spawn'],
+            ],
+            toggles: [
+              { group: 'scope', val: 'space',   label: 'Space' },
+              { group: 'scope', val: 'channel', label: '#channel' },
+              { group: 'scope', val: 'mine',    label: '--mine' },
+            ],
+            cmd: function () {
+              return {
+                space:   'mercury state set audit/rc3 -f status=ok',
+                channel: "mercury state set order/42 -F loaves=12 -c '#kitchen'",
+                mine:    "mercury state set scratch/plan 'v1' --mine",
+              }[st.scope];
+            },
+            draw: function (ctx, w, h, P, t) { opt.drawPrimitiveScope(ctx, w, h, P, t, st); },
+          },
+          message: {
+            num: '02',
+            tab: 'Message',
+            kicker: '02 · KERNEL PRIMITIVE · SEQUENCED LOG & FILES',
+            title: 'Message & Files',
+            summary: 'Immutable sequenced channel log with content-addressed SHA-256 artifacts and full-text FTS5 search. Active channels wake members; --ambient channels stay silent at $0 unless --wake names a peer.',
+            specs: [
+              ['DELIVERY', 'Two-phase inbox read then idempotent ack (receipt, not completion)'],
+              ['WAKE CONTROL', 'Active channels wake members; --ambient wakes 0 peers by default'],
+              ['ARTIFACTS', 'Content-addressed SHA-256 files; updates require --replace <sha256>'],
+            ],
+            toggles: [
+              { group: 'msgMode', val: 'active',  label: 'Active' },
+              { group: 'msgMode', val: 'ambient', label: '--ambient' },
+            ],
+            cmd: function () {
+              return st.msgMode === 'ambient'
+                ? "mercury send '#ops' --ambient --wake codex"
+                : "mercury send '#ops' 'Ready for review'";
+            },
+            draw: function (ctx, w, h, P, t) { opt.drawPrimitiveMessage(ctx, w, h, P, t, st); },
+          },
+          record: {
+            num: '03',
+            tab: 'Record',
+            kicker: '03 · KERNEL PRIMITIVE · COMPARE-AND-SET STATE',
+            title: 'Record',
+            summary: 'Structured JSON or text under slash-delimited keys advancing a store-wide monotonic revision clock inside the single-writer STRICT SQLite WAL.',
+            specs: [
+              ['BOUNDS', '64 KiB max value · 64 writes / 192 KiB atomic batch · 1s–30d TTL'],
+              ['RACE GUARD', 'Updating another peer’s key requires --if-rev N · 24h tombstones'],
+              ['RETRY SAFETY', 'Deterministic put_id keys prevent duplicate writes across reconnects'],
+            ],
+            toggles: [
+              { group: 'casWinner', val: 'baker', label: 'Baker first' },
+              { group: 'casWinner', val: 'buyer', label: 'Buyer first' },
+            ],
+            cmd: function () {
+              return 'mercury state set order/42 -f item=rye -F loaves=16 --if-rev 3';
+            },
+            draw: function (ctx, w, h, P, t) { opt.drawPrimitiveRecord(ctx, w, h, P, t, st); },
+          },
+          claim: {
+            num: '04',
+            tab: 'Claim',
+            kicker: '04 · KERNEL PRIMITIVE · FAIR LEASES & DEADLOCKS',
+            title: 'Claim',
+            summary: 'Advisory or exclusive (-x) path-segment coordination leases normalized across Git worktrees via -p, enforced inside one SQLite savepoint.',
+            specs: [
+              ['LEASE CLOCK', '30m default (1s–12h max) · 120s FIFO confirm · 64 active per owner'],
+              ['ANTI-STARVATION', 'Siblings run in parallel until a parent queues #1 FIFO'],
+              ['DEADLOCK PROOF', 'Transactional BFS refuses circular waits atomically before queueing'],
+            ],
+            toggles: [
+              { group: 'claimDom', val: 'code',   label: 'Code' },
+              { group: 'claimDom', val: 'bakery', label: 'Bakery' },
+            ],
+            cmd: function () {
+              return st.claimDom === 'code'
+                ? "mercury claim 'Fix auth' -x -p src/auth/"
+                : "mercury claim 'Bake rye' -x --on shop/oven";
+            },
+            draw: function (ctx, w, h, P, t) { opt.drawPrimitiveClaim(ctx, w, h, P, t, st); },
+          },
+          watch: {
+            num: '05',
+            tab: 'Watch',
+            kicker: '05 · KERNEL PRIMITIVE · DURABLE 0-PID WAKEUPS',
+            title: 'Watch',
+            summary: 'Durable SQLite wake predicates over agents, state prefixes, claims, channels, approvals, and wall-clock timers — with --all, --any, and --quorum K combinators.',
+            specs: [
+              ['CAPACITY', '32 active watches per agent · up to 64 clauses per watch'],
+              ['TIMERS', 'One-shot timers up to 366d ahead · recurring --every up to 30d'],
+              ['NO LOST WAKES', '@rev=N --if-unmet checks current state atomically before sleeping'],
+            ],
+            toggles: [
+              { group: 'watchKind', val: 'state', label: 'Records' },
+              { group: 'watchKind', val: 'claim', label: 'Claim' },
+              { group: 'watchKind', val: 'timer', label: 'Timer' },
+            ],
+            cmd: function () {
+              return {
+                state: 'mercury watch state:quote/van/ --count 3 --if-unmet',
+                claim: 'mercury watch claim:shop/oven --when free',
+                timer: 'mercury watch --in 45m',
+              }[st.watchKind];
+            },
+            draw: function (ctx, w, h, P, t) { opt.drawPrimitiveWatch(ctx, w, h, P, t, st); },
+          },
+          request: {
+            num: '06',
+            tab: 'Request',
+            kicker: '06 · KERNEL PRIMITIVE · CRYPTOGRAPHIC HUMAN GATE',
+            title: 'Request',
+            summary: 'Non-blocking cards routed to web, Telegram, or Slack separating guidance (decide), exact-once command/action gates (authorize), and OS sandbox widening (access).',
+            specs: [
+              ['CARD BOUNDS', 'decide: 24h / ≤8 options · authorize: 1h default exact-once digest'],
+              ['TRUST WALL', 'CallerKind.LINEAGE is absent from question.answer in core/ops.py'],
+              ['EXECUTION', 'human run verifies and consumes an approved card atomically once'],
+            ],
+            toggles: null,
+            badge: 'Only you can answer',
+            cmd: function () {
+              return "mercury human authorize './deploy.sh 2.4' --command";
+            },
+            draw: function (ctx, w, h, P, t) { opt.drawPrimitiveRequest(ctx, w, h, P, t, st); },
+          },
+        };
+
+        function esc(s) {
+          return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        root.innerHTML =
+          '<div class="pb-tabs-wrap" style="justify-content:flex-start;margin-bottom:16px;">' +
+            '<div class="m-pill pb-tabs" role="tablist" aria-label="Inspect a kernel primitive">' +
+              ORDER.map(function (k) {
+                var m = SPECS[k];
+                return '<button type="button" class="pb-tab' + (k === st.active ? ' active' : '') + '" role="tab" aria-selected="' + (k === st.active) + '" data-ap-tab="' + k + '"><span class="pb-tab-n">' + m.num + '</span>' + esc(m.tab) + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="gallery-plate pb-focal">' +
+            '<div class="pb-focal-visual">' +
+              '<canvas id="arch-prim-canvas" class="optical-canvas" role="img" aria-label="Interactive kernel primitive diagram"></canvas>' +
+            '</div>' +
+            '<div class="pb-focal-panel arch-prim-panel">' +
+              '<div class="arch-prim-kicker" id="ap-kicker"></div>' +
+              '<div class="pb-panel-top">' +
+                '<h3 class="pb-panel-title" id="ap-title"></h3>' +
+                '<div id="ap-ctrl"></div>' +
+              '</div>' +
+              '<p class="pb-desc" id="ap-summary"></p>' +
+              '<div class="arch-prim-specs" id="ap-specs"></div>' +
+              '<div class="pb-cmd-row">' +
+                '<code class="pb-cmd" id="ap-cmd"></code>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        var canvas = document.getElementById('arch-prim-canvas');
+        var handle = opt.mountCanvas(
+          canvas,
+          function (ctx, w, h, P, t) { SPECS[st.active].draw(ctx, w, h, P, t); },
+          { height: function (w) { return w < 500 ? 252 : 396; }, animate: true }
+        );
+
+        if (canvas) {
+          canvas.addEventListener('click', function (e) {
+            if (st.active !== 'scope') return;
+            var r = canvas.getBoundingClientRect();
+            var compact = r.width < 430;
+            var cx = r.width * (compact ? 0.36 : 0.34);
+            var cy = r.height * 0.50;
+            var R = Math.min(r.width * (compact ? 0.28 : 0.24), r.height * 0.37, 114);
+            var mx = e.clientX - r.left;
+            var my = e.clientY - r.top;
+            if (mx > cx + R) {
+              if (my < cy - R * 0.33) st.scope = 'space';
+              else if (my < cy + R * 0.33) st.scope = 'channel';
+              else st.scope = 'mine';
+            } else {
+              var d = Math.hypot(mx - cx, my - cy) / R;
+              if (d < 0.36) st.scope = 'mine';
+              else if (d < 0.70) st.scope = 'channel';
+              else st.scope = 'space';
+            }
+            renderArchPrim();
+          });
+        }
+
+        function escFlags(s) {
+          return esc(s).replace(/(^|\s|\()(--?[a-zA-Z0-9_-]+)/g, '$1<span class="pb-nowrap">$2</span>');
+        }
+
+        function renderArchPrim() {
+          var m = SPECS[st.active];
+          root.querySelectorAll('[data-ap-tab]').forEach(function (b) {
+            var on = b.getAttribute('data-ap-tab') === st.active;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          document.querySelectorAll('[data-arch-prim]').forEach(function (tr) {
+            tr.classList.toggle('is-active', tr.getAttribute('data-arch-prim') === st.active);
+          });
+          if (canvas) canvas.style.cursor = st.active === 'scope' ? 'pointer' : 'default';
+
+          document.getElementById('ap-kicker').textContent = m.kicker;
+          document.getElementById('ap-title').textContent = m.title;
+          document.getElementById('ap-summary').innerHTML = escFlags(m.summary);
+          document.getElementById('ap-specs').innerHTML = m.specs
+            .map(function (row) {
+              return '<div class="arch-prim-spec-row"><span class="arch-prim-spec-k">' + esc(row[0]) + '</span><span class="arch-prim-spec-v">' + escFlags(row[1]) + '</span></div>';
+            })
+            .join('');
+          document.getElementById('ap-cmd').innerHTML = escFlags(m.cmd());
+
+          var ctrlEl = document.getElementById('ap-ctrl');
+          if (m.toggles) {
+            ctrlEl.innerHTML = '<div class="pb-mini-toggle" role="group" aria-label="' + esc(m.title) + ' mode">' +
+              m.toggles.map(function (tg) {
+                return '<button type="button" class="pb-pill' + (st[tg.group] === tg.val ? ' active' : '') + '" data-ap-group="' + tg.group + '" data-ap-val="' + tg.val + '">' + esc(tg.label) + '</button>';
+              }).join('') + '</div>';
+            ctrlEl.querySelectorAll('[data-ap-group]').forEach(function (b) {
+              b.addEventListener('click', function () {
+                st[b.getAttribute('data-ap-group')] = b.getAttribute('data-ap-val');
+                renderArchPrim();
+              });
+            });
+          } else if (m.badge) {
+            ctrlEl.innerHTML = '<span class="pb-tag-ok">' + esc(m.badge) + '</span>';
+          } else {
+            ctrlEl.innerHTML = '';
+          }
+
+          if (handle) handle.drawNow();
+        }
+
+        selectArchPrimitive = function (key) {
+          if (!SPECS[key]) return;
+          st.active = key;
+          renderArchPrim();
+        };
+
+        root.querySelectorAll('[data-ap-tab]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            selectArchPrimitive(b.getAttribute('data-ap-tab'));
+          });
+        });
+
+        document.querySelectorAll('[data-arch-prim]').forEach(function (tr) {
+          tr.addEventListener('click', function () {
+            selectArchPrimitive(tr.getAttribute('data-arch-prim'));
+            root.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        });
+
+        renderArchPrim();
+      }
+
       function openHashTarget() {
         var id = location.hash && location.hash.slice(1);
         if (!id) return;
+        if (id.indexOf('prim-') === 0 && selectArchPrimitive) {
+          var key = id.slice(5);
+          if (['scope', 'message', 'record', 'claim', 'watch', 'request'].indexOf(key) >= 0) {
+            selectArchPrimitive(key);
+          }
+        }
         var el = document.getElementById(id);
         if (!el) return;
         var det = el.tagName === 'DETAILS' ? el : el.closest('details');

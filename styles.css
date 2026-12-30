@@ -574,8 +574,9 @@ html[data-mode="light"] body:not(.is-space-home) .hud-float::before {
 }
 
 .footer-ver {
-  font-family: var(--code-font);
-  font-size: 11.5px;
+  font-family: var(--ui-font);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--ink3);
 }
 
@@ -829,8 +830,9 @@ input:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  font-family: var(--code-font);
-  font-size: 11px;
+  font-family: var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--ink3);
 }
 
@@ -2157,8 +2159,8 @@ body.is-space-home #mercury-ambient-world {
 }
 
 .arch-band-sub {
-  font-family: var(--code-font);
-  font-size: 11.5px;
+  font-family: var(--ui-font);
+  font-size: 12px;
   color: var(--ink3);
 }
 
@@ -2185,13 +2187,13 @@ body.is-space-home #mercury-ambient-world {
   background: var(--accent-soft);
   border-color: var(--glass-border-strong);
   color: var(--ink);
-  font-family: var(--code-font);
-  font-size: 12px;
+  font-family: var(--ui-font);
+  font-size: 12.2px;
 }
 
 .arch-chip.is-mono {
-  font-family: var(--code-font);
-  font-size: 12px;
+  font-family: var(--ui-font);
+  font-size: 12.2px;
   color: var(--ink);
 }
 
@@ -2945,11 +2947,13 @@ html[data-mode="light"] body.is-nyt-feature #mercury-ambient-world {
 }
 
 .nyt-canvas-box {
-  background: var(--nyt-panel);
-  border: 1px solid var(--nyt-rule);
-  border-radius: 14px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--nyt-rule);
+  border-bottom: 1px solid var(--nyt-rule);
+  border-radius: 0;
+  padding: 16px 0;
+  margin-bottom: 16px;
 }
 .nyt-canvas-box canvas {
   width: 100%;
@@ -3139,13 +3143,21 @@ html[data-mode="light"] body.is-nyt-feature #mercury-ambient-world {
 .nyt-three-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 0;
+  margin-top: 4px;
 }
 .nyt-three-facts > div {
-  padding: 13px 15px;
-  border-radius: 12px;
-  background: var(--nyt-panel);
-  border: 1px solid var(--nyt-rule);
+  padding: 4px 18px 4px 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+}
+.nyt-three-facts > div + div {
+  padding-left: 18px;
+  border-left: 1px solid var(--nyt-rule);
+}
+.nyt-three-facts > div:last-child {
+  padding-right: 0;
 }
 .nyt-fact-k {
   display: block;
@@ -3168,8 +3180,11 @@ html[data-mode="light"] body.is-nyt-feature #mercury-ambient-world {
   font-size: 11.5px;
 }
 .nyt-big-num {
-  font-size: 20px;
+  font-family: var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  font-size: 21px;
   font-weight: 560;
+  letter-spacing: -0.02em;
   color: var(--nyt-ink);
   margin: 2px 0 6px;
 }
@@ -3509,7 +3524,9 @@ html[data-mode="light"] body.is-nyt-feature .seg-btn[aria-pressed="true"] {
   .nyt-bar-row { grid-template-columns: 1fr; gap: 10px; }
   .nyt-bar-scan { text-align: left; display: flex; gap: 8px; align-items: baseline; }
   .nyt-log-axis { padding: 4px 14px 0; }
-  .nyt-three-facts { grid-template-columns: 1fr; }
+  .nyt-three-facts { grid-template-columns: 1fr; gap: 14px; }
+  .nyt-three-facts > div { padding: 0; }
+  .nyt-three-facts > div + div { padding-left: 0; padding-top: 14px; border-left: 0; border-top: 1px solid var(--nyt-rule); }
   .nyt-two-col-compare { grid-template-columns: 1fr; }
   .nyt-two-sliders { grid-template-columns: 1fr; }
   .nyt-space-canvas-wrap { height: 340px; }
@@ -3593,8 +3610,9 @@ html[data-mode="light"] body.is-nyt-feature .nyt-media-frame {
 }
 
 .nyt-hero-telemetry .t-num {
-  font-family: var(--code-font);
-  font-size: 16px;
+  font-family: var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  font-size: 16.5px;
   font-weight: 560;
   letter-spacing: -0.02em;
   color: var(--nyt-ink);
@@ -3728,8 +3746,11 @@ html[data-mode="light"] body.is-nyt-feature .nyt-media-frame {
 }
 
 .contract-card .c-tag {
-  font-family: var(--code-font);
-  font-size: 11.5px;
+  font-family: var(--label-font);
+  font-weight: 350;
+  font-size: 10.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
   color: var(--accent);
 }
 
@@ -3798,86 +3819,94 @@ html[data-mode="light"] body.is-nyt-feature .nyt-media-frame {
 .nyt-pages-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 18px;
+  padding-top: 4px;
 }
 .nyt-page-card {
-  padding: 12px 13px;
-  border-radius: 12px;
-  background: var(--nyt-panel);
-  border: 1px solid var(--nyt-rule);
+  padding: 12px 0 4px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  border-top: 1.5px solid var(--nyt-rule-strong);
   display: flex;
   flex-direction: column;
   gap: 5px;
-  transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
 }
 .nyt-page-card.is-dropped {
-  border-color: rgba(184, 104, 20, 0.36);
-  background: linear-gradient(180deg, rgba(184, 104, 20, 0.06) 0%, var(--nyt-panel) 48%);
-}
-html:not([data-mode="light"]) .nyt-page-card.is-dropped {
-  border-color: rgba(242, 177, 85, 0.36);
-  background: linear-gradient(180deg, rgba(242, 177, 85, 0.09) 0%, var(--nyt-panel) 48%);
+  border-top-color: var(--nyt-alert);
+  background: transparent;
 }
 .nyt-page-card.is-enforced {
-  border-color: rgba(14, 130, 104, 0.36);
-  background: linear-gradient(180deg, rgba(14, 130, 104, 0.06) 0%, var(--nyt-panel) 48%);
+  border-top-color: var(--nyt-accent);
+  background: transparent;
 }
-html:not([data-mode="light"]) .nyt-page-card.is-enforced {
-  border-color: rgba(63, 209, 168, 0.36);
-  background: linear-gradient(180deg, rgba(63, 209, 168, 0.09) 0%, var(--nyt-panel) 48%);
+.nyt-page-card[data-pin-page] {
+  cursor: pointer;
+  transition: opacity 140ms var(--ease);
+}
+.nyt-page-card[data-pin-page]:hover {
+  opacity: 0.84;
 }
 .nyt-page-card-tag {
-  font-family: var(--code-font);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
+  font-family: var(--label-font);
+  font-weight: 350;
+  font-size: 10.2px;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  font-weight: 600;
-  color: #b86814;
-}
-html:not([data-mode="light"]) .nyt-page-card-tag {
-  color: #f2b155;
+  color: var(--nyt-alert);
 }
 .nyt-page-card.is-enforced .nyt-page-card-tag {
-  color: #0e8268;
-}
-html:not([data-mode="light"]) .nyt-page-card.is-enforced .nyt-page-card-tag {
-  color: #49d8af;
+  color: var(--nyt-accent);
 }
 .nyt-page-card-quote {
-  font-size: 13px;
-  font-weight: 560;
+  font-size: 13.5px;
+  font-weight: 540;
   line-height: 1.38;
   color: var(--nyt-ink);
 }
 .nyt-page-card-why {
-  font-size: 12px;
-  line-height: 1.44;
+  font-size: 12.2px;
+  line-height: 1.48;
   color: var(--nyt-ink3);
   margin: 0;
 }
 
-/* Figure 3: Cross-Provider Hire Matrix, 6-Generation Depth, Provider Bars & Fraud X-Ray */
+/* Figure 3: Pure Swiss Print Spread (Zero SaaS Sub-Cards or Bubbly Progress Pills) */
 .nyt-metro-split {
   display: grid;
   grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
-  gap: 12px;
-  align-items: stretch;
-  margin-bottom: 12px;
+  gap: 28px;
+  align-items: start;
+  padding: 18px 0;
+  border-top: 1px solid var(--nyt-rule);
+  border-bottom: 1px solid var(--nyt-rule);
+  margin-bottom: 16px;
+}
+.nyt-metro-split .nyt-canvas-box {
+  border: 0;
+  padding: 0;
+  margin: 0;
 }
 .nyt-metro-right {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 22px;
+  padding-left: 26px;
+  border-left: 1px solid var(--nyt-rule);
 }
 .nyt-provider-card {
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--nyt-panel);
-  border: 1px solid var(--nyt-rule);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   gap: 10px;
+}
+.nyt-provider-card + .nyt-provider-card {
+  padding-top: 18px;
+  border-top: 1px solid var(--nyt-rule);
 }
 .nyt-provider-head {
   display: flex;
@@ -3887,88 +3916,92 @@ html:not([data-mode="light"]) .nyt-page-card.is-enforced .nyt-page-card-tag {
 }
 .nyt-provider-title {
   font-family: var(--label-font);
-  font-size: 11px;
-  letter-spacing: 0.11em;
+  font-size: 10.8px;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  font-weight: 560;
+  font-weight: 350;
   color: var(--nyt-ink2);
 }
 .nyt-provider-sub {
-  font-family: var(--code-font);
-  font-size: 11px;
+  font-family: var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--nyt-ink3);
 }
 .nyt-provider-rows {
   display: grid;
-  gap: 8px;
+  gap: 9px;
 }
 .nyt-provider-row {
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr) max-content;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 .nyt-provider-name {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12.2px;
-  font-weight: 520;
+  font-size: 12.4px;
+  font-weight: 480;
   color: var(--nyt-ink);
   white-space: nowrap;
 }
 .nyt-provider-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
+  display: none;
 }
 .nyt-provider-track {
-  height: 9px;
-  border-radius: 999px;
-  background: var(--nyt-inset);
+  height: 4px;
+  border-radius: 1px;
+  background: var(--nyt-rule);
   overflow: hidden;
 }
 .nyt-provider-fill {
   height: 100%;
-  border-radius: 999px;
-  min-width: 5px;
+  border-radius: 1px;
+  min-width: 3px;
 }
 .nyt-provider-val {
-  font-family: var(--code-font);
-  font-size: 11.2px;
-  color: var(--nyt-ink2);
+  font-family: var(--ui-font);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--nyt-ink3);
   text-align: right;
   white-space: nowrap;
 }
 .nyt-provider-val strong {
   color: var(--nyt-ink);
-  font-weight: 600;
+  font-weight: 560;
 }
 .nyt-gen-note {
   margin-top: 2px;
-  padding-top: 8px;
-  border-top: 1px solid var(--nyt-rule);
-  font-size: 11.5px;
-  line-height: 1.42;
+  font-size: 11.8px;
+  line-height: 1.48;
   color: var(--nyt-ink3);
 }
 .nyt-gen-note strong {
-  color: var(--nyt-ink);
+  color: var(--nyt-ink2);
+  font-weight: 540;
 }
 .nyt-evac-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 0;
+  margin-top: 4px;
 }
 .nyt-evac-card {
-  padding: 15px 17px;
-  border-radius: 14px;
-  background: var(--nyt-panel);
-  border: 1px solid var(--nyt-rule);
+  padding: 6px 20px 6px 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+}
+.nyt-evac-card + .nyt-evac-card {
+  padding-left: 20px;
+  padding-right: 0;
+  border-left: 1px solid var(--nyt-rule);
 }
 .nyt-evac-head {
   display: flex;
@@ -3978,22 +4011,24 @@ html:not([data-mode="light"]) .nyt-page-card.is-enforced .nyt-page-card-tag {
   flex-wrap: wrap;
 }
 .nyt-evac-tag {
-  font-family: var(--code-font);
-  font-size: 11px;
+  font-family: var(--label-font);
+  font-weight: 350;
+  font-size: 10.2px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--nyt-accent);
 }
 .nyt-evac-title {
   font-size: 15px;
-  font-weight: 560;
+  font-weight: 540;
   color: var(--nyt-ink);
   margin: 0;
 }
 .nyt-evac-quote {
   margin: 2px 0 0;
-  padding: 9px 12px;
+  padding: 6px 12px;
   border-left: 2px solid var(--nyt-accent);
-  background: var(--nyt-inset);
-  border-radius: 0 8px 8px 0;
+  background: transparent;
   font-family: var(--serif-font);
   font-style: italic;
   font-size: 14.5px;
@@ -4002,63 +4037,63 @@ html:not([data-mode="light"]) .nyt-page-card.is-enforced .nyt-page-card-tag {
 }
 .nyt-evac-meta {
   font-size: 12.8px;
-  line-height: 1.5;
+  line-height: 1.54;
   color: var(--nyt-ink2);
   margin: 0;
 }
 .nyt-fraud-timeline {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 0;
+  margin-top: 4px;
 }
 .nyt-fraud-step {
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--nyt-panel);
-  border: 1px solid var(--nyt-rule);
+  padding: 6px 18px 6px 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
-.nyt-fraud-step.is-catch {
-  border-color: rgba(201, 64, 50, 0.36);
-  background: linear-gradient(180deg, rgba(201, 64, 50, 0.05) 0%, var(--nyt-panel) 50%);
+.nyt-fraud-step + .nyt-fraud-step {
+  padding-left: 18px;
+  border-left: 1px solid var(--nyt-rule);
 }
-html:not([data-mode="light"]) .nyt-fraud-step.is-catch {
-  border-color: rgba(255, 110, 94, 0.38);
-  background: linear-gradient(180deg, rgba(255, 110, 94, 0.08) 0%, var(--nyt-panel) 50%);
-}
+.nyt-fraud-step:last-child { padding-right: 0; }
 .nyt-fraud-step-k {
-  font-family: var(--code-font);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
+  font-family: var(--label-font);
+  font-weight: 350;
+  font-size: 10.2px;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  font-weight: 600;
-  color: var(--nyt-accent);
+  color: var(--nyt-ink3);
 }
 .nyt-fraud-step.is-catch .nyt-fraud-step-k {
-  color: #c94032;
-}
-html:not([data-mode="light"]) .nyt-fraud-step.is-catch .nyt-fraud-step-k {
-  color: #ff7f70;
+  color: var(--nyt-alert);
 }
 .nyt-fraud-step strong {
-  font-size: 13.5px;
-  font-weight: 560;
+  font-size: 13.8px;
+  font-weight: 540;
   color: var(--nyt-ink);
 }
 .nyt-fraud-step p {
   margin: 0;
-  font-size: 12.2px;
-  line-height: 1.46;
+  font-size: 12.4px;
+  line-height: 1.5;
   color: var(--nyt-ink2);
 }
 
 @media (max-width: 900px) {
   .nyt-pages-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nyt-metro-split { grid-template-columns: 1fr; }
-  .nyt-evac-grid { grid-template-columns: 1fr; }
-  .nyt-fraud-timeline { grid-template-columns: 1fr; }
+  .nyt-metro-split { grid-template-columns: 1fr; gap: 20px; }
+  .nyt-metro-right { padding-left: 0; border-left: 0; padding-top: 18px; border-top: 1px solid var(--nyt-rule); }
+  .nyt-evac-grid { grid-template-columns: 1fr; gap: 16px; }
+  .nyt-evac-card { padding: 0; }
+  .nyt-evac-card + .nyt-evac-card { padding-left: 0; padding-top: 16px; border-left: 0; border-top: 1px solid var(--nyt-rule); }
+  .nyt-fraud-timeline { grid-template-columns: 1fr; gap: 16px; }
+  .nyt-fraud-step { padding: 0; }
+  .nyt-fraud-step + .nyt-fraud-step { padding-left: 0; padding-top: 16px; border-left: 0; border-top: 1px solid var(--nyt-rule); }
 }
 @media (max-width: 640px) {
   .seg-group { border-radius: 16px; }
@@ -4117,6 +4152,25 @@ html:not([data-mode="light"]) .nyt-fraud-step.is-catch .nyt-fraud-step-k {
 /* ============================================================================
    MERCURY OPTICAL CANVAS PLATES, SINGLE-STAGE PRIMITIVES & COLLAPSIBLE SPECS
    ============================================================================ */
+/* Quiet Apple/Editorial Matte-Glass Gallery Frame for Figures (matches origin.html poise) */
+.gallery-plate {
+  position: relative;
+  border-radius: var(--radius-plane);
+  background: #080e14;
+  border: 1px solid rgba(255, 255, 255, 0.095);
+  box-shadow:
+    0 28px 72px -24px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+[data-mode="light"] .gallery-plate {
+  background: #ffffff;
+  border-color: rgba(12, 32, 52, 0.11);
+  box-shadow:
+    0 24px 60px -22px rgba(10, 32, 52, 0.14),
+    inset 0 1px 0 #ffffff;
+}
+
 .optical-stage {
   border-radius: calc(var(--radius-plane) - 1px);
   overflow: hidden;
@@ -4165,8 +4219,10 @@ html:not([data-mode="light"]) .nyt-fraud-step.is-catch .nyt-fraud-step-k {
   font-weight: 500;
 }
 .pb-tab-n {
-  font-family: var(--code-font);
-  font-size: 10.5px;
+  font-family: var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 500;
   color: var(--ink3);
 }
 .pb-tab.active .pb-tab-n { color: var(--accent); }
@@ -4185,14 +4241,14 @@ html:not([data-mode="light"]) .nyt-fraud-step.is-catch .nyt-fraud-step-k {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--glass-inset);
+  background: #071017;
 }
 [data-mode="light"] .pb-focal-visual {
-  background: rgba(235, 245, 252, 0.56);
+  background: #fafcfe;
 }
 .pb-focal-panel {
   padding: 28px 30px;
-  min-height: 336px;
+  min-height: 352px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -4248,9 +4304,12 @@ html:not([data-mode="light"]) .nyt-fraud-step.is-catch .nyt-fraud-step-k {
   box-shadow: 0 1px 3px rgba(7, 30, 43, 0.12);
 }
 .pb-tag-ok {
-  font-family: var(--code-font);
-  font-size: 10.6px;
-  padding: 4px 10px;
+  font-family: var(--label-font);
+  font-weight: 350;
+  font-size: 9.8px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  padding: 5px 11px;
   border-radius: var(--radius-pill);
   background: var(--prim-ok-soft);
   border: 1px solid var(--prim-ok);
@@ -4359,8 +4418,9 @@ html:not([data-mode="light"]) .nyt-fraud-step.is-catch .nyt-fraud-step-k {
 .arch-disclosure summary:hover { color: var(--accent); }
 [data-mode="light"] .arch-disclosure summary:hover { color: var(--work); }
 .arch-disclosure summary .disc-meta {
-  font-family: var(--code-font);
-  font-size: 11.4px;
+  font-family: var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   font-weight: 400;
   color: var(--ink3);
   white-space: nowrap;
@@ -4368,8 +4428,9 @@ html:not([data-mode="light"]) .nyt-fraud-step.is-catch .nyt-fraud-step-k {
 }
 .arch-disclosure summary::after {
   content: "+";
-  font-family: var(--code-font);
-  font-size: 15px;
+  font-family: var(--ui-font);
+  font-weight: 350;
+  font-size: 16px;
   color: var(--ink3);
   margin-left: 8px;
   flex-shrink: 0;
@@ -4420,4 +4481,80 @@ html:not([data-mode="light"]) .nyt-fraud-step.is-catch .nyt-fraud-step-k {
   .pb-tabs { border-radius: 18px; }
   .pb-tab { height: 31px; padding: 0 10px; font-size: 12px; }
   .pb-tab-n { display: none; }
+}
+
+/* Architecture.html Always-Visible Six Kernel Primitives Blueprint */
+.arch-prim-blueprint {
+  margin: 22px 0 26px;
+}
+.arch-prim-panel {
+  min-height: 396px;
+  gap: 12px;
+}
+.arch-prim-kicker {
+  font-family: var(--label-font);
+  font-weight: 350;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+[data-mode="light"] .arch-prim-kicker { color: var(--work); }
+.arch-prim-specs {
+  display: flex;
+  flex-direction: column;
+  border-top: var(--hair) solid var(--rule);
+  margin-top: 2px;
+}
+.arch-prim-spec-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.arch-prim-spec-row:last-child { border-bottom: 0; }
+.arch-prim-spec-k {
+  font-family: var(--label-font);
+  font-weight: 350;
+  font-size: 9.6px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.arch-prim-spec-v {
+  font-family: var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.6px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+.arch-prim-index-wrap {
+  margin: 8px 0 34px;
+}
+.arch-prim-row {
+  cursor: pointer;
+  transition: background-color 140ms var(--ease);
+}
+.arch-prim-row:hover td {
+  color: var(--ink);
+}
+.arch-prim-row.is-active td:first-child strong {
+  color: var(--accent);
+}
+[data-mode="light"] .arch-prim-row.is-active td:first-child strong {
+  color: var(--work);
+}
+.arch-cap-meta {
+  font-family: var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.8px;
+  color: var(--ink3);
+}
+@media (max-width: 860px) {
+  .arch-prim-panel { min-height: 0; }
+}
+@media (max-width: 520px) {
+  .arch-prim-spec-row { grid-template-columns: 1fr; gap: 2px; }
 }

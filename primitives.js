@@ -21,7 +21,7 @@
     const st = {
       active: 'scope',     // 'scope' | 'message' | 'record' | 'claim' | 'watch' | 'request'
       scope: 'mine',       // 'space' | 'channel' | 'mine'
-      msgMode: 'ambient',  // 'ambient' | 'active'
+      msgMode: 'active',   // 'active' | 'ambient'
       casWinner: 'baker',  // 'baker' | 'buyer'
       claimDom: 'code',    // 'code' | 'bakery'
       watchKind: 'state',  // 'state' | 'claim' | 'timer'
@@ -59,13 +59,13 @@
         anchor: './architecture.html#prim-message',
         linkText: 'Delivery guarantees →',
         toggles: [
-          { group: 'msgMode', val: 'ambient', label: '--ambient' },
           { group: 'msgMode', val: 'active',  label: 'Active' },
+          { group: 'msgMode', val: 'ambient', label: '--ambient' },
         ],
         copy() {
           return st.msgMode === 'ambient'
-            ? { cmd: "mercury send '#ops' --ambient --wake codex", desc: 'Posts to a quiet room: wakes only Codex while other peers stay asleep at $0. Large artifacts pass by SHA-256 file.' }
-            : { cmd: "mercury send '#ops' 'Ready for review'", desc: 'Wakes every member of the room via crash-safe two-phase read-then-ack delivery.' };
+            ? { cmd: "mercury send '#ops' --ambient --wake codex", desc: 'Posts to a quiet channel: wakes only Codex while other peers stay asleep at $0. Large artifacts pass by SHA-256 file.' }
+            : { cmd: "mercury send '#ops' 'Ready for review'", desc: 'Wakes every member of the channel via crash-safe two-phase read-then-ack delivery.' };
         },
         draw: (ctx, w, h, P, t) => opt.drawPrimitiveMessage(ctx, w, h, P, t, st),
       },
@@ -156,7 +156,7 @@
         </div>
       </div>
 
-      <div class="m-glass pb-focal">
+      <div class="gallery-plate pb-focal">
         <div class="pb-focal-visual">
           <canvas id="pb-focal-canvas" class="optical-canvas" role="img" aria-label="Interactive Mercury primitive visualization"></canvas>
         </div>
@@ -187,20 +187,30 @@
     const handle = opt.mountCanvas(
       canvas,
       (ctx, w, h, P, t) => META[st.active].draw(ctx, w, h, P, t),
-      { height: (w) => (w < 500 ? 248 : 336), animate: true }
+      { height: (w) => (w < 500 ? 252 : 352), animate: true }
     );
 
-    // Direct click on Scope rings toggles ring seamlessly
+    // Direct click on Scope circles or labels toggles ring seamlessly
     if (canvas) {
       canvas.addEventListener('click', (e) => {
         if (st.active !== 'scope') return;
         const r = canvas.getBoundingClientRect();
-        const nx = (e.clientX - r.left - r.width * 0.5) / Math.min(r.width * 0.43, 182);
-        const ny = (e.clientY - r.top - r.height * 0.54) / Math.min(r.height * 0.34, 64);
-        const d = Math.hypot(nx, ny);
-        if (d < 0.40) st.scope = 'mine';
-        else if (d < 0.72) st.scope = 'channel';
-        else st.scope = 'space';
+        const compact = r.width < 430;
+        const cx = r.width * (compact ? 0.36 : 0.34);
+        const cy = r.height * 0.50;
+        const R = Math.min(r.width * (compact ? 0.28 : 0.24), r.height * 0.37, 114);
+        const mx = e.clientX - r.left;
+        const my = e.clientY - r.top;
+        if (mx > cx + R) {
+          if (my < cy - R * 0.33) st.scope = 'space';
+          else if (my < cy + R * 0.33) st.scope = 'channel';
+          else st.scope = 'mine';
+        } else {
+          const d = Math.hypot(mx - cx, my - cy) / R;
+          if (d < 0.36) st.scope = 'mine';
+          else if (d < 0.70) st.scope = 'channel';
+          else st.scope = 'space';
+        }
         renderPanel();
       });
     }

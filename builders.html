@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Build on Mercury — UNIX Gave Us the Process. Mercury Gives Us the Agent.</title>
-  <meta name="description" content="When agents live in the OS instead of inside one window, a one-sentence prompt or 16 lines of Python or TypeScript opens straight into every agent in your Space — across any enrolled provider or ACP runtime. Apache-2.0, zero third-party runtime dependencies." />
+  <title>Build on Mercury — Give Any Multi-Agent App a Real Operating System Underneath</title>
+  <meta name="description" content="Every multi-agent app today has to build its own private mini-OS — locking agents inside one app’s silo, rebuilding per-CLI adapters, and stitching together inconsistent vendor sandboxes. Plug any app into Mercury over one local socket — or prompt your own UI." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Mercury (mercuryos.dev)" />
   <meta property="og:url" content="https://mercuryos.dev/builders.html" />
-  <meta property="og:title" content="Build on Mercury — UNIX Gave Us the Process. Mercury Gives Us the Agent." />
-  <meta property="og:description" content="One prompt or 16 lines of Python / Node 24 TypeScript opens straight into every agent in your Space — across any enrolled provider or ACP runtime. Close the window, and the work keeps moving." />
+  <meta property="og:title" content="Build on Mercury — Give Any Multi-Agent App a Real Operating System Underneath" />
+  <meta property="og:description" content="Break per-app agent silos: plug any multi-agent app into Mercury over one local socket — or prompt your own UI — for shared cross-tool pipes and locks, zero-VM OS sandboxes, 0 MB idle sleep, and federated Spaces." />
   <meta property="og:image" content="https://mercuryos.dev/assets/captures/og-builders.png" />
   <meta property="og:image:width" content="2400" />
   <meta property="og:image:height" content="1260" />
   <meta name="author" content="Ini Oguntola" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:creator" content="@ini_og" />
-  <meta name="twitter:title" content="Build on Mercury — UNIX Gave Us the Process. Mercury Gives Us the Agent." />
-  <meta name="twitter:description" content="One prompt or 16 lines of Python / Node 24 TypeScript opens straight into every agent in your Space — across any enrolled provider or ACP runtime. Close the window, and the work keeps moving." />
+  <meta name="twitter:title" content="Build on Mercury — Give Any Multi-Agent App a Real Operating System Underneath" />
+  <meta name="twitter:description" content="Break per-app agent silos: plug any multi-agent app into Mercury over one local socket — or prompt your own UI — for shared cross-tool pipes and locks, zero-VM OS sandboxes, 0 MB idle sleep, and federated Spaces." />
   <meta name="twitter:image" content="https://mercuryos.dev/assets/captures/og-builders.png" />
   <link rel="canonical" href="https://mercuryos.dev/builders.html" />
   <link rel="alternate" type="text/plain" href="./llms.txt" title="Mercury LLM Index" />
@@ -59,61 +59,265 @@
       width: 100%;
       max-width: 1120px;
       margin: 0 auto;
-      padding: 28px 24px 84px;
+      padding: 28px 24px 88px;
       overflow-x: clip;
     }
     @media (max-width: 640px) {
       .builder-stage { padding: 18px 16px 64px; }
     }
 
-    section[id] { scroll-margin-top: 112px; }
+    [id] { scroll-margin-top: 112px; }
     @media (max-width: 780px) {
-      section[id] { scroll-margin-top: 148px; }
+      [id] { scroll-margin-top: 148px; }
     }
 
-    /* ACT 0: MINIMALIST KEYNOTE HEADER */
-    .builder-hero {
-      padding: 4px 0 18px;
-    }
+    /* ACT 0: FEYNMAN HERO & 4-LENS INTERACTIVE BEFORE / AFTER STAGE */
+    .builder-hero { padding: 4px 0 12px; }
     .builder-h1 {
-      margin: 6px 0 12px;
+      margin: 6px 0 14px;
       font-size: clamp(32px, 4.15vw, 48px);
       font-weight: 450;
       line-height: 1.07;
       --track: -0.022em;
       color: var(--ink);
-      max-width: 32ch;
+      max-width: 28ch;
     }
     .builder-lead {
-      margin: 0 0 12px;
-      max-width: 68ch;
-      font-size: clamp(14.8px, 1.3vw, 16.4px);
-      line-height: 1.56;
+      margin: 0 0 18px;
+      max-width: 65ch;
+      font-size: clamp(15.2px, 1.32vw, 16.8px);
+      line-height: 1.6;
       color: var(--ink2);
     }
     .builder-lead strong { color: var(--ink); font-weight: 500; }
-    .builder-jumps {
+
+    .builder-doors-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin: 0 0 22px;
+      padding: 11px 0;
+      border-top: var(--hair) solid var(--rule);
+      border-bottom: var(--hair) solid var(--rule);
+    }
+    .builder-doors {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px 14px;
-      font-size: 12.6px;
+      gap: 8px 22px;
+    }
+    .door-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink2);
+      font-size: 13px;
+      font-weight: 460;
+      text-decoration: none;
+      transition: color 140ms var(--ease);
+    }
+    .door-pill:hover,
+    .door-pill.is-primary {
+      color: var(--ink);
+    }
+    .door-pill.is-primary { font-weight: 520; }
+    .door-num {
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+    }
+    [data-mode="light"] .door-num { color: var(--work); }
+
+    .builder-rail {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      font-size: 12.2px;
       color: var(--ink3);
     }
-    .builder-jumps a {
+    .builder-rail a {
       color: var(--ink2);
       text-decoration: underline;
       text-underline-offset: 3px;
-      transition: color 140ms var(--ease);
     }
-    .builder-jumps a:hover { color: var(--ink); }
+    .builder-rail a:hover { color: var(--ink); }
+
+    /* Interactive 4-Lens Before/After X-Ray Plate */
+    .xray-plate {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    .xray-lenses {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: var(--hair) solid var(--rule);
+      background: var(--glass-inset);
+    }
+    [data-mode="light"] .xray-lenses { background: rgba(226, 239, 248, 0.54); }
+    @media (max-width: 820px) {
+      .xray-lenses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .xray-lens-btn {
+      appearance: none;
+      border: 0;
+      border-right: var(--hair) solid var(--rule);
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      padding: 13px 16px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-family: var(--ui-font);
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .xray-lens-btn:last-child { border-right: 0; }
+    @media (max-width: 820px) {
+      .xray-lens-btn:nth-child(2) { border-right: 0; }
+      .xray-lens-btn:nth-child(1),
+      .xray-lens-btn:nth-child(2) { border-bottom: var(--hair) solid var(--rule); }
+    }
+    .xray-lens-btn:hover { background: rgba(255, 255, 255, 0.025); }
+    [data-mode="light"] .xray-lens-btn:hover { background: rgba(255, 255, 255, 0.5); }
+    .xray-lens-btn.active {
+      background: var(--choice-bg);
+      border-bottom-color: var(--svg-cyan);
+    }
+    [data-mode="light"] .xray-lens-btn.active {
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom-color: var(--work);
+    }
+    .xl-kicker {
+      font-family: var(--label-font);
+      font-weight: 350;
+      font-size: 9.8px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink3);
+    }
+    .xray-lens-btn.active .xl-kicker { color: var(--accent); }
+    [data-mode="light"] .xray-lens-btn.active .xl-kicker { color: var(--work); }
+    .xl-title {
+      font-size: 13.8px;
+      font-weight: 550;
+      color: var(--ink);
+      line-height: 1.24;
+    }
+    .xl-sub {
+      font-size: 11.8px;
+      color: var(--ink2);
+      line-height: 1.35;
+    }
+
+    .xray-mobile-toggle {
+      display: none;
+      padding: 9px 14px;
+      border-bottom: var(--hair) solid var(--rule);
+      justify-content: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.015);
+    }
+    @media (max-width: 779px) {
+      .xray-mobile-toggle { display: flex; }
+    }
+
+    .xray-story {
+      padding: 16px 22px;
+      border-top: var(--hair) solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .xray-story-copy {
+      max-width: 72ch;
+      font-size: 14px;
+      line-height: 1.56;
+      color: var(--ink2);
+    }
+    .xray-story-copy strong {
+      color: var(--ink);
+      font-weight: 550;
+    }
+    .xray-jump-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    /* Layer 3: Expandable Under-the-Hood Technical Drawer inside X-Ray Plate */
+    .xray-hood {
+      border-top: var(--hair) solid var(--rule);
+      background: rgba(4, 15, 22, 0.28);
+    }
+    [data-mode="light"] .xray-hood { background: rgba(226, 239, 248, 0.36); }
+    .xray-hood > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 11px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.4px;
+      color: var(--ink2);
+      user-select: none;
+    }
+    .xray-hood > summary::-webkit-details-marker { display: none; }
+    .xray-hood > summary:hover { color: var(--ink); }
+    .xh-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+    .xh-chev {
+      display: inline-block;
+      transition: transform 160ms var(--ease);
+      color: var(--accent);
+    }
+    [data-mode="light"] .xh-chev { color: var(--work); }
+    .xray-hood[open] .xh-chev { transform: rotate(90deg); }
+    .xh-right {
+      font-size: 11.8px;
+      color: var(--ink3);
+    }
+    .xray-hood-body {
+      padding: 14px 22px 18px;
+      border-top: var(--hair) solid var(--rule);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 28px;
+      font-size: 12.6px;
+      line-height: 1.56;
+      color: var(--ink2);
+    }
+    @media (max-width: 780px) {
+      .xray-hood-body { grid-template-columns: 1fr; }
+    }
+    .xh-cell strong {
+      display: block;
+      font-size: 12.2px;
+      font-weight: 550;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+    .xh-cell code { font-size: 11.4px; color: var(--ink); }
 
     .spatial-sheet { overflow: visible; }
 
-    /* ACT 1: LIVE SIDE-BY-SIDE CREATION STUDIO (INPUT -> WHAT COMES ALIVE) */
-    .studio-sheet {
-      margin-top: 16px;
-    }
+    /* ACT 1: LIVE SIDE-BY-SIDE CREATION STUDIO */
+    .studio-sheet { margin-top: 16px; }
     .studio-mode-bar {
       border-top-left-radius: calc(var(--radius-plane) - 1px);
       border-top-right-radius: calc(var(--radius-plane) - 1px);
@@ -121,7 +325,10 @@
       background: var(--glass-inset);
       border-bottom: var(--hair) solid var(--rule);
       display: flex;
-      justify-content: flex-start;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
     }
     [data-mode="light"] .studio-mode-bar { background: rgba(226, 239, 248, 0.58); }
     .studio-modes {
@@ -163,8 +370,10 @@
       box-shadow: 0 1px 4px rgba(7, 30, 43, 0.12);
     }
     .sm-num {
-      font-family: var(--code-font);
-      font-size: 10.5px;
+      font-family: var(--ui-font);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 500;
       color: var(--ink3);
     }
     .studio-mode-btn.active .sm-num { color: var(--accent); }
@@ -175,26 +384,31 @@
       line-height: 1;
       color: inherit;
     }
-    @media (max-width: 640px) {
+    .studio-persona {
+      font-size: 12.5px;
+      color: var(--ink2);
+      padding-right: 4px;
+    }
+    @media (max-width: 720px) {
       .studio-modes {
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         width: 100%;
         border-radius: 14px;
       }
       .studio-mode-btn {
-        flex: 1 1 auto;
-        justify-content: center;
-        padding: 0 10px;
-        height: 30px;
+        justify-content: flex-start;
+        padding: 0 9px;
+        gap: 5px;
+        height: 32px;
       }
-      .sm-num { display: none; }
-      .sm-title { font-size: 12px; }
+      .sm-title { font-size: 11.5px; }
     }
 
     .studio-split {
       display: grid;
-      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-      min-height: 392px;
+      grid-template-columns: minmax(0, 1.13fr) minmax(0, 0.87fr);
+      min-height: 388px;
     }
     @media (max-width: 920px) {
       .studio-split {
@@ -216,43 +430,53 @@
       }
     }
     .studio-subbar {
-      padding: 9px 14px;
+      min-height: 49px;
+      padding: 8px 14px;
       border-bottom: var(--hair) solid var(--rule);
       background: rgba(255, 255, 255, 0.015);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
     .wb-subtabs {
       display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
+      flex-wrap: nowrap;
+      gap: 4px;
+      min-width: 0;
     }
-    @media (max-width: 640px) {
+    .try-toolbar .wb-subtabs {
+      flex-wrap: wrap;
+    }
+    @media (max-width: 680px) {
       .studio-subbar {
-        flex-wrap: wrap;
+        align-items: flex-start;
         gap: 8px;
+        padding: 10px 12px;
       }
-      .studio-subbar .wb-subtabs {
+      .studio-subbar .wb-subtabs,
+      .try-toolbar .wb-subtabs {
+        display: flex;
         flex-wrap: wrap;
-        gap: 6px;
-        flex: 1 1 100%;
+        gap: 5px;
+        flex: 1 1 0;
+        min-width: 0;
       }
-      .wb-subtab { white-space: nowrap; font-size: 11.5px; padding: 0 10px; height: 26px; }
+      .wb-subtab { white-space: nowrap; font-size: 11.2px; padding: 0 9px; height: 26px; }
     }
     .wb-subtab {
       border: 1px solid var(--rule);
       background: transparent;
       color: var(--ink2);
       font-family: var(--ui-font);
-      font-size: 12px;
+      font-size: 11.6px;
       font-weight: 450;
-      height: 28px;
-      padding: 0 11px;
+      height: 27px;
+      padding: 0 10px;
       border-radius: var(--radius-pill);
       cursor: pointer;
+      white-space: nowrap;
       transition: all 140ms var(--ease);
     }
     .wb-subtab:hover { color: var(--ink); border-color: var(--rule-strong); }
@@ -269,27 +493,28 @@
       background: var(--code-bg);
       overflow-x: auto;
     }
-    @media (max-width: 920px) {
-      .studio-code-wrap {
-        max-height: 220px;
-        overflow-y: auto;
-      }
-    }
     [data-mode="light"] .studio-code-wrap { background: rgba(255, 255, 255, 0.74); }
     .studio-code-wrap pre {
       margin: 0;
       font-family: var(--code-font);
-      font-size: 12.2px;
-      line-height: 1.64;
+      font-size: 11.8px;
+      line-height: 1.62;
       color: var(--ink);
       white-space: pre;
     }
+    @media (max-width: 680px) {
+      .studio-code-wrap { padding: 14px 14px; }
+      .studio-code-wrap pre { font-size: 11px; }
+    }
     .studio-code-wrap pre.is-prompt-pre {
+      font-family: var(--ui-font);
+      font-size: 13.4px;
+      line-height: 1.66;
       white-space: pre-wrap;
       overflow-wrap: break-word;
     }
 
-    /* RIGHT PANE: LIVE VISUAL PREVIEW STAGE */
+    /* RIGHT PANE: BORDERLESS FLAT EDITORIAL LIVE PREVIEW */
     .studio-right {
       display: flex;
       flex-direction: column;
@@ -297,13 +522,13 @@
       min-width: 0;
     }
     .preview-top {
-      padding: 9px 16px;
+      padding: 8px 16px;
       border-bottom: var(--hair) solid var(--rule);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      min-height: 47px;
+      min-height: 49px;
     }
     .preview-kicker {
       display: flex;
@@ -326,91 +551,79 @@
       flex-shrink: 0;
     }
     .preview-badge {
-      font-family: var(--code-font);
-      font-size: 10.6px;
+      font-family: var(--ui-font);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.2px;
       color: var(--ink2);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .preview-canvas {
       flex: 1;
-      padding: 16px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
-
-    /* Simulated Spatial Mini-Window Components inside Right Preview */
     .sim-win {
-      border-radius: 16px;
-      border: 1px solid var(--glass-border);
-      background: linear-gradient(165deg, rgba(16, 52, 70, 0.56) 0%, rgba(5, 22, 32, 0.78) 100%);
-      box-shadow:
-        inset 0 1px 0 rgba(235, 250, 255, 0.24),
-        0 18px 40px -16px rgba(0, 0, 0, 0.48);
-      overflow: hidden;
+      border-radius: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      overflow: visible;
       display: flex;
       flex-direction: column;
-    }
-    [data-mode="light"] .sim-win {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.96) 0%, rgba(242, 249, 254, 0.88) 100%);
-      border-color: rgba(12, 56, 82, 0.14);
-      box-shadow:
-        inset 0 1px 0 #ffffff,
-        0 14px 32px -12px rgba(6, 43, 64, 0.12);
     }
     .sim-win-head {
-      padding: 9px 13px;
-      border-bottom: var(--hair) solid var(--rule);
-      background: rgba(255, 255, 255, 0.03);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11.8px;
-      font-weight: 500;
-      color: var(--ink);
-    }
-    .sim-pill {
-      font-family: var(--code-font);
-      font-size: 10.2px;
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      background: var(--svg-cyan-soft);
-      border: 1px solid var(--rule-strong);
-      color: var(--accent);
-      white-space: nowrap;
-    }
-    [data-mode="light"] .sim-pill { color: var(--work); }
-    .sim-rows {
-      display: flex;
-      flex-direction: column;
-    }
-    .sim-row {
-      padding: 9px 13px;
-      border-bottom: var(--hair) solid var(--rule);
+      padding: 0 0 11px;
+      border-bottom: var(--hair) solid var(--rule-strong);
+      background: transparent;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 10px;
-      font-size: 12.2px;
+      font-size: 13px;
+      font-weight: 550;
+      color: var(--ink);
+    }
+    .sim-pill {
+      font-family: var(--label-font);
+      font-weight: 350;
+      font-size: 9.6px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      padding: 0;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    [data-mode="light"] .sim-pill { color: var(--work); }
+    .sim-rows { display: flex; flex-direction: column; }
+    .sim-row {
+      padding: 11px 0;
+      border-bottom: var(--hair) solid var(--rule);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.6px;
     }
     .sim-row:last-child { border-bottom: 0; }
-    .sim-row-main {
-      color: var(--ink);
-      font-weight: 450;
-      min-width: 0;
-    }
+    .sim-row-main { color: var(--ink); font-weight: 500; min-width: 0; }
     .sim-row-main small {
       display: block;
-      font-family: var(--code-font);
-      font-size: 10.6px;
+      font-family: var(--ui-font);
+      font-size: 11.4px;
       font-weight: 400;
       color: var(--ink2);
       margin-top: 2px;
+      line-height: 1.44;
     }
     .sim-row-tag {
-      font-family: var(--code-font);
-      font-size: 10.5px;
+      font-family: var(--ui-font);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.4px;
+      font-weight: 500;
       color: var(--accent);
       white-space: nowrap;
       flex-shrink: 0;
@@ -418,64 +631,59 @@
     [data-mode="light"] .sim-row-tag { color: var(--work); }
 
     .sim-card-alert {
-      margin: 10px 12px 12px;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--svg-cyan);
+      margin: 12px 0 0;
+      padding: 11px 14px;
+      border-left: 2.5px solid var(--svg-cyan);
       background: var(--svg-cyan-soft);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
     .sim-card-txt {
-      font-size: 11.8px;
+      font-size: 12.2px;
       color: var(--ink);
-      line-height: 1.4;
+      line-height: 1.42;
     }
     .sim-card-txt small {
       display: block;
-      font-family: var(--code-font);
-      font-size: 10.2px;
+      font-family: var(--ui-font);
+      font-size: 11px;
       color: var(--ink2);
       margin-top: 2px;
     }
-    .sim-btns {
-      display: flex;
-      gap: 6px;
-    }
+    .sim-btns { display: flex; gap: 7px; }
     .sim-btn {
       font-family: var(--ui-font);
-      font-size: 11px;
+      font-size: 11.4px;
       font-weight: 500;
-      padding: 4px 11px;
+      padding: 5px 12px;
       border-radius: var(--radius-pill);
-      border: 1px solid var(--svg-wall-strong);
+      border: 1px solid var(--rule-strong);
       background: var(--choice-bg);
       color: var(--ink);
       cursor: pointer;
       transition: transform 120ms var(--ease), border-color 140ms var(--ease), background-color 140ms var(--ease);
     }
-    .sim-btn:hover {
-      border-color: var(--svg-cyan);
-      background: var(--svg-surface-hi);
-    }
+    .sim-btn:hover { border-color: var(--svg-cyan); background: var(--svg-surface-hi); }
     .sim-btn:active { transform: scale(0.97); }
     .sim-btn.is-primary {
       border-color: var(--svg-cyan);
-      background: var(--svg-cyan-soft);
-      color: var(--svg-ice);
+      background: var(--svg-cyan);
+      color: #04131c;
     }
     [data-mode="light"] .sim-btn.is-primary {
-      color: var(--work);
+      background: var(--work);
+      border-color: var(--work);
+      color: #ffffff;
     }
     .sim-card-alert.is-settled {
-      border-color: var(--rule-strong);
+      border-left-color: var(--rule-strong);
       background: rgba(255, 255, 255, 0.04);
     }
     [data-mode="light"] .sim-card-alert.is-settled {
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(9, 27, 39, 0.04);
     }
 
     .preview-law {
@@ -484,9 +692,13 @@
       color: var(--ink3);
       padding: 12px 2px 0;
       border-top: var(--hair) solid var(--rule);
-      background: transparent;
     }
     .preview-law strong { color: var(--ink2); font-weight: 500; }
+    .preview-law code,
+    .xh-cell code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
 
     .studio-foot {
       border-bottom-left-radius: calc(var(--radius-plane) - 1px);
@@ -503,8 +715,8 @@
     }
 
     /* SECTION HEADERS */
-    .act-block { margin-top: 72px; }
-    .act-head { margin-bottom: 22px; max-width: 70ch; }
+    .act-block { margin-top: 76px; }
+    .act-head { margin-bottom: 22px; max-width: 68ch; }
     .act-title {
       margin: 8px 0 10px;
       font-size: clamp(25px, 3vw, 35px);
@@ -520,7 +732,7 @@
       color: var(--ink2);
     }
 
-    /* ACT 2: FOUR CLEAN INTERFACES (HAIRLINE FRAMING, NO HEAVY GLOWING CARD WALL) */
+    /* ACT 2: FOUR INTERFACES */
     .interfaces-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -529,51 +741,31 @@
     @media (max-width: 820px) {
       .interfaces-grid { grid-template-columns: 1fr; }
     }
-    .ui-card {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
+    .ui-card { display: flex; flex-direction: column; gap: 11px; }
     .ui-shot {
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid var(--rule-strong);
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 16 / 10;
       background: #041018;
       box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.52);
     }
     [data-mode="light"] .ui-shot {
+      background: #dceaf4;
       border-color: rgba(12, 56, 82, 0.14);
       box-shadow: 0 14px 34px -16px rgba(6, 43, 64, 0.16);
     }
-    .ui-shot img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    [data-mode="light"] .ui-shot.is-dark-only {
+      background: #041018;
     }
-    .ui-body {
-      padding: 0 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .ui-body h3 {
-      margin: 0;
-      font-size: 15.6px;
-      font-weight: 500;
-      color: var(--ink);
-    }
-    .ui-body p {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.54;
-      color: var(--ink2);
-    }
+    .ui-shot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .ui-body { padding: 0 4px; display: flex; flex-direction: column; gap: 4px; }
+    .ui-body h3 { margin: 0; font-size: 15.6px; font-weight: 500; color: var(--ink); }
+    .ui-body p { margin: 0; font-size: 13.5px; line-height: 1.54; color: var(--ink2); }
 
-    /* Open-Air Two-Column SDK Highlights (Federated Spaces + Userland Memory) */
+    /* Open-Air Two-Column SDK Highlights */
     .sdk-open-two {
-      margin-top: 40px;
+      margin-top: 42px;
       padding: 32px 0;
       border-top: var(--hair) solid var(--rule);
       border-bottom: var(--hair) solid var(--rule);
@@ -587,56 +779,12 @@
     .sdk-open-col {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
       min-width: 0;
     }
-    .sdk-open-col h3 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 500;
-      color: var(--ink);
-    }
-    .sdk-open-col p {
-      margin: 0;
-      font-size: 13.8px;
-      line-height: 1.6;
-      color: var(--ink2);
-    }
-    .sdk-open-col .federated-sdk-code {
-      margin-top: auto;
-    }
-
-    /* Clean Open-Air 3-Row Flagship Examples List */
-    .ex-clean-list {
-      border-top: var(--hair) solid var(--rule);
-      margin-bottom: 18px;
-    }
-    .ex-clean-row {
-      padding: 18px 0;
-      border-bottom: var(--hair) solid var(--rule);
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-      gap: 12px 28px;
-      align-items: center;
-    }
-    @media (max-width: 820px) {
-      .ex-clean-row { grid-template-columns: 1fr; gap: 10px; }
-    }
-    .ex-clean-row h3 {
-      margin: 0 0 4px;
-      font-size: 15.6px;
-      font-weight: 500;
-      color: var(--ink);
-    }
-    .ex-clean-row p {
-      margin: 0;
-      font-size: 13.4px;
-      line-height: 1.54;
-      color: var(--ink2);
-    }
-    .try-uni-wrap {
-      max-width: 780px;
-    }
+    .sdk-open-col h3 { margin: 0; font-size: 17px; font-weight: 500; color: var(--ink); }
+    .sdk-open-col p { margin: 0; font-size: 13.8px; line-height: 1.6; color: var(--ink2); }
+    .sdk-open-col .federated-sdk-code { margin-top: auto; }
 
     /* ACT 3: INTERACTIVE MICROKERNEL ANATOMY & LIVE EVENT TRACES */
     .kernel-bar {
@@ -652,11 +800,7 @@
       gap: 8px;
     }
     [data-mode="light"] .kernel-bar { background: rgba(226, 239, 248, 0.58); }
-    .trace-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .trace-pills { display: flex; flex-wrap: wrap; gap: 6px; }
     .trace-pill {
       border: 1px solid var(--rule-strong);
       background: rgba(255, 255, 255, 0.025);
@@ -698,26 +842,29 @@
       padding: 15px 17px;
       border-right: var(--hair) solid var(--rule);
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
     .trace-step:last-child { border-right: 0; }
     .ts-num {
-      font-family: var(--code-font);
-      font-size: 10.6px;
+      font-family: var(--label-font);
+      font-weight: 350;
+      font-size: 10px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 5px;
     }
     [data-mode="light"] .ts-num { color: var(--work); }
-    .ts-title {
-      font-size: 13.2px;
-      font-weight: 500;
-      color: var(--ink);
-      margin-bottom: 4px;
-    }
-    .ts-code {
-      font-family: var(--code-font);
-      font-size: 11px;
-      line-height: 1.48;
-      color: var(--ink2);
+    .ts-title { font-size: 13.2px; font-weight: 550; color: var(--ink); }
+    .ts-plain { font-size: 12.2px; line-height: 1.48; color: var(--ink2); }
+    .ts-wire {
+      margin-top: auto;
+      padding-top: 6px;
+      font-family: var(--ui-font);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.2px;
+      color: var(--ink3);
       overflow-wrap: anywhere;
     }
     @media (max-width: 860px) {
@@ -731,7 +878,100 @@
       .trace-step:last-child { border-bottom: 0; }
     }
 
-    /* ACT 4: INTERACTIVE CONTRACT SURFACE EXPLORER & 11 RUNNABLE DEMOS */
+    /* ACT 4: RUNNABLE EXAMPLES & CONTRACT EXPLORER */
+    .clone-once-bar {
+      margin: 0 0 18px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--rule-strong);
+      background: rgba(255, 255, 255, 0.025);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    [data-mode="light"] .clone-once-bar { background: rgba(255, 255, 255, 0.72); }
+    .clone-once-label {
+      font-size: 12.4px;
+      color: var(--ink2);
+    }
+    .clone-once-label strong { color: var(--ink); font-weight: 550; margin-right: 6px; }
+
+    .ex-clean-list {
+      border-top: var(--hair) solid var(--rule);
+      margin-bottom: 18px;
+    }
+    .ex-clean-row {
+      padding: 17px 0;
+      border-bottom: var(--hair) solid var(--rule);
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 12px 28px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .ex-clean-row { grid-template-columns: 1fr; gap: 10px; }
+    }
+    .ex-clean-row h3 {
+      margin: 0 0 4px;
+      font-size: 15.6px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .ex-clean-row p {
+      margin: 0;
+      font-size: 13.4px;
+      line-height: 1.54;
+      color: var(--ink2);
+    }
+    .ex-gh {
+      color: var(--ink2);
+      text-decoration: none;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    .ex-gh:hover { color: var(--ink); border-color: var(--ink); }
+    .ex-cmd-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px 9px 12px;
+      border-radius: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      font-family: var(--code-font);
+      font-size: 11.4px;
+      line-height: 1.5;
+      color: var(--ink);
+      min-width: 0;
+    }
+    .ex-cmd-bar code {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: block;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      font-size: inherit;
+    }
+    [data-mode="light"] .ex-cmd-bar { background: rgba(255, 255, 255, 0.72); }
+    .ex-copy-btn {
+      position: static;
+      flex-shrink: 0;
+      height: 26px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--rule-strong);
+      background: var(--choice-bg);
+      color: var(--ink);
+      font-family: var(--ui-font);
+      font-size: 11.4px;
+      cursor: pointer;
+    }
+
     .exp-toolbar {
       border-top-left-radius: calc(var(--radius-plane) - 1px);
       border-top-right-radius: calc(var(--radius-plane) - 1px);
@@ -745,11 +985,7 @@
       gap: 10px;
     }
     [data-mode="light"] .exp-toolbar { background: rgba(226, 239, 248, 0.58); }
-    .exp-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
+    .exp-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
     .exp-tab {
       border: 1px solid transparent;
       background: transparent;
@@ -775,8 +1011,10 @@
       font-weight: 500;
     }
     .exp-count {
-      font-family: var(--code-font);
-      font-size: 10.6px;
+      font-family: var(--ui-font);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 500;
       color: var(--accent);
     }
     [data-mode="light"] .exp-count { color: var(--work); }
@@ -814,11 +1052,9 @@
         gap: 2px;
         border-color: var(--rule);
       }
-      .exp-count { text-align: left; flex-shrink: 0; }
       .exp-search { width: 100%; height: 38px; font-size: 16px; }
     }
 
-    /* Top-docked signature inspector so mobile & desktop taps always update in view */
     .method-inspector {
       padding: 13px 20px;
       border-bottom: var(--hair) solid var(--rule);
@@ -841,16 +1077,26 @@
       overflow-wrap: anywhere;
     }
     .mi-scope {
-      font-family: var(--code-font);
-      font-size: 11px;
+      font-family: var(--label-font);
+      font-weight: 350;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
       color: var(--accent);
     }
     [data-mode="light"] .mi-scope { color: var(--work); }
-    .mi-note {
-      font-size: 12.8px;
-      color: var(--ink2);
-      line-height: 1.48;
+    .mi-note { font-size: 12.8px; color: var(--ink2); line-height: 1.48; }
+
+    .sdk-rules-strip {
+      padding: 10px 20px;
+      border-bottom: var(--hair) solid var(--rule);
+      font-size: 12px;
+      color: var(--ink3);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
     }
+    .sdk-rules-strip strong { color: var(--ink2); font-weight: 500; }
 
     .exp-body {
       border-bottom-left-radius: calc(var(--radius-plane) - 1px);
@@ -862,12 +1108,8 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
     }
-    @media (max-width: 900px) {
-      .area-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 600px) {
-      .area-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 900px) { .area-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .area-grid { grid-template-columns: 1fr; } }
     .area-box {
       padding: 14px 16px;
       border-radius: 14px;
@@ -876,23 +1118,9 @@
       min-width: 0;
     }
     [data-mode="light"] .area-box { background: rgba(255, 255, 255, 0.70); }
-    .area-title {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--ink);
-      margin-bottom: 3px;
-    }
-    .area-scope {
-      font-family: var(--code-font);
-      font-size: 10.4px;
-      color: var(--ink3);
-      margin-bottom: 10px;
-    }
-    .chip-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
+    .area-title { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 3px; }
+    .area-scope { font-family: var(--ui-font); font-size: 11px; color: var(--ink3); margin-bottom: 10px; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
     .m-chip {
       border: 1px solid var(--rule-strong);
       background: rgba(255, 255, 255, 0.03);
@@ -912,140 +1140,11 @@
     .m-chip .plus { color: var(--accent); margin-left: 1px; }
     [data-mode="light"] .m-chip .plus { color: var(--work); }
 
-    /* 11 RUNNABLE EXAMPLES */
-    .ex-filter-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .ex-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-    @media (max-width: 780px) {
-      .ex-grid { grid-template-columns: 1fr; }
-    }
-    .ex-card {
-      padding: 18px 20px;
-      overflow: visible;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      min-width: 0;
-    }
-    .ex-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-family: var(--code-font);
-      font-size: 11px;
-      color: var(--ink3);
-      margin-bottom: 5px;
-    }
-    .ex-lang { color: var(--accent); }
-    [data-mode="light"] .ex-lang { color: var(--work); }
-    .ex-gh {
-      color: var(--ink2);
-      text-decoration: none;
-      border-bottom: 1px solid var(--rule-strong);
-    }
-    .ex-gh:hover { color: var(--ink); border-color: var(--ink); }
-    .ex-card h3 {
-      margin: 0 0 5px;
-      font-size: 15.6px;
-      font-weight: 500;
-      color: var(--ink);
-    }
-    .ex-card p {
-      margin: 0;
-      font-size: 13.3px;
-      line-height: 1.54;
-      color: var(--ink2);
-    }
-    .ex-cmd-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 10px 9px 12px;
-      border-radius: 10px;
-      background: var(--code-bg);
-      border: 1px solid var(--code-border);
-      font-family: var(--code-font);
-      font-size: 11.4px;
-      line-height: 1.5;
-      color: var(--ink);
-      min-width: 0;
-    }
-    .ex-cmd-bar code {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: block;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      background: transparent;
-      padding: 0;
-      border-radius: 0;
-      font-size: inherit;
-    }
-    [data-mode="light"] .ex-cmd-bar { background: rgba(255, 255, 255, 0.72); }
-    .ex-copy-btn {
-      position: static;
-      top: auto;
-      right: auto;
-      flex-shrink: 0;
-      height: 26px;
-      padding: 0 11px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--rule-strong);
-      background: var(--choice-bg);
-      color: var(--ink);
-      font-family: var(--ui-font);
-      font-size: 11.4px;
-      cursor: pointer;
-    }
-
-    /* ACT 5: /TMP TRIAL & LLM CONTEXT */
-    .try-cards {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-    @media (max-width: 780px) {
-      .try-cards { grid-template-columns: 1fr; }
-    }
-    .try-card {
-      overflow: visible;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .try-card-head {
+    .try-uni-wrap { max-width: 800px; }
+    .try-card { overflow: visible; display: flex; flex-direction: column; min-width: 0; }
+    .try-toolbar {
       border-top-left-radius: calc(var(--radius-plane) - 1px);
       border-top-right-radius: calc(var(--radius-plane) - 1px);
-      padding: 16px 20px 14px;
-      border-bottom: var(--hair) solid var(--rule);
-    }
-    .try-card-head h3 {
-      margin: 0 0 6px;
-      font-size: 16px;
-      font-weight: 500;
-      color: var(--ink);
-    }
-    .try-card-head p {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: var(--ink2);
-    }
-    .try-toolbar {
       padding: 8px 14px;
       border-bottom: var(--hair) solid var(--rule);
       background: var(--glass-inset);
@@ -1055,30 +1154,8 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    @media (max-width: 640px) {
-      .try-toolbar { flex-wrap: nowrap; }
-      .try-toolbar .wb-subtabs {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-        min-width: 0;
-        flex: 1 1 auto;
-        padding-right: 24px;
-        -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
-        mask-image: linear-gradient(to right, #000 82%, transparent);
-      }
-      .try-toolbar .wb-subtabs::-webkit-scrollbar { display: none; }
-    }
     [data-mode="light"] .try-toolbar { background: rgba(226, 239, 248, 0.54); }
-    .try-toolbar-label {
-      font-family: var(--code-font);
-      font-size: 11px;
-      color: var(--ink2);
-    }
     .try-pre {
-      border-bottom-left-radius: calc(var(--radius-plane) - 1px);
-      border-bottom-right-radius: calc(var(--radius-plane) - 1px);
-      flex: 1;
       margin: 0;
       padding: 15px 18px;
       background: var(--code-bg);
@@ -1090,49 +1167,15 @@
       overflow-wrap: break-word;
     }
     [data-mode="light"] .try-pre { background: rgba(255, 255, 255, 0.74); }
-
-    .llm-bar {
-      margin-top: 18px;
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      overflow: visible;
-    }
-    .llm-bar-label {
-      font-size: 13.4px;
+    .try-foot-note {
+      border-bottom-left-radius: calc(var(--radius-plane) - 1px);
+      border-bottom-right-radius: calc(var(--radius-plane) - 1px);
+      padding: 10px 18px;
+      border-top: var(--hair) solid var(--rule);
+      font-size: 12.6px;
       color: var(--ink2);
     }
-    .llm-bar-label strong { color: var(--ink); font-weight: 500; }
-    .llm-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
 
-    .federated-sdk-card {
-      margin-top: 22px;
-      padding: 20px 24px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-      gap: 18px;
-      align-items: center;
-      overflow: visible;
-    }
-    .federated-sdk-card h3 {
-      margin: 0 0 7px;
-      font-size: 18px;
-      font-weight: 500;
-      color: var(--ink);
-    }
-    .federated-sdk-card p {
-      margin: 0;
-      font-size: 13.6px;
-      line-height: 1.58;
-      color: var(--ink2);
-    }
     .federated-sdk-code {
       min-width: 0;
       padding: 13px 16px;
@@ -1141,22 +1184,13 @@
       border: 1px solid var(--code-border);
       overflow-x: auto;
     }
-    [data-mode="light"] .federated-sdk-code {
-      background: rgba(255, 255, 255, 0.74);
-    }
+    [data-mode="light"] .federated-sdk-code { background: rgba(255, 255, 255, 0.74); }
     .federated-sdk-code pre {
       margin: 0;
       font-family: var(--code-font);
       font-size: 11.7px;
       line-height: 1.62;
       color: var(--ink);
-    }
-    @media (max-width: 860px) {
-      .federated-sdk-card {
-        grid-template-columns: 1fr;
-        padding: 18px;
-        gap: 14px;
-      }
     }
   </style>
 </head>
@@ -1182,38 +1216,123 @@
 
   <main class="builder-stage">
 
-    <!-- ACT 0: KEYNOTE HEADER + IMMEDIATE SIDE-BY-SIDE LIVE STUDIO ABOVE THE FOLD -->
+    <!-- ACT 0: FEYNMAN FIRST-TIME OPENING + 4-LENS INTERACTIVE BEFORE / AFTER SCHEMATIC -->
     <section class="builder-hero" aria-labelledby="builder-hero-title">
-      <div class="kicker">Build on Mercury · Apache-2.0 · Apple Silicon &amp; Linux</div>
+      <div class="kicker">Build on Mercury · Apache-2.0</div>
       <h1 class="builder-h1" id="builder-hero-title">
-        UNIX gave software the process.<br>
-        <span class="space-h1-accent">Mercury gives software the agent.</span>
+        Give any multi-agent app<br>
+        <span class="space-h1-accent">a real operating system underneath.</span>
       </h1>
       <p class="builder-lead">
-        One prompt or sixteen lines of Python or TypeScript opens straight into every agent in your Space — across local terminals, paired machines, and any <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">ACP</a> runtime. Close the window, and the work keeps moving.
+        Today, every multi-agent app has to build its own private mini-OS — locking agents inside one app’s silo, rebuilding adapters for every CLI, and stitching together inconsistent per-vendor sandboxes. <strong>Plug any app into Mercury over one local socket — or paste one prompt to create your own.</strong>
       </p>
 
-      <!-- ACT 1: LIVE SPLIT CREATION STUDIO (3 CLEAN STARTING PATHS) -->
-      <div class="m-glass spatial-sheet studio-sheet" id="studio">
+      <div class="builder-doors-bar">
+        <div class="builder-doors" aria-label="Choose how you want to build">
+          <a class="door-pill is-primary" href="#integrate" data-jump-studio="existing"><span class="door-num">01</span><span>Upgrade an existing app ↓</span></a>
+          <a class="door-pill" href="#integrate" data-jump-studio="prompt"><span class="door-num">02</span><span>Prompt your own UI (0 code) ↓</span></a>
+          <a class="door-pill" href="#integrate" data-jump-studio="sdk"><span class="door-num">03</span><span>Write with the SDK ↓</span></a>
+          <a class="door-pill" href="#try"><span>Try in /tmp ↓</span></a>
+        </div>
+        <div class="builder-rail" aria-label="Direct specs and agent context">
+          <span>Specs:</span>
+          <a href="#api-surface" data-open-surface="os">54-op API</a>
+          <span>·</span>
+          <a href="./llms-full.txt">llms-full.txt</a>
+          <span>·</span>
+          <a href="./SKILL.md">SKILL.md</a>
+        </div>
+      </div>
+
+      <!-- ONE INTERACTIVE 4-LENS BEFORE / AFTER STAGE (1 PICTURE = 1,000 WORDS) -->
+      <div class="gallery-plate xray-plate" id="xray-plate">
+        <div class="xray-lenses" role="tablist" aria-label="Four upgrades existing multi-agent apps inherit">
+          <button class="xray-lens-btn active" type="button" role="tab" aria-selected="true" data-xray-lens="ipc">
+            <span class="xl-kicker">01 · Shared Space</span>
+            <span class="xl-title">Break App Silos</span>
+            <span class="xl-sub">One Space across every tool</span>
+          </button>
+          <button class="xray-lens-btn" type="button" role="tab" aria-selected="false" data-xray-lens="safety">
+            <span class="xl-kicker">02 · Security</span>
+            <span class="xl-title">Zero-VM OS Sandboxes</span>
+            <span class="xl-sub">Native confinement &amp; 1-tap gate</span>
+          </button>
+          <button class="xray-lens-btn" type="button" role="tab" aria-selected="false" data-xray-lens="lifecycle">
+            <span class="xl-kicker">03 · Lifecycle</span>
+            <span class="xl-title">0 MB Sleep &amp; Receipts</span>
+            <span class="xl-sub">0 idle RAM · 0 double-runs</span>
+          </button>
+          <button class="xray-lens-btn" type="button" role="tab" aria-selected="false" data-xray-lens="universal">
+            <span class="xl-kicker">04 · Reach</span>
+            <span class="xl-title">Every Agent &amp; Machine</span>
+            <span class="xl-sub">46+ CLIs · remote GPUs</span>
+          </button>
+        </div>
+
+        <div class="xray-mobile-toggle" role="group" aria-label="Compare before and after on mobile">
+          <button type="button" class="wb-subtab active" data-xray-side="after">With Mercury</button>
+          <button type="button" class="wb-subtab" data-xray-side="before">Today (Without)</button>
+        </div>
+
+        <canvas
+          id="builders-upgrade-canvas"
+          data-manual="true"
+          class="optical-canvas"
+          role="img"
+          aria-label="Interactive before-and-after architectural schematic comparing isolated child processes without Mercury against a shared local Mercury OS socket underneath."
+        ></canvas>
+
+        <!-- Layer 1: Crystal-clear plain-English intuition -->
+        <div class="xray-story" aria-live="polite">
+          <div class="xray-story-copy" id="xray-story-copy"></div>
+          <a class="glass-btn sm xray-jump-btn" id="xray-jump-btn" href="#integrate">See code in Studio ↓</a>
+        </div>
+
+        <!-- Layer 3: 100% comprehensive kernel, wire & progressive 0-sudo specs on demand -->
+        <details class="xray-hood" id="xray-hood">
+          <summary>
+            <span class="xh-left"><span class="xh-chev" aria-hidden="true">▸</span><span id="xray-hood-title">Under the hood · Exact kernel, wire &amp; progressive 0-sudo specs</span></span>
+            <span class="xh-right">Python 3.12+ · Node 24 TS · Go · Rust · Swift</span>
+          </summary>
+          <div class="xray-hood-body" id="xray-hood-body"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ACT 1: LIVE SPLIT INTEGRATION & CREATION STUDIO -->
+    <section class="act-block" id="integrate" aria-labelledby="studio-heading">
+      <div class="act-head">
+        <div class="kicker">Drop-in adapters · Prompted UIs · mercury-os SDK · Raw sockets</div>
+        <h2 class="act-title" id="studio-heading">Upgrade an existing app — or create a new one.</h2>
+        <p class="act-sub">
+          Pick your path on the left and test what comes alive inside the user’s Space on the right:
+        </p>
+      </div>
+
+      <div class="gallery-plate spatial-sheet studio-sheet" id="studio">
         <div class="studio-mode-bar">
-          <div class="studio-modes" role="tablist" aria-label="Ways to create on Mercury">
-            <button class="studio-mode-btn active" type="button" role="tab" aria-selected="true" data-mode-key="prompt">
+          <div class="studio-modes" role="tablist" aria-label="Ways to build on Mercury">
+            <button class="studio-mode-btn active" type="button" role="tab" aria-selected="true" data-mode-key="existing">
               <span class="sm-num">01</span>
-              <span class="sm-title">Prompt an App</span>
+              <span class="sm-title">Upgrade Your App</span>
+            </button>
+            <button class="studio-mode-btn" type="button" role="tab" aria-selected="false" data-mode-key="prompt">
+              <span class="sm-num">02</span>
+              <span class="sm-title">Prompt a UI</span>
             </button>
             <button class="studio-mode-btn" type="button" role="tab" aria-selected="false" data-mode-key="sdk">
-              <span class="sm-num">02</span>
-              <span class="sm-title">16-Line App</span>
+              <span class="sm-num">03</span>
+              <span class="sm-title">Write with SDK</span>
             </button>
             <button class="studio-mode-btn" type="button" role="tab" aria-selected="false" data-mode-key="acp">
-              <span class="sm-num">03</span>
-              <span class="sm-title">Plug In a Runtime</span>
+              <span class="sm-num">04</span>
+              <span class="sm-title">Runtimes &amp; Sockets</span>
             </button>
           </div>
+          <span class="studio-persona" id="studio-persona"></span>
         </div>
 
         <div class="studio-split">
-          <!-- LEFT: CRISP INPUT (PROMPT OR CODE) -->
           <div class="studio-left">
             <div class="studio-subbar">
               <div class="wb-subtabs" id="studio-subtabs" role="tablist" aria-label="Examples"></div>
@@ -1224,7 +1343,6 @@
             </div>
           </div>
 
-          <!-- RIGHT: WHAT COMES ALIVE IN YOUR SPACE -->
           <div class="studio-right" aria-live="polite">
             <div class="preview-top">
               <span class="preview-kicker"><span class="live-pulse" aria-hidden="true"></span><span id="preview-kicker-txt">Live in your Space</span></span>
@@ -1236,39 +1354,39 @@
 
         <div class="studio-foot">
           <span id="studio-caption"></span>
-          <span class="mono">mercury-os v0.53 · 0 third-party runtime deps</span>
+          <span>mercury-os v0.53 · 0 third-party runtime deps</span>
         </div>
       </div>
     </section>
 
-    <!-- ACT 2: FOUR RADICALLY DIFFERENT INTERFACES ON ONE SHARED SPACE (ORIGINAL IPHONE PROOF) -->
+    <!-- ACT 2: ONE SOCKET -> FOUR SIMULTANEOUS INTERFACES -->
     <section class="act-block" id="interfaces" aria-labelledby="interfaces-heading">
       <div class="act-head">
         <div class="kicker">Programs are programs · Zero privileged first-party APIs</div>
         <h2 class="act-title" id="interfaces-heading">Every problem wants its own interface.</h2>
         <p class="act-sub">
-          We evicted Mercury’s own web interface from the core onto the exact 54-method <code>mercury-os</code> SDK you import — verified on every CI run against fault-injected backdoor attempts. All four programs below attach to the same running Space at once:
+          Mercury’s own web interface has zero private APIs — it imports the exact 54-method mercury-os package your app uses. All four programs below attach to the same running Space at the same time:
         </p>
       </div>
 
       <div class="interfaces-grid">
         <article class="ui-card">
-          <div class="ui-shot">
+          <div class="ui-shot is-dark-only">
             <img src="./assets/captures/mercury-top-showcase-dark.png" alt="mercury-top Node 24 TypeScript ANSI terminal monitor showing running agents and waiting approval cards" loading="lazy" />
           </div>
           <div class="ui-body">
-            <h3>Terminal Monitor (<code>mercury-top</code>)</h3>
-            <p><code>htop</code> for an agent Space: streams transcripts and settles waiting approvals in a terminal.</p>
+            <h3>Terminal Monitor · mercury-top</h3>
+            <p>htop for an agent Space: streams transcripts and settles waiting approvals right in your terminal.</p>
           </div>
         </article>
 
         <article class="ui-card">
           <div class="ui-shot">
-            <img src="./assets/captures/mercury-inbox-showcase-dark.png" data-dark-src="./assets/captures/mercury-inbox-showcase-dark.png" data-light-src="./assets/captures/mercury-inbox-showcase-light.png" alt="mercury-inbox keyboard-driven j/k/y/n decision queue reviewing a Codex cold-review approval card" loading="lazy" />
+            <img src="./assets/captures/mercury-inbox-showcase-dark.png" data-dark-src="./assets/captures/mercury-inbox-showcase-dark.png" data-light-src="./assets/captures/mercury-inbox-showcase-light.png" alt="mercury-inbox keyboard-driven j/k/y/n decision inbox reviewing a Codex cold-review approval card" loading="lazy" />
           </div>
           <div class="ui-body">
-            <h3>Decision Queue (<code>mercury-inbox</code>)</h3>
-            <p>Keyboard-first <code>j/k/y/n</code> triage built purely on stdlib Python and <code>mercury-os</code>.</p>
+            <h3>Decision Inbox · mercury-inbox</h3>
+            <p>Keyboard-first j/k/y/n triage built purely on stdlib Python and mercury-os.</p>
           </div>
         </article>
 
@@ -1277,7 +1395,7 @@
             <img src="./assets/captures/mercury-voice-desktop-dark.png" data-dark-src="./assets/captures/mercury-voice-desktop-dark.png" data-light-src="./assets/captures/mercury-voice-desktop-light.png" alt="Mercury Voice companion app steering agents via local Whisper speech-to-text and Kokoro TTS alongside a tap-only approval card" loading="lazy" />
           </div>
           <div class="ui-body">
-            <h3>Local Speech Deck (<code>mercury-voice</code>)</h3>
+            <h3>Local Speech Deck · <a href="https://github.com/ini/mercury-voice" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">mercury-voice ↗</a></h3>
             <p>Steers agents aloud with local Whisper &amp; Kokoro TTS while approvals stay tap-only.</p>
           </div>
         </article>
@@ -1287,8 +1405,8 @@
             <img src="./assets/captures/workspace-clean.png" data-dark-src="./assets/captures/workspace-clean.png" data-light-src="./assets/captures/workspace-clean-light.png" alt="mercury-web spatial proof-of-concept interface running outside mercury-core on the public mercury-os SDK" loading="lazy" />
           </div>
           <div class="ui-body">
-            <h3>Spatial Web Proof of Concept (<code>mercury-web</code>)</h3>
-            <p>Optional spatial browser view built strictly outside the kernel on <code>mercury-os</code> with zero private imports.</p>
+            <h3>Spatial Web Proof of Concept · mercury-web</h3>
+            <p>Optional spatial browser view built strictly outside the kernel on mercury-os with zero private imports.</p>
           </div>
         </article>
       </div>
@@ -1298,47 +1416,48 @@
           <div class="kicker">Federated Spaces for free</div>
           <h3>One local socket reaches remote machines and teammates.</h3>
           <p>
-            Call <code>core.open_space(spaceId)</code> over your local socket and the exact same <code>agents</code>, <code>records</code>, and <code>watch</code> methods span paired GPU boxes and collaborators’ sovereign kernels — zero cloud backend to build.
+            Open any shared Space over your local socket and the exact same agents, records, and watch methods span paired GPU boxes and collaborators’ machines — files and logins stay on each owner’s hardware.
           </p>
           <div class="federated-sdk-code">
-<pre><span class="sy-kw">const</span> { program: space } = <span class="sy-kw">await</span> core.<span class="sy-fn">open_space</span>(<span class="sy-st">"ws-release"</span>);
-<span class="sy-kw">const</span> dir = <span class="sy-kw">await</span> space.<span class="sy-fn">agents</span>.list({ scope: <span class="sy-st">"workspace"</span> });
+<pre><span class="sy-kw">const</span> s = (<span class="sy-kw">await</span> core.<span class="sy-fn">spaces</span>.list()).items[<span class="sy-nu">0</span>];
+<span class="sy-kw">const</span> space = s ? (<span class="sy-kw">await</span> core.<span class="sy-fn">open_space</span>(s.space)).program : core;
 <span class="sy-kw">await</span> space.<span class="sy-fn">watch</span>([<span class="sy-st">"agents"</span>, <span class="sy-st">"records"</span>]);</pre>
           </div>
         </div>
 
-        <div class="sdk-open-col" id="collective-memory" style="scroll-margin-top: 112px;">
+        <div class="sdk-open-col" id="collective-memory">
           <div class="kicker">Userland collective memory</div>
-          <h3>Bring any vector store, graph, or consolidator.</h3>
+          <h3>Plug in any vector store, graph, or consolidator.</h3>
           <p>
-            <code>records</code> are atomic coordination state — not an opinionated memory schema. Drop any local memory daemon on top as a <code>$0</code> durable process serving every <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">ACP</a> peer at once (<a href="./architecture.html#collective-memory" style="color:var(--accent);">why →</a>).
+            Mercury’s records hold fast coordination state — not a locked-in RAG schema. Enroll any local graph or vector indexer as a $0 process peer and every <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">ACP</a> agent shares it (<a href="./architecture.html#collective-memory" style="color:var(--accent);">why →</a>).
           </p>
           <div class="federated-sdk-code">
 <pre><span class="sy-kw">mercury</span> <span class="sy-fn">channels</span> create <span class="sy-st">"#episodic"</span> --ambient
-<span class="sy-kw">mercury</span> <span class="sy-fn">processes</span> approve --name <span class="sy-st">"memory-graph"</span> \
-  --durable --release ./memory-graph</pre>
+<span class="sy-kw">mercury</span> <span class="sy-fn">processes</span> grant --name <span class="sy-st">"memory-graph"</span> \
+  --release ./memory-graph --program <span class="sy-st">"./bin/index"</span> \
+  --max-concurrent 1 --expires 30d</pre>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ACT 3: INTERACTIVE AGENT-OS ANATOMY & LIVE KERNEL EVENT TRACES -->
+    <!-- ACT 3: INTERACTIVE FAULT-INJECTION OSCILLOSCOPE -->
     <section class="act-block" id="kernel" aria-labelledby="kernel-heading">
       <div class="act-head">
-        <div class="kicker">The microkernel underneath · Embeddable stdlib wheel</div>
+        <div class="kicker">Wire-level fault lab · Embeddable stdlib kernel</div>
         <h2 class="act-title" id="kernel-heading">Kill it mid-write. Watch nothing get lost.</h2>
         <p class="act-sub">
-          Your app never has to build sleep/wake daemons, crash-recovery queues, or approval race handling. Click a failure mode below to watch <code>mercury-core</code> handle it for you:
+          Click any failure mode below to trace how mercury-core protects your app and the user’s machine:
         </p>
       </div>
 
-      <div class="m-glass spatial-sheet kernel-sheet" id="kernel-sheet" data-trace="sigkill">
+      <div class="gallery-plate spatial-sheet kernel-sheet" id="kernel-sheet" data-trace="sigkill">
         <div class="kernel-bar">
           <div class="trace-pills" role="tablist" aria-label="Kernel lifecycle traces">
-            <button class="trace-pill active" type="button" role="tab" aria-selected="true" data-trace-btn="sigkill">1 · kill -9 Recovery</button>
-            <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="sleep">2 · 0-PID Sleep &amp; Wake</button>
-            <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="refusal">3 · Refused Self-Approval</button>
-            <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="pty">4 · Multi-App Attach</button>
+            <button class="trace-pill active" type="button" role="tab" aria-selected="true" data-trace-btn="sigkill">1 · App Killed Mid-Write</button>
+            <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="sleep">2 · Idle 1h → 0 MB Sleep</button>
+            <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="refusal">3 · Self-Approval Blocked</button>
+            <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="pty">4 · Telegram Clears Terminal (&lt;5 ms)</button>
           </div>
         </div>
 
@@ -1347,7 +1466,7 @@
             id="builders-kernel-canvas"
             class="optical-canvas"
             role="img"
-            aria-label="Mercury Agent OS interactive optical architecture showing replaceable mercury-os programs, live Space on attach, the mercury-core microkernel, self-organizing agent userland, and OS-confined stock runtimes."
+            aria-label="Mercury Agent OS interactive 3-track timeline showing Your Program, mercury-core, and Confined Agent across crash recovery, 0-PID sleep, kernel self-approval refusal, and multi-app attach."
           ></canvas>
         </div>
 
@@ -1355,61 +1474,97 @@
       </div>
     </section>
 
-    <!-- ACT 4: THREE QUICK EXAMPLES + COLLAPSIBLE FULL API REFERENCE -->
+    <!-- ACT 4: 14 SHIPPING RUNNABLE EXAMPLES + COLLAPSIBLE 54-OP API EXPLORER -->
     <section class="act-block" id="explorer" aria-labelledby="explorer-heading">
       <div class="act-head">
-        <div class="kicker">Runnable examples &amp; contract reference</div>
-        <h2 class="act-title" id="explorer-heading">Run a working program in seconds.</h2>
+        <div class="kicker">14 runnable adapters &amp; programs · Full contract reference</div>
+        <h2 class="act-title" id="explorer-heading">Run a working adapter or program in seconds.</h2>
         <p class="act-sub">
-          Eleven zero-dependency examples ship in <code>ini/mercury/examples/</code> — from terminal monitors to <code>kill -9</code> receipt proofs and Go/Rust/Swift raw sockets.
+          Fourteen zero-dependency adapters and reference apps ship in the repository’s examples folder — each spins up its own disposable core in /tmp so your machine stays untouched:
         </p>
+      </div>
+
+      <div class="clone-once-bar">
+        <span class="clone-once-label"><strong>Step 1 · Clone once to /tmp:</strong> <code>git clone --depth 1 https://github.com/ini/mercury.git /tmp/mercury &amp;&amp; cd /tmp/mercury</code></span>
+        <code id="ex-clone" hidden>git clone --depth 1 https://github.com/ini/mercury.git /tmp/mercury && cd /tmp/mercury</code>
+        <button type="button" class="ex-copy-btn copy-btn" data-copy-target="ex-clone">Copy Clone</button>
       </div>
 
       <div class="ex-clean-list">
         <div class="ex-clean-row">
           <div>
-            <h3><code>mercury-top</code> — Live Terminal Monitor</h3>
-            <p>Node 24 TypeScript ANSI dashboard streaming agents, transcripts, and waiting approvals.</p>
+            <h3>Worktree &amp; Kanban App Bridge · exec-shim</h3>
+            <p>1-command JSON bridge so Rust, Go, and Electron apps (Vibe Kanban, Workmux, Claude Squad, Beads sync) dispatch Mercury agents with automatic duplicate suppression.</p>
           </div>
           <div class="ex-cmd-bar">
-            <code id="ex-c1">bash examples/mercury-top/run_demo.sh</code>
+            <code id="ex-c5">bash examples/exec-shim/run_demo.sh</code>
+            <button type="button" class="ex-copy-btn copy-btn" data-copy-target="ex-c5">Copy</button>
+          </div>
+        </div>
+        <div class="ex-clean-row">
+          <div>
+            <h3>Control-Plane Heartbeat Adapter · paperclip-adapter</h3>
+            <p>Node 24 TypeScript adapter keeping agent conversations warm across heartbeats (−90% token burn), recovering crashed runs, and holding zero permission-answering rights.</p>
+          </div>
+          <div class="ex-cmd-bar">
+            <code id="ex-c0">bash examples/paperclip-adapter/run_demo.sh</code>
+            <button type="button" class="ex-copy-btn copy-btn" data-copy-target="ex-c0">Copy</button>
+          </div>
+        </div>
+        <div class="ex-clean-row">
+          <div>
+            <h3>Terminal Multiplexer &amp; @gpu-box Bridge · cmux-bridge</h3>
+            <p>Stdlib Python read-only bridge projecting local and paired remote GPU agents into cmux sidebar pills and notifications — clearing rings in under 5 ms.</p>
+          </div>
+          <div class="ex-cmd-bar">
+            <code id="ex-c4">bash examples/cmux-bridge/run_demo.sh</code>
+            <button type="button" class="ex-copy-btn copy-btn" data-copy-target="ex-c4">Copy</button>
+          </div>
+        </div>
+        <div class="ex-clean-row">
+          <div>
+            <h3>MCP Server, OpenTelemetry &amp; Webhooks · mercury-mcp · otel · sse</h3>
+            <p>Least-privilege MCP server for Claude Desktop &amp; Cursor, zero-dep OTLP exporter for Grafana &amp; Langfuse, and HMAC webhook / SSE bridge for GitHub &amp; Linear.</p>
+          </div>
+          <div class="ex-cmd-bar">
+            <code id="ex-c3">bash examples/mercury-mcp/run_demo.sh</code>
+            <button type="button" class="ex-copy-btn copy-btn" data-copy-target="ex-c3">Copy</button>
+          </div>
+        </div>
+        <div class="ex-clean-row">
+          <div>
+            <h3>Mid-Write Crash Recovery Proof · kill-and-recover</h3>
+            <p>Python App A dies via SIGKILL (exit 137) mid-write; cold Node 24 App B starts with zero shared files and recovers every queued prompt, SHA-256 file, and decision.</p>
+          </div>
+          <div class="ex-cmd-bar">
+            <code id="ex-c1">bash examples/kill-and-recover/run_demo.sh</code>
             <button type="button" class="ex-copy-btn copy-btn" data-copy-target="ex-c1">Copy</button>
           </div>
         </div>
         <div class="ex-clean-row">
           <div>
-            <h3><code>mercury-inbox</code> — Keyboard Approval Queue</h3>
-            <p>Stdlib Python <code>j/k/y/n</code> web queue with zero frameworks and <code>OutcomeUnknown</code> recovery.</p>
+            <h3>Terminal Monitor &amp; Decision Inbox · mercury-top &amp; mercury-inbox</h3>
+            <p>htop-style Node 24 fleet monitor and stdlib Python j/k/y/n approval inbox built strictly on the public 54-method mercury-os SDK.</p>
           </div>
           <div class="ex-cmd-bar">
-            <code id="ex-c2">bash examples/mercury-inbox/run_demo.sh --smoke</code>
+            <code id="ex-c2">bash examples/mercury-top/run_demo.sh</code>
             <button type="button" class="ex-copy-btn copy-btn" data-copy-target="ex-c2">Copy</button>
-          </div>
-        </div>
-        <div class="ex-clean-row">
-          <div>
-            <h3><code>unix-pipes-watch</code> — 1.4s Coordination Proof</h3>
-            <p>Three independent OS processes coordinating over compare-and-set state and <code>$0</code> SQLite watches.</p>
-          </div>
-          <div class="ex-cmd-bar">
-            <code id="ex-c3">bash examples/unix-pipes-watch/run_demo.sh</code>
-            <button type="button" class="ex-copy-btn copy-btn" data-copy-target="ex-c3">Copy</button>
           </div>
         </div>
       </div>
 
       <p style="margin:0 0 22px;font-size:13.4px;">
-        <a class="ex-gh" href="https://github.com/ini/mercury/tree/main/examples" target="_blank" rel="noopener">Browse all 11 examples on GitHub ↗</a>
+        <a class="ex-gh" href="https://github.com/ini/mercury/tree/main/examples" target="_blank" rel="noopener">Browse all 14 examples (including Go, Rust &amp; Swift raw sockets) on GitHub ↗</a>
       </p>
 
-      <!-- COLLAPSIBLE FULL CONTRACT REFERENCE (keeps initial page calm!) -->
-      <details class="arch-disclosure">
+      <!-- COLLAPSIBLE FULL CONTRACT REFERENCE (auto-opens via #api-surface or [data-open-surface]) -->
+      <details class="arch-disclosure" id="api-surface">
         <summary>
           <span>Browse full API &amp; protocol surface</span>
           <span class="disc-meta">54 mercury-os ops · 23 host ops · 21 MCP tools · ACP Control</span>
         </summary>
         <div class="arch-disclosure-body">
-          <div class="m-glass spatial-sheet">
+          <div class="gallery-plate spatial-sheet">
             <div class="exp-toolbar">
               <div class="exp-tabs" role="tablist" aria-label="Contract surfaces">
                 <button class="exp-tab active" type="button" role="tab" aria-selected="true" data-surface="os">
@@ -1434,7 +1589,18 @@
                 <span class="mi-scope" id="mi-scope"></span>
               </div>
               <div class="mi-note" id="mi-note"></div>
-              <div style="margin-top:6px;font-size:11.5px;color:var(--ink3);"><span class="mono" style="color:var(--accent);font-weight:600;">+</span> = keyed idempotent write (supports crash-safe <code>OutcomeUnknown</code> receipt recovery)</div>
+              <div style="margin-top:6px;font-size:11.8px;color:var(--ink3);"><strong style="color:var(--accent);">+</strong> = mutating action as the person (keyed writes recover from OutcomeUnknown via core.receipts.get(err.ref))</div>
+            </div>
+
+            <div class="sdk-rules-strip">
+              <span><strong>4 SDK invariants:</strong></span>
+              <span>1 in-flight call per handle (use a 2nd handle for long-poll <code>watch</code>)</span>
+              <span>·</span>
+              <span>Filter <code>kind !== "human"</code> on <code>agents.list</code></span>
+              <span>·</span>
+              <span>Reload snapshot when <code>watch.gap === true</code></span>
+              <span>·</span>
+              <span>Keep <code>answers: false</code> in automated dispatchers</span>
             </div>
 
             <div class="exp-body">
@@ -1445,24 +1611,25 @@
       </details>
     </section>
 
-    <!-- ACT 5: ONE UNIFIED /TMP QUICKSTART -->
+    <!-- ACT 5: CROSS-PLATFORM MAC & LINUX /TMP QUICKSTART -->
     <section class="act-block" id="try" aria-labelledby="try-heading">
       <div class="act-head">
-        <div class="kicker">Zero sudo · Zero $HOME changes</div>
+        <div class="kicker">Zero sudo · Zero $HOME changes · Apple Silicon Mac &amp; Linux</div>
         <h2 class="act-title" id="try-heading">Try it in /tmp right now.</h2>
-        <p class="act-sub">Nothing touches ~/.mercury or your installed CLIs until you ask it to.</p>
+        <p class="act-sub">Nothing touches ~/.mercury or your installed CLIs until you say yes.</p>
       </div>
 
-      <div class="m-glass try-card try-uni-wrap">
+      <div class="gallery-plate try-card try-uni-wrap">
         <div class="try-toolbar">
           <div class="wb-subtabs" role="tablist" aria-label="Trial mode">
-            <button class="wb-subtab active" type="button" data-try-tab="agent">Agent prompt</button>
-            <button class="wb-subtab" type="button" data-try-tab="demo">1.4s UNIX Pipes Demo</button>
-            <button class="wb-subtab" type="button" data-try-tab="devcore">Seeded Dev Core (/tmp)</button>
+            <button class="wb-subtab active" type="button" data-try-tab="agent">Paste into your agent (0 code)</button>
+            <button class="wb-subtab" type="button" data-try-tab="demo">Run 2s Demo (Mac &amp; Linux)</button>
+            <button class="wb-subtab" type="button" data-try-tab="devcore">Start Dev Socket (/tmp)</button>
           </div>
           <button class="glass-btn sm" type="button" id="copy-try-term">Copy</button>
         </div>
         <pre class="try-pre" id="pre-try-term"></pre>
+        <div class="try-foot-note" id="try-foot-note"></div>
       </div>
 
       <p style="margin:20px 0 0;font-size:13.2px;color:var(--ink3);">
@@ -1509,7 +1676,7 @@
         return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
 
-      /* Single-pass placeholder syntax highlighter: strings & comments never collide with keyword regexes */
+      /* Single-pass placeholder syntax highlighter */
       function highlightCode(raw, lang) {
         if (lang === 'prompt') return esc(raw);
         return raw.split('\n').map(function (line) {
@@ -1531,7 +1698,7 @@
           var s = esc(masked);
           if (lang === 'sh') {
             s = s.replace(/\b(mercury-core|mercury|acp-control|python3|uv|node|go|bash|git|export)\b/g, '<span class="sy-kw">$1</span>');
-            s = s.replace(/\b(claim|state|agents|spawn|watch|human|authorize|decide|channels|files|send|processes|approve|grant|provider|init|verify|add|registry|fetch|list)\b/g, '<span class="sy-fn">$1</span>');
+            s = s.replace(/\b(claim|state|agents|spawn|watch|human|authorize|decide|channels|files|send|processes|approve|grant|provider|init|verify|add|registry|fetch|list|gateway|key)\b/g, '<span class="sy-fn">$1</span>');
           } else {
             s = s.replace(/\b(import|from|const|let|await|async|while|if|try|except|catch|raise|throw|new|for|in|not|or|and|return|as|assert)\b/g, '<span class="sy-kw">$1</span>');
             s = s.replace(/\b(Approval|OutcomeUnknown|PROGRAM_VERSION|PROGRAM_DIGEST|MercuryDistribution|randomUUID|uuid4|capabilities|open_space|watch|agents|requests|conversations|receipts|records|claims|channels|terminal|spaces)\b/g, '<span class="sy-fn">$1</span>');
@@ -1546,16 +1713,293 @@
       }
 
       /* =====================================================================
-         1. LIVE SPLIT CREATION STUDIO (INPUT -> VISUAL LIVE PREVIEW)
+         0. ACT 0: 4-LENS INTERACTIVE BEFORE / AFTER SCHEMATIC STAGE
          ===================================================================== */
+      var XRAY_LENSES = {
+        ipc: {
+          story: '<strong>Stop trapping agents inside one app’s private daemon or channel.</strong> With Mercury underneath, your GUI, the user’s terminal, their IDE, and Telegram all see the <em>same</em> live agents — and agents across separate worktrees and <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">ACP</a> providers coordinate directly over 66 µs shared state, pipes, and FIFO locks with zero coordinator token burn.',
+          jumpLabel: 'See Worktree & Kanban code ↓',
+          studioMode: 'existing',
+          studioSub: 0,
+          hoodTitle: 'Under the hood · System-wide Space IPC, FIFO locks & progressive 0-sudo attach',
+          hood: [
+            ['Universal Agent Primitives (No Forced Workflow)', '<code>mercury send</code> (2-phase pipes) · <code>mercury claim -x</code> (30m–12h expiring FIFO leases across branches/ports with cycle deadlock refusal) · <code>mercury state --if-rev</code> (66 µs STRICT SQLite WAL compare-and-swap) · <code>mercury watch</code> ($0 trigger wakeups, zero channel-MCP token bloat).'],
+            ['Dynamic Hierarchies & Progressive 0-Sudo', 'Agents form or dissolve their own trees via <code>mercury self grant</code> / <code>revoke</code> and unbiased cold spawns (<code>--handoff none</code>). Apps attach over <code>$MERCURY_CORE_SOCKET</code> (or system / ~/.mercury/server/server.sock), or bundle the stdlib mercury-core wheel in user space with 0 sudo.']
+          ]
+        },
+        safety: {
+          story: '<strong>Per-CLI permission flags and userland daemons aren’t a uniform OS security boundary.</strong> Instead of stitching together vendor-specific sandbox flags — or spinning up heavy Docker containers and VMs — Mercury confines every agent runtime and MCP tool inside one native OS sandbox while holding boundary-crossing commands for a 1-tap approval no agent process can ever forge.',
+          jumpLabel: 'See Control-Plane safety ↓',
+          studioMode: 'existing',
+          studioSub: 1,
+          hoodTitle: 'Under the hood · Native OS sandboxes, kernel caller identity & Ed25519 approval wall',
+          hood: [
+            ['Zero-VM OS Process Envelopes', 'Linux: bwrap + Landlock + seccomp + isolated network namespace + SO_PEERPIDFD ancestry walk (PR_SET_DUMPABLE=0). Apple Silicon macOS: Seatbelt + LOCAL_PEERCRED + Mach audit_token (csops_audittoken).'],
+            ['Unforgeable Out-of-Band Approvals', '<code>CallerKind.LINEAGE</code> is absent from <code>question.answer</code> in the kernel syscall table. Paired devices sign exact action digests with Ed25519; settling anywhere fires <code>$/cancel_request</code> (<code>_ctrl/resolved_elsewhere</code>) across every open UI and terminal in under 5 ms.']
+          ]
+        },
+        lifecycle: {
+          story: '<strong>Resident daemons eat gigabytes of idle RAM — while stateless spawners burn 10× replay tokens on every wake.</strong> Mercury keeps conversations warm during active work, flushes idle agents to zero OS processes and 0 MB of RAM until a watch wakes them, and prevents duplicate turns across CLI pipe or client crashes.',
+          jumpLabel: 'See crash-safe SDK code ↓',
+          studioMode: 'sdk',
+          studioSub: 0,
+          hoodTitle: 'Under the hood · 0-PID idle sleep, warm heartbeats & SIGKILL write receipts',
+          hood: [
+            ['0-PID Idle Sleep & Warm Heartbeats', 'After 1h idle, <code>_ctrl/sleep</code> flushes state and exits the worker to 0 PIDs / 0 MB RAM while cold transcripts still page via <code>_ctrl/history/page</code>. Supervised warm turns avoid 10× stateless --resume heartbeat replay burn, with 2-phase <code>_ctrl/delivery/{pull,ack,release}</code> across runtime pipes.'],
+            ['At-Most-Once Crash Recovery', 'Every mutating call takes a caller-chosen UUIDv4 key (64-hex on <code>files.remove</code>). If an adapter or UI dies mid-write (SIGKILL), catch <code>OutcomeUnknown</code> and resolve <code>core.receipts.get(err.ref)</code> from durable SQLite WAL with zero local state files.']
+          ]
+        },
+        universal: {
+          story: '<strong>Stop spending 80% of your roadmap maintaining vendor CLI adapters, remote tunnels, and sync relays.</strong> One local socket drives Claude, Codex, OpenCode, Antigravity, Hermes, Pi, and 46+ stock <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">ACP</a> agents — and spans paired GPU servers and teammates’ sovereign machines with zero cloud backend.',
+          jumpLabel: 'See Multi-Provider & Spaces ↓',
+          studioMode: 'existing',
+          studioSub: 3,
+          hoodTitle: 'Under the hood · ACP Control v1.0.0, vault USD caps & Federated Spaces',
+          hood: [
+            ['Universal Runtime & Native Socket ABI', 'Open <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">ACP</a> Control v1.0.0 (<code>_ctrl/*</code>, 0 binary patches, −648,286 lines of shims deleted). Use existing CLI sign-ins or vaulted keys (<code>mercury gateway key request &lt;name&gt;</code> + <code>mercury agents spawn --key &lt;vault&gt; --budget 10 --strict</code>). Export native Go/Rust/Swift JSON Schemas via <code>mercury-core --program-schema</code>.'],
+            ['Zero-Cloud Federated Spaces', '<code>core.open_space(spaceId)</code> spans paired computers (direct pinned TLS 1.3) and collaborators’ sovereign mercury-core kernels over signed E2EE envelopes — 0 central cloud DB, while files, credentials, and human approvals stay on each owner’s hardware.']
+          ]
+        }
+      };
+
+      var xrayState = { lens: 'ipc', mobileSide: 'after' };
+      var xrayBtns = Array.prototype.slice.call(document.querySelectorAll('[data-xray-lens]'));
+      var xraySideBtns = Array.prototype.slice.call(document.querySelectorAll('[data-xray-side]'));
+      var xrayStoryEl = document.getElementById('xray-story-copy');
+      var xrayJumpBtn = document.getElementById('xray-jump-btn');
+      var xrayHoodTitle = document.getElementById('xray-hood-title');
+      var xrayHoodBody = document.getElementById('xray-hood-body');
+
+      var upgradeCanvasHandle =
+        window.MercuryOptical && document.getElementById('builders-upgrade-canvas')
+          ? window.MercuryOptical.initBuildersUpgradeFigure(
+              document.getElementById('builders-upgrade-canvas'),
+              function () { return xrayState; }
+            )
+          : null;
+
+      function renderXray(lensKey) {
+        var meta = XRAY_LENSES[lensKey];
+        if (!meta) return;
+        xrayState.lens = lensKey;
+        xrayBtns.forEach(function (b) {
+          var on = b.getAttribute('data-xray-lens') === lensKey;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        xrayStoryEl.innerHTML = meta.story;
+        xrayJumpBtn.textContent = meta.jumpLabel;
+        xrayHoodTitle.textContent = meta.hoodTitle;
+        xrayHoodBody.innerHTML = meta.hood.map(function (c) {
+          return '<div class="xh-cell"><strong>' + esc(c[0]) + '</strong><span>' + c[1] + '</span></div>';
+        }).join('');
+        if (upgradeCanvasHandle) upgradeCanvasHandle.drawNow();
+      }
+
+      xrayBtns.forEach(function (b, idx) {
+        b.addEventListener('click', function () {
+          renderXray(b.getAttribute('data-xray-lens'));
+        });
+        b.addEventListener('keydown', function (e) {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          e.preventDefault();
+          var keys = ['ipc', 'safety', 'lifecycle', 'universal'];
+          var next = keys[(idx + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length];
+          renderXray(next);
+          var target = document.querySelector('[data-xray-lens="' + next + '"]');
+          if (target) target.focus();
+        });
+      });
+
+      xraySideBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          xrayState.mobileSide = b.getAttribute('data-xray-side');
+          xraySideBtns.forEach(function (x) {
+            x.classList.toggle('active', x === b);
+          });
+          if (upgradeCanvasHandle) upgradeCanvasHandle.drawNow();
+        });
+      });
+
+      /* =====================================================================
+         1. LIVE SPLIT CREATION STUDIO (INPUT -> INTERACTIVE LIVE PREVIEW)
+         ===================================================================== */
+      var PERSONAS = {
+        existing: 'Maintain an existing worktree GUI, agent hub, control plane, or terminal mux? Plug in over 1 local socket.',
+        prompt: 'Zero hand-written code: paste one prompt into any coding agent to build and test a custom app.',
+        sdk: 'Building from scratch? Import mercury-os in Node 24 TypeScript or stdlib Python (0 runtime deps).',
+        acp: 'Enroll custom agent CLIs via <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">ACP</a> Control, speak raw Unix-socket JSON from Go/Rust/Swift, or add $0 peers.'
+      };
+
       var STUDIO = {
+        existing: [
+          {
+            label: 'Worktrees & Kanban',
+            lang: 'sh',
+            kicker: 'Interactive Preview · Worktree Fleet',
+            badge: 'mercury-os / exec-shim',
+            caption: 'For T3 Code, Conductor, Vibe Kanban, Workmux, and Claude Squad: share one live Space across tools with uniform OS sandboxes.',
+            code:
+'# A. IN YOUR APP — Node 24 / TS (T3 Code, Electron) imports\n' +
+'#    "mercury-os" directly; Rust / Go (Vibe Kanban) calls:\n' +
+'python3 examples/exec-shim/mercury_exec.py \\\n' +
+'  --agent claude:api --key "card-418-step-1" \\\n' +
+'  --prompt "Add orders schema & publish state:schema/orders" \\\n' +
+'  --json\n' +
+'# -> {"ok":true,"agent":"claude:api","state":"queued"}\n\n' +
+'# B. INSIDE WORKTREES: agents coordinate across tools (0 glue):\n' +
+'# [codex:web in wt-ui] arms a $0 watch & sleeps at 0 PIDs:\n' +
+'mercury watch state:schema/orders --count 1\n\n' +
+'# [claude:api in wt-api] locks DB (:5432) & publishes schema:\n' +
+'mercury claim "DB migration (:5432)" -x --on lock:db-migrate\n' +
+'mercury state set schema/orders -F version=3 -f branch=wt-api --create',
+            preview:
+              '<div class="sim-win">' +
+                '<div class="sim-win-head"><span>Worktree Workspace · Live Mercury Fleet</span><span class="sim-pill">0 permission bypasses</span></div>' +
+                '<div class="sim-rows">' +
+                  '<div class="sim-row"><div class="sim-row-main">claude:api · worktree/orders-api<small>Locked DB (:5432) · published schema/orders (rev 1)</small></div><span class="sim-row-tag">OS sandbox</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">codex:web · worktree/orders-ui<small>Woken from 0 MB sleep by schema watch · visible in terminal &amp; IDE too</small></div><span class="sim-row-tag" data-sim-status>woke → running</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">opencode:bench · @gpu-box (paired Linux)<small>Direct pinned TLS 1.3 · 0 cloud relays · sleeps at 0 MB when idle</small></div><span class="sim-row-tag">0 PIDs · $0</span></div>' +
+                '</div>' +
+                '<div class="sim-card-alert" data-sim-alert>' +
+                  '<div class="sim-card-txt"><strong>Try live approval:</strong> Merge wt-api &amp; push migration<small>claude:api · agents cannot self-approve · click Approve to test</small></div>' +
+                  '<div class="sim-btns"><button type="button" class="sim-btn is-primary" data-sim-action="Approved · Ed25519 digest verified · wt-api unblocked" data-sim-tag="merged">Approve</button><button type="button" class="sim-btn" data-sim-action="Denied · command refused cleanly without killing turn" data-sim-tag="held">Deny</button></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="preview-law"><strong>0-sudo progressive attach:</strong> Connect to <code>$MERCURY_CORE_SOCKET</code> if running, or bundle the stdlib <code>mercury-os-core</code> wheel headless in user space with <strong>0 sudo</strong>.</div>'
+          },
+          {
+            label: 'Control Planes',
+            lang: 'ts',
+            kicker: 'Interactive Preview · Paperclip Adapter',
+            badge: 'paperclip-adapter',
+            caption: 'Drop-in heartbeat adapter: cuts 10x --resume replay burn, deduplicates crashed runs, and holds 0 approval-answering rights.',
+            code:
+'import { Approval, OutcomeUnknown } from "mercury-os";\n\n' +
+'// Least privilege: dispatch & read ONLY (never answers: true)\n' +
+'const approval = await Approval.prepare({\n' +
+'  controls: true, conversations: true,\n' +
+'});\n\n' +
+'export async function executeHeartbeat(core, ctx) {\n' +
+'  const key = runIdToUuidV4(ctx.runId); // SHA-256 -> UUIDv4 helper\n' +
+'  const rec = await core.conversations\n' +
+'    .input({ agent: ctx.mercuryAgentId, key, prompt: ctx.prompt })\n' +
+'    .catch(err => {\n' +
+'      if (err instanceof OutcomeUnknown)\n' +
+'        return core.receipts.get(err.ref);\n' +
+'      throw err;\n' +
+'    });\n' +
+'  const { open, open_count } = await core.requests.list();\n' +
+'  return { commandId: rec.command_id, state: rec.state, open };\n' +
+'}',
+            preview:
+              '<div class="sim-win">' +
+                '<div class="sim-win-head"><span>Control Plane · adapterType: "mercury_local"</span><span class="sim-pill">0 answers authority</span></div>' +
+                '<div class="sim-rows">' +
+                  '<div class="sim-row"><div class="sim-row-main">Warm supervised conversations<small>No CLI respawn or full transcript replay on every heartbeat</small></div><span class="sim-row-tag">−90% token burn</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">At-most-once crash recovery<small>ctx.runId → UUIDv4 → core.receipts.get(err.ref) · 0 local files</small></div><span class="sim-row-tag">0 double-runs</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Unforgeable owner approvals<small>Control plane surfaces open cards; only owner seat settles them</small></div><span class="sim-row-tag" data-sim-status>1 waiting</span></div>' +
+                '</div>' +
+                '<div class="sim-card-alert" data-sim-alert>' +
+                  '<div class="sim-card-txt"><strong>Held by kernel:</strong> Rotate staging webhook secret<small>codex:qa · control plane cannot forge approval · click Approve</small></div>' +
+                  '<div class="sim-btns"><button type="button" class="sim-btn is-primary" data-sim-action="Approved by owner · heartbeat run resumed cleanly" data-sim-tag="0 waiting">Approve</button><button type="button" class="sim-btn" data-sim-action="Denied by owner · refusal returned to control plane" data-sim-tag="refused">Deny</button></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="preview-law"><strong>Verify in /tmp:</strong> <code>bash examples/paperclip-adapter/run_demo.sh</code> tests duplicate-heartbeat deduplication end-to-end.</div>'
+          },
+          {
+            label: 'cmux & tmux',
+            lang: 'py',
+            kicker: 'Interactive Preview · Multiplexer Sidebar',
+            badge: 'cmux-bridge',
+            caption: 'Keep native libghostty / tmux speed and project local + paired @gpu-box agents over a read-only grant.',
+            code:
+'import subprocess, time\n' +
+'from mercury_os import Approval, protect_process\n\n' +
+'protect_process()         # hardens PID memory\n' +
+'approval = Approval()     # read-only (0 write/answer rights)\n' +
+'print("Match code:", approval.request()["code"])\n' +
+'while (d := approval.status())["status"] == "PENDING":\n' +
+'    time.sleep(0.2)\n' +
+'assert d["status"] == "APPROVED" and approval.program\n' +
+'core = approval.program\n' +
+'cur = core.watch(["agents", "requests"])["cursor"]\n\n' +
+'while True:\n' +
+'    cur = core.watch(["agents", "requests"], cur, 20000)["cursor"]\n' +
+'    for a in (core.agents.list(scope="workspace")["agents"] or ()):\n' +
+'        if a["kind"] == "human": continue\n' +
+'        box = a["elsewhere"]["computer"] if a.get("elsewhere") else ""\n' +
+'        tag = f"{a[\'state\']} @{box}" if box else a["state"]\n' +
+'        subprocess.run(["cmux", "set-status", a["id"], tag])\n' +
+'    n = core.requests.list()["open_count"]\n' +
+'    cmd = ["set-status", "mercury-needs-you", f"{n} waiting"] if n \\\n' +
+'          else ["clear-status", "mercury-needs-you"]\n' +
+'    subprocess.run(["cmux", *cmd])',
+            preview:
+              '<div class="sim-win">' +
+                '<div class="sim-win-head"><span>cmux · libghostty Sidebar + Mercury Space</span><span class="sim-pill">read-only grant</span></div>' +
+                '<div class="sim-rows">' +
+                  '<div class="sim-row"><div class="sim-row-main">claude:lead (local terminal pane)<small>Shared live PTY · view from terminal and custom UIs at once</small></div><span class="sim-row-tag">running</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">codex:trainer @gpu-box (paired Linux server)<small>Direct TLS 1.3 via mercury pair · 0 custom SSH daemons</small></div><span class="sim-row-tag" data-sim-status>needs you @gpu-box</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">hermes:notes (Zed / SKILL.md bridge)<small>Connected into the same Space as an approved process peer</small></div><span class="sim-row-tag">0 PIDs · $0</span></div>' +
+                '</div>' +
+                '<div class="sim-card-alert" data-sim-alert>' +
+                  '<div class="sim-card-txt"><strong>cmux ring active:</strong> Settle in Telegram while away from desk<small>Clears cmux sidebar ring &amp; unblocks remote PTY in &lt;5 ms</small></div>' +
+                  '<div class="sim-btns"><button type="button" class="sim-btn is-primary" data-sim-action="Approved in Telegram · cmux clear-status fired in <5 ms" data-sim-tag="running @gpu-box">Approve in Telegram</button><button type="button" class="sim-btn" data-sim-action="Denied in Telegram · ring cleared across all surfaces" data-sim-tag="paused @gpu-box">Deny</button></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="preview-law"><strong>Zero lock-in:</strong> Keep your terminal workflow unchanged while gaining multi-machine visibility and Telegram &amp; Slack approvals.</div>'
+          },
+          {
+            label: 'Multi-Provider',
+            lang: 'ts',
+            kicker: 'Interactive Preview · Federated Domain App',
+            badge: 'core.open_space',
+            caption: 'Replace bespoke model routers and raw .env API keys with federated Spaces, cross-provider spawns, and USD caps.',
+            code:
+'import { randomUUID } from "node:crypto";\n\n' +
+'// 1. Open a shared Space (or fall back to local Space):\n' +
+'const shared = (await core.spaces.list()).items[0];\n' +
+'const space = shared\n' +
+'  ? (await core.open_space(shared.space)).program\n' +
+'  : core;\n\n' +
+'// 2. Spawn distinct agent harnesses (not swapped model URLs):\n' +
+'const cwd = process.cwd();\n' +
+'await space.agents.spawn({\n' +
+'  key: randomUUID(), kind: "claude", cwd,\n' +
+'  task: "Draft risk model into state:model/v4",\n' +
+'});\n' +
+'await space.agents.spawn({\n' +
+'  key: randomUUID(), kind: "codex", cwd,\n' +
+'  task: "Audit state:model/v4 cold -> state:audit/v4",\n' +
+'});\n\n' +
+'// 3. Long-poll state changes & human sign-offs ($0 idle):\n' +
+'const { cursor } = await space.watch(["records", "requests"]);\n' +
+'await space.watch(["records", "requests"], cursor, 15000);',
+            preview:
+              '<div class="sim-win">' +
+                '<div class="sim-win-head"><span>Quant Desk Space · Multi-Provider App</span><span class="sim-pill">0 cloud DB code</span></div>' +
+                '<div class="sim-rows">' +
+                  '<div class="sim-row"><div class="sim-row-main">claude + codex + opencode (@gpu-box)<small>Full agent harnesses · API keys vaulted with hard USD caps</small></div><span class="sim-row-tag">$10.00 cap</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">process:backtest-referee (40-line Python)<small>Deterministic $0 process peer checks invariants on every revision</small></div><span class="sim-row-tag">$0 tokens</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Maya’s Antigravity agent (federated teammate)<small>Runs on Maya’s hardware · her logins &amp; files never upload to you</small></div><span class="sim-row-tag" data-sim-status>audit ready</span></div>' +
+                '</div>' +
+                '<div class="sim-card-alert" data-sim-alert>' +
+                  '<div class="sim-card-txt"><strong>Human gate:</strong> Execute rebalance batch #19<small>Verified by process:backtest-referee · click Approve to test</small></div>' +
+                  '<div class="sim-btns"><button type="button" class="sim-btn is-primary" data-sim-action="Approved · signed digest recorded · batch #19 released" data-sim-tag="executed">Approve</button><button type="button" class="sim-btn" data-sim-action="Held · batch #19 paused cleanly" data-sim-tag="held">Hold</button></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="preview-law"><strong>Hard dollar ceilings:</strong> Store keys via <code>mercury gateway key request anthropic</code> and cap spawns with <code>mercury agents spawn claude --key anthropic --budget 10 --strict</code>.</div>'
+          }
+        ],
+
         prompt: [
           {
             label: 'Voice Command Deck',
             lang: 'prompt',
             kicker: 'Interactive Preview · Generated App',
-            badge: '8F2K-9P4M · Preview',
-            caption: 'Paste into any coding agent: builds a standalone local voice & approval deck on mercury-os v0.53 and verifies it in /tmp.',
+            badge: '8F2A-9C4E · Paired',
+            caption: 'Paste into any coding agent: builds a local voice & approval deck and tests it safely in /tmp.',
             code:
 'Read https://mercuryos.dev/llms-full.txt and https://mercuryos.dev/setup.md.\n\n' +
 'Build me a standalone local Voice Command Deck on Mercury (zero third-party dependencies):\n' +
@@ -1564,72 +2008,72 @@
 '3. Verify it against a disposable /tmp Mercury trial first (follow setup.md if Mercury is not installed yet), then print one command to open it.',
             preview:
               '<div class="sim-win">' +
-                '<div class="sim-win-head"><span>Voice Command Deck · localhost:8420</span><span class="sim-pill">PID grant · 0 disk tokens</span></div>' +
+                '<div class="sim-win-head"><span>Voice Command Deck · localhost:8420</span><span class="sim-pill">0 hand-written code</span></div>' +
                 '<div class="sim-rows">' +
-                  '<div class="sim-row"><div class="sim-row-main">claude · Checkout Lead<small>Running in Terminal PTY · #checkout</small></div><span class="sim-row-tag">working</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">codex · Cold Reviewer<small>Running in Cursor · --handoff none</small></div><span class="sim-row-tag" data-sim-status>needs you</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">opencode · Vector Indexer<small>Paired machine @gpu-box (E2EE)</small></div><span class="sim-row-tag">0 PIDs · $0</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">claude · Checkout Lead<small>Running in Terminal · #checkout</small></div><span class="sim-row-tag">working</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">codex · Cold Reviewer<small>Running in Cursor · unbiased cold spawn</small></div><span class="sim-row-tag" data-sim-status>needs you</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">opencode · Vector Indexer<small>Paired machine @gpu-box (TLS 1.3)</small></div><span class="sim-row-tag">0 PIDs · $0</span></div>' +
                 '</div>' +
                 '<div class="sim-card-alert" data-sim-alert>' +
-                  '<div class="sim-card-txt"><strong>Spoken aloud:</strong> “Publish v4.2.0 tag?”<small>codex · ap-8bd289 · Ed25519 digest</small></div>' +
+                  '<div class="sim-card-txt"><strong>Spoken aloud:</strong> “Publish v4.2.0 release tag?”<small>codex · ap-8bd289 · click Approve to test generated UI</small></div>' +
                   '<div class="sim-btns"><button type="button" class="sim-btn is-primary" data-sim-action="Approved · Ed25519 digest verified · queued to codex" data-sim-tag="running">Approve</button><button type="button" class="sim-btn" data-sim-action="Denied · command refused by owner" data-sim-tag="paused">Deny</button></div>' +
                 '</div>' +
               '</div>' +
-              '<div class="preview-law"><strong>Zero ambient authority:</strong> AI-written apps start with zero permissions until you match the 8-character code, and sandboxed agents can never call <code>question.answer</code>.</div>'
+              '<div class="preview-law"><strong>Safe to vibe-code:</strong> Generated apps start with zero permissions until you match the 8-hex code (<code>8F2A-9C4E</code>), and agents can never approve themselves.</div>'
           },
           {
-            label: 'Bakery Quote Board',
+            label: 'Supplier Quote Board',
             lang: 'prompt',
-            kicker: 'Custom Domain App · #supplier-quotes',
-            badge: 'CAS records · 60s leases',
-            caption: 'Mercury prescribes zero software-only schemas: a bakery, studio, or finance team gets atomic compare-and-swap boards and tap-only purchase approvals.',
+            kicker: 'Interactive Preview · Beyond Software',
+            badge: '#supplier-quotes',
+            caption: 'Mercury has zero software-only schemas: a bakery, studio, or finance team gets live shared boards and tap-only spend gates.',
             code:
 'Read https://mercuryos.dev/llms-full.txt and https://mercuryos.dev/setup.md.\n\n' +
-'Build me a standalone local Supplier Quote Board on `mercury-os` v0.53 (zero third-party runtime deps):\n' +
-'1. Request a PID-bound `Approval` (`send`, `controls`) and open a `#supplier-quotes` channel (`scope: "channel"`).\n' +
-'2. Store each supplier quote as a compare-and-swap JSON record (`records.put` with `if_rev`) and hold 60-second exclusive leases (`claims.acquire`) while an agent updates a row.\n' +
-'3. Stream live deltas via `core.watch(["records", "claims", "requests"])` into a comparison table with tap-only purchase-order approval cards, verified in /tmp first.',
+'Build me a clean local Supplier Quote Board web app on Mercury:\n' +
+'1. Open a "#supplier-quotes" channel where my agents post and update vendor price quotes without overwriting each other.\n' +
+'2. Update the comparison table live as new quotes arrive — zero page refreshes or polling loops.\n' +
+'3. Require my tap-only approval before any purchase order or email is sent. Test it safely in /tmp first and give me one command to launch it.',
             preview:
               '<div class="sim-win">' +
-                '<div class="sim-win-head"><span>#supplier-quotes · Live Board</span><span class="sim-pill">watch cursor #418</span></div>' +
+                '<div class="sim-win-head"><span>#supplier-quotes · Live Comparison Board</span><span class="sim-pill">live watch stream</span></div>' +
                 '<div class="sim-rows">' +
-                  '<div class="sim-row"><div class="sim-row-main">Heritage Flour Mill · $38 / 50lb<small>quotes/heritage · next-day delivery</small></div><span class="sim-row-tag" data-sim-status>rev 4 · best</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">Valley Dairy Co · $210 / crate<small>60s exclusive lease held by Claude</small></div><span class="sim-row-tag">locked 48s</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">North Coast Packaging · $0.14 / box<small>quotes/north-coast · verified PDF quote</small></div><span class="sim-row-tag">rev 2</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Heritage Flour Mill · $38 / 50lb<small>Next-day delivery · updated by Claude</small></div><span class="sim-row-tag" data-sim-status>rev 4 · best</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Valley Dairy Co · $210 / crate<small>60s edit lock held while verifying PDF</small></div><span class="sim-row-tag">locked 48s</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">North Coast Packaging · $0.14 / box<small>Verified bulk tier · updated by Codex</small></div><span class="sim-row-tag">rev 2</span></div>' +
                 '</div>' +
                 '<div class="sim-card-alert" data-sim-alert>' +
-                  '<div class="sim-card-txt"><strong>Tap-only approval:</strong> Send $1,420 PO to Heritage Mill<small>Agents draft &amp; compare; only you authorize spend</small></div>' +
+                  '<div class="sim-card-txt"><strong>Tap-only spend gate:</strong> Send $1,420 PO to Heritage Mill<small>Agents compare quotes; only your tap authorizes money</small></div>' +
                   '<div class="sim-btns"><button type="button" class="sim-btn is-primary" data-sim-action="Approved · PO #418 released · signed by owner" data-sim-tag="PO sent">Approve</button><button type="button" class="sim-btn" data-sim-action="Held · PO paused pending updated quote" data-sim-tag="on hold">Hold</button></div>' +
                 '</div>' +
               '</div>' +
-              '<div class="preview-law"><strong>Zero API-key cold start:</strong> Uses the agent sign-ins already on your computer.</div>'
+              '<div class="preview-law"><strong>Why prompting just works:</strong> <code>llms-full.txt</code> gives your coding agent the complete 54-method SDK and protocol contract in one file.</div>'
           },
           {
-            label: 'Competing Hypothesis Lab',
+            label: 'Hypothesis Lab',
             lang: 'prompt',
-            kicker: 'Self-Organizing Lab · #research-lab',
+            kicker: 'Interactive Preview · Self-Organizing Agents',
             badge: '--handoff none · $0 watch',
-            caption: 'Two agents investigate opposing hypotheses from primary files with zero summary bias, waking synthesis from 0 PIDs when both finish.',
+            caption: 'Two agents test opposing hypotheses from raw data with zero inherited bias, waking synthesis from 0 MB sleep when both finish.',
             code:
 'Read https://mercuryos.dev/setup.md and https://mercuryos.dev/SKILL.md.\n\n' +
 'Connect to my Mercury Space (or run a disposable /tmp trial first and pause before installing anything):\n' +
-'1. Create `#research-lab` and claim synthesis (`mercury claim "Lead synthesis" -x --on lab:synthesis`).\n' +
-'2. Spawn two agents cold with `--handoff none` (on different providers if available): Agent A proves our hypothesis from primary data, and Agent B disproves it — each saving JSON to `lab/for` and `lab/against`.\n' +
-'3. Arm `$0` watches on both keys, end your turn at 0 tokens, and ask me via `mercury human decide` which experiment to run next.',
+'1. Create a "#research-lab" channel and lock final synthesis.\n' +
+'2. Spawn two fresh agents cold (zero inherited chat summary, across different providers if installed): Agent A argues FOR our hypothesis from primary files, and Agent B tries to DISPROVE it.\n' +
+'3. Go to sleep at $0 while waiting for both findings, then wake up and send me a multiple-choice decision card on which experiment to run next.',
             preview:
               '<div class="sim-win">' +
-                '<div class="sim-win-head"><span>#research-lab · Competing Hypotheses</span><span class="sim-pill">--handoff none</span></div>' +
+                '<div class="sim-win-head"><span>#research-lab · Competing Hypotheses</span><span class="sim-pill">0 summary bias</span></div>' +
                 '<div class="sim-rows">' +
-                  '<div class="sim-row"><div class="sim-row-main">Agent A (Claude Opus) · Case FOR<small>state:lab/for · 0 inherited framing</small></div><span class="sim-row-tag">rev 1 saved</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">Agent B (Codex) · Case AGAINST<small>state:lab/against · found 2 confounders</small></div><span class="sim-row-tag">rev 1 saved</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">Lead Synthesizer<small>Woken from 0 PIDs by SQLite watch trigger</small></div><span class="sim-row-tag" data-sim-status>waiting</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Agent A (Claude) · Case FOR<small>state:lab/for · read raw primary data cold</small></div><span class="sim-row-tag">rev 1 saved</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Agent B (Codex) · Case AGAINST<small>state:lab/against · caught 2 confounders</small></div><span class="sim-row-tag">rev 1 saved</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Lead Synthesizer<small>Woken from 0 PIDs the microsecond both landed</small></div><span class="sim-row-tag" data-sim-status>awaiting choice</span></div>' +
                 '</div>' +
                 '<div class="sim-card-alert" data-sim-alert>' +
-                  '<div class="sim-card-txt"><strong>Decision card:</strong> Run ablation A or control B?<small>mercury human decide · answers on phone or web</small></div>' +
+                  '<div class="sim-card-txt"><strong>Decision card:</strong> Run ablation A or control B?<small>mercury human decide · answer in Telegram, Slack, or web</small></div>' +
                   '<div class="sim-btns"><button type="button" class="sim-btn is-primary" data-sim-action="Selected Ablation A · synthesizer woken" data-sim-tag="running A">Ablation A</button><button type="button" class="sim-btn" data-sim-action="Selected Control B · synthesizer woken" data-sim-tag="running B">Control B</button></div>' +
                 '</div>' +
               '</div>' +
-              '<div class="preview-law"><strong>No fixed hierarchy ≠ no hierarchy:</strong> Agents grant and revoke lifecycle access (<code>mercury self grant</code> / <code>revoke</code>) to form their own trees — or run flat as peers.</div>'
+              '<div class="preview-law"><strong>No fixed hierarchy ≠ no hierarchy:</strong> Agents grant or revoke lifecycle control (<code>mercury self grant</code> / <code>revoke</code>) to build trees when useful — or stay flat peers.</div>'
           }
         ],
 
@@ -1637,228 +2081,228 @@
           {
             label: 'Node 24 TypeScript',
             lang: 'ts',
-            kicker: 'mercury-os v0.53 · Node 24 ESM',
-            badge: '0 runtime deps + C addon',
-            caption: '16 lines of TypeScript: binds a non-dumpable grant to this PID, opens straight into every running agent in the Space, and recovers writes across SIGKILL.',
+            kicker: 'Interactive Preview · Crash-Safe SDK',
+            badge: '0 runtime deps',
+            caption: 'Zero third-party dependencies: binds a PID-hardened grant, sees every live agent in the Space, and recovers writes across kill -9.',
             code:
 'import { randomUUID } from "node:crypto";\n' +
 'import { setTimeout as wait } from "node:timers/promises";\n' +
 'import { Approval, OutcomeUnknown, PROGRAM_VERSION } from "mercury-os";\n\n' +
-'const approval = await Approval.prepare({ controls: true, conversations: true });\n' +
-'console.log("Match 8-char code:", (await approval.request()).code);\n' +
-'while ((await approval.status()).status === "PENDING") await wait(250);\n' +
-'const core = approval.program;\n' +
-'if (!core || (await core.capabilities()).version !== PROGRAM_VERSION) throw new Error("Version");\n\n' +
-'const { cursor } = await core.watch(["agents", "requests"]);\n' +
-'const fleet = ((await core.agents.list({ scope: "workspace" })).agents ?? []).filter(a => a.kind !== "human");\n' +
-'if (fleet[0]) {\n' +
+'const app = await Approval.prepare({ controls: true, conversations: true });\n' +
+'console.log("Match code:", (await app.request()).code);\n' +
+'while ((await app.status()).status === "PENDING") await wait(250);\n' +
+'const core = app.program;\n' +
+'if (!core || (await core.capabilities()).version !== PROGRAM_VERSION)\n' +
+'  throw new Error("Incompatible mercury-core version");\n\n' +
+'const { agents = [] } = await core.agents.list({ scope: "workspace" });\n' +
+'const target = agents.find(a => a.kind !== "human");\n' +
+'if (target) {\n' +
 '  const rec = await core.conversations\n' +
-'    .input({ agent: fleet[0].id, key: randomUUID(), prompt: "Summarize open blockers." })\n' +
-'    .catch(err => { if (err instanceof OutcomeUnknown) return core.receipts.get(err.ref); throw err; });\n' +
-'  console.log(`${fleet.length} live agents · cursor ${cursor} · command ${rec.state}`);\n' +
+'    .input({ agent: target.id, key: randomUUID(), prompt: "Status?" })\n' +
+'    .catch(err => {\n' +
+'      if (err instanceof OutcomeUnknown) return core.receipts.get(err.ref);\n' +
+'      throw err;\n' +
+'    });\n' +
+'  console.log(target.id, rec.state);\n' +
 '}',
             preview:
               '<div class="sim-win">' +
-                '<div class="sim-win-head"><span>What those 16 lines light up</span><span class="sim-pill">PROGRAM_VERSION = 5</span></div>' +
+                '<div class="sim-win-head"><span>Node 24 App · Connected to Live Space</span><span class="sim-pill">PROGRAM_VERSION = 5</span></div>' +
                 '<div class="sim-rows">' +
-                  '<div class="sim-row"><div class="sim-row-main">1 · Non-dumpable PID grant<small>PR_SET_DUMPABLE=0 · Mach audit_token · 0 files on disk</small></div><span class="sim-row-tag">PID 48210</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">2 · Live Space on attach<small>Terminal claude, Cursor codex &amp; @gpu-box appear live</small></div><span class="sim-row-tag">3 live agents</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">3 · Watermark watch (zero polling)<small>Long-polls 66 µs STRICT SQLite WAL changes</small></div><span class="sim-row-tag">$0 idle</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">4 · SIGKILL-safe write receipts<small>OutcomeUnknown -> core.receipts.get(err.ref)</small></div><span class="sim-row-tag">0 double-sends</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Process-bound grant (PID 48210)<small>Zero bearer tokens on disk · grant dies when your app exits</small></div><span class="sim-row-tag">non-dumpable</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Live Space directory on attach<small>Sees Terminal Claude, Cursor Codex &amp; paired @gpu-box immediately</small></div><span class="sim-row-tag">3 live agents</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">In-flight prompt write (key: 9f1c…)<small>Committed to 66 µs SQLite WAL before socket reply</small></div><span class="sim-row-tag" data-sim-status>in-flight</span></div>' +
+                '</div>' +
+                '<div class="sim-card-alert" data-sim-alert>' +
+                  '<div class="sim-card-txt"><strong>Fault test:</strong> Kill this app mid-write (<code>kill -9</code>)<small>Watch a cold restart recover the exact receipt with 0 duplicate sends</small></div>' +
+                  '<div class="sim-btns"><button type="button" class="sim-btn is-primary" data-sim-action="SIGKILL (137) → Cold restart → receipts.get(ref) returned applied (0 duplicates)" data-sim-tag="applied (1×)">Simulate kill -9</button></div>' +
                 '</div>' +
               '</div>' +
-              '<div class="preview-law"><strong>Equal footing:</strong> This is the exact public package <code>mercury-web</code>, <code>mercury-voice</code>, and <code>mercury-top</code> run on.</div>'
+              '<div class="preview-law"><strong>Equal footing:</strong> This is the exact public package <code>mercury-web</code>, <code>mercury-voice</code>, and <code>mercury-top</code> import.</div>'
           },
           {
             label: 'Python 3.12+ (stdlib)',
             lang: 'py',
-            kicker: 'mercury-os v0.53 · Python 3.12+',
-            badge: 'Standard library only',
-            caption: 'Zero third-party packages: stdlib Python hardens process memory, lists active workspace agents, arms a watermark cursor, and steers crash-safely.',
+            kicker: 'Interactive Preview · Stdlib Python',
+            badge: '0 pip dependencies',
+            caption: 'Pure Python 3.12+ standard library: hardens process memory, lists active workspace agents, and steers crash-safely.',
             code:
 'import time\n' +
 'from uuid import uuid4\n' +
 'from mercury_os import Approval, OutcomeUnknown, PROGRAM_VERSION\n\n' +
-'approval = Approval(controls=True, conversations=True)\n' +
-'print("Match 8-char code:", approval.request()["code"])\n' +
-'while (d := approval.status())["status"] == "PENDING":\n' +
+'app = Approval(controls=True, conversations=True)\n' +
+'print("Match code:", app.request()["code"])\n' +
+'while (d := app.status())["status"] == "PENDING":\n' +
 '    time.sleep(0.25)\n' +
-'assert d["status"] == "APPROVED" and approval.program is not None\n' +
-'core = approval.program\n' +
+'assert d["status"] == "APPROVED" and app.program is not None\n' +
+'core = app.program\n' +
 'assert core.capabilities()["version"] == PROGRAM_VERSION\n\n' +
-'cursor = core.watch(["agents", "requests"])["cursor"]\n' +
-'fleet = [a for a in (core.agents.list(scope="workspace")["agents"] or ()) if a["kind"] != "human"]\n' +
+'rows = core.agents.list(scope="workspace")["agents"] or ()\n' +
+'fleet = [a for a in rows if a["kind"] != "human"]\n' +
 'if fleet:\n' +
 '    try:\n' +
-'        rec = core.conversations.input(agent=fleet[0]["id"], key=str(uuid4()), prompt="Run cold audit.")\n' +
+'        rec = core.conversations.input(\n' +
+'            agent=fleet[0]["id"], key=str(uuid4()), prompt="Audit."\n' +
+'        )\n' +
 '    except OutcomeUnknown as exc:\n' +
 '        rec = core.receipts.get(exc.ref)',
             preview:
               '<div class="sim-win">' +
-                '<div class="sim-win-head"><span>Python 3.12+ Runtime Trace</span><span class="sim-pill">0 pip dependencies</span></div>' +
+                '<div class="sim-win-head"><span>Python 3.12+ App · Zero Third-Party Packages</span><span class="sim-pill">stdlib only</span></div>' +
                 '<div class="sim-rows">' +
-                  '<div class="sim-row"><div class="sim-row-main">Approval(controls=True, conversations=True)<small>Least-privilege scope · answers omitted</small></div><span class="sim-row-tag">APPROVED</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">core.agents.list(scope="workspace")<small>Sees local &amp; encrypted paired @gpu-box agents</small></div><span class="sim-row-tag">live fleet</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">core.conversations.input(key=uuid4)<small>Streams simultaneously in user’s open terminal PTY</small></div><span class="sim-row-tag">queued -> applied</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">Embeddable headless kernel option<small>pip install mercury-os-core (stdlib-only wheel)</small></div><span class="sim-row-tag">Apache-2.0</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Approval(controls=True, conversations=True)<small>Least-privilege scope · answers omitted automatically</small></div><span class="sim-row-tag">APPROVED</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">core.agents.list(scope="workspace")<small>Lists local &amp; encrypted paired @gpu-box agents alike</small></div><span class="sim-row-tag">live fleet</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Cross-language receipt recovery<small>Node 24 can recover a killed Python process’s write key</small></div><span class="sim-row-tag" data-sim-status>queued</span></div>' +
+                '</div>' +
+                '<div class="sim-card-alert" data-sim-alert>' +
+                  '<div class="sim-card-txt"><strong>Cross-language test:</strong> Kill Python, recover from Node 24<small>Same proof run by examples/kill-and-recover/run_demo.sh</small></div>' +
+                  '<div class="sim-btns"><button type="button" class="sim-btn is-primary" data-sim-action="Python exited 137 → Cold Node 24 verified SHA-256 & queued state" data-sim-tag="recovered">Simulate Recovery</button></div>' +
                 '</div>' +
               '</div>' +
-              '<div class="preview-law"><strong>Proven under kill -9:</strong> Run <code>bash examples/kill-and-recover/run_demo.sh</code> to watch Node recover Python’s mid-flight writes.</div>'
+              '<div class="preview-law"><strong>Embeddable kernel option:</strong> Bundle the stdlib-only <code>mercury-core</code> wheel (PyPI: <code>mercury-os-core</code>) to run headless in user space with <code>0 sudo</code>.</div>'
           },
           {
-            label: 'CAS Board + Live PTY',
+            label: 'Shared State + Live PTY',
             lang: 'ts',
-            kicker: 'Shared State & Terminal Mux',
+            kicker: 'Interactive Preview · State, Locks & PTY',
             badge: 'if_rev: 0n · terminal.open',
-            caption: 'Build custom Kanban runners, shared blackboards, or embedded terminal panes with compare-and-swap revisions, FIFO leases, and single-use PTY tickets.',
+            caption: 'Build custom Kanban boards or embedded terminal panes with compare-and-swap revisions, FIFO leases, and live PTY tickets.',
             code:
-'import { randomUUID } from "node:crypto";\n\n' +
-'const ch = await core.channels.create({ key: randomUUID(), name: "release-board" });\n' +
+'import { randomUUID } from "node:crypto";\n' +
+'// Grant: { send: true, controls: true, conversations: true }\n\n' +
+'const ch = await core.channels.create({ key: randomUUID(), name: "board" });\n' +
 'if (ch.state !== "applied" || !ch.channel) throw new Error(ch.state);\n' +
-'const board = { scope: "channel", channel: ch.channel.id } as const;\n\n' +
-'const { cursor } = await core.watch({ ...board, targets: ["records", "claims"] });\n' +
+'const scope = { scope: "channel", channel: ch.channel.id } as const;\n\n' +
 'await core.records.put({\n' +
-'  ...board, key: randomUUID(), record_key: "tasks/t-1", if_rev: 0n,\n' +
-'  value_json: JSON.stringify({ title: "Verify 502 retry race", status: "open" }),\n' +
+'  ...scope, key: randomUUID(), record_key: "tasks/t-1", if_rev: 0n,\n' +
+'  value_json: JSON.stringify({ title: "Fix retry race", status: "open" }),\n' +
 '});\n' +
 'await core.claims.acquire({\n' +
-'  ...board, key: randomUUID(), resources: ["tasks/t-1"],\n' +
-'  what: "Assigning cold reviewer", exclusive: true, ttl_seconds: 60,\n' +
+'  ...scope, key: randomUUID(), resources: ["tasks/t-1"],\n' +
+'  what: "Reviewing", exclusive: true, ttl_seconds: 60,\n' +
 '});\n' +
-'const delta = await core.watch({ ...board, targets: ["records"], since: cursor, wait_ms: 5000 });',
+'// Attach xterm.js / TUI alongside the user\'s live terminal:\n' +
+'const pty = await core.terminal.open({\n' +
+'  agent: agentId, launch_id: launchId, key: randomUUID(), read_only: true,\n' +
+'});',
             preview:
               '<div class="sim-win">' +
-                '<div class="sim-win-head"><span>#release-board · SQLite CAS &amp; Leases</span><span class="sim-pill">66 µs p50 commit</span></div>' +
+                '<div class="sim-win-head"><span>#board · Atomic State, Locks &amp; Shared PTY</span><span class="sim-pill">66 µs p50 commit</span></div>' +
                 '<div class="sim-rows">' +
-                  '<div class="sim-row"><div class="sim-row-main">records.put("tasks/t-1", if_rev: 0n)<small>Stale revision writes refused atomically</small></div><span class="sim-row-tag">rev 0 -> rev 1</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">claims.acquire(["tasks/t-1"], ttl: 60)<small>Deadlocks rejected; contended claims queue FIFO</small></div><span class="sim-row-tag">exclusive lease</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">terminal.open({ read_only: true })<small>Single-use PTY stream ticket alongside live terminal</small></div><span class="sim-row-tag">shared PTY</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">records.put("tasks/t-1", if_rev: 0n)<small>Concurrent stale writes refused atomically — zero silent clobbers</small></div><span class="sim-row-tag" data-sim-status>rev 1</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">claims.acquire(["tasks/t-1"], ttl: 60)<small>Cycle deadlocks refused; contended claims queue FIFO</small></div><span class="sim-row-tag">locked 60s</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">terminal.open({ read_only: true })<small>Single-use PTY stream ticket alongside user’s open terminal</small></div><span class="sim-row-tag">ticket issued</span></div>' +
+                '</div>' +
+                '<div class="sim-card-alert" data-sim-alert>' +
+                  '<div class="sim-card-txt"><strong>Race test:</strong> Two agents write <code>if_rev: 1n</code> at once<small>Click to watch compare-and-swap serialize both writers cleanly</small></div>' +
+                  '<div class="sim-btns"><button type="button" class="sim-btn is-primary" data-sim-action="Writer A committed rev 2 (66 µs) · Stale Writer B refused cleanly" data-sim-tag="rev 2 (atomic)">Simulate Race</button></div>' +
                 '</div>' +
               '</div>' +
-              '<div class="preview-law"><strong>No multi-writer SQLite lock stalls:</strong> worst-case writes drop from <code>3.74 s</code> (16 direct SQLite writers) to <code>2.97 ms</code> through one serialized kernel daemon (<code>66 µs</code> median).</div>'
-          }
-        ],
-
-        pipes: [
-          {
-            label: 'Cold Audit & $0 Watch',
-            lang: 'sh',
-            kicker: 'UNIX Primitives for Agents',
-            badge: '0 PIDs while waiting',
-            caption: 'Five composable primitives replace rigid orchestration frameworks — and agents can grant or revoke lifecycle access (mercury self grant / revoke) to build their own hierarchies or work flat as peers.',
-            code:
-'# 1. Lock src/billing/ for 30m (deadlocks refused; waiters queue FIFO)\n' +
-'mercury claim "Patch & verify billing webhook" -x -p src/billing/\n\n' +
-'# 2. Commit typed compare-and-swap JSON state\n' +
-'mercury state set release/v4.2 -f status=ready -F tests=432 --create\n\n' +
-'# 3. Spawn a fresh Codex agent cold (passes task alone, zero inherited summary)\n' +
-'mercury agents spawn codex --effort high --handoff none \\\n' +
-'  --task \'Audit src/billing/ cold; write JSON to: mercury state set audit/v4.2 --stdin\'\n\n' +
-'# 4. Arm a $0 SQLite watch and end turn (exits to 0 PIDs / 0 MB RAM when idle)\n' +
-'mercury watch state:audit/v4.2 --count 1\n\n' +
-'# 5. On wake, request tap-only cryptographic human authorization:\n' +
-'mercury human authorize --command --title "Tag v4.2.0" "git push origin v4.2.0"',
-            preview:
-              '<div class="sim-win">' +
-                '<div class="sim-win-head"><span>Live Pipe Execution Across Agents</span><span class="sim-pill">Built by 9,894 agents</span></div>' +
-                '<div class="sim-rows">' +
-                  '<div class="sim-row"><div class="sim-row-main">Claude claims src/billing/<small>Exclusive 30m lease · auto-expires on crash</small></div><span class="sim-row-tag">lease held</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">Codex spawns with --handoff none<small>Reads raw code cold · catches 502 retry bug</small></div><span class="sim-row-tag">unbiased</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">Claude waits on watch state:audit/v4.2<small>Zero polling loops · sleeps at 0 OS processes</small></div><span class="sim-row-tag">0 PIDs · $0/hr</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">audit/v4.2 written -> fresh PID wake<small>Resumes Claude and sends Ed25519 approval card</small></div><span class="sim-row-tag">woke in µs</span></div>' +
-                '</div>' +
-              '</div>' +
-              '<div class="preview-law"><strong>Run it locally in 1.4s:</strong> <code>bash examples/unix-pipes-watch/run_demo.sh</code> on Apple Silicon Mac or Linux.</div>'
-          },
-          {
-            label: '$0 CI & Editor Processes',
-            lang: 'sh',
-            kicker: 'Non-LLM Deterministic Peers',
-            badge: 'process: identity',
-            caption: 'Collective memory indexers, test runners, webhook referees, and outside editor windows join a Space on equal footing at $0 token cost — hashed by release directory.',
-            code:
-'# A. Pre-authorize a hashed release folder for unattended CI / webhook workers:\n' +
-'mercury processes grant \\\n' +
-'  --name "ci-canary-referee" \\\n' +
-'  --release ./releases/canary-referee \\\n' +
-'  --program "./bin/referee --suite checkout" \\\n' +
-'  --max-concurrent 4 \\\n' +
-'  --expires 30d\n\n' +
-'# B. Or bridge an already-open Cursor / Zed / terminal window via SKILL.md:\n' +
-'python3 skills/mercury/scripts/mercury_bridge.py init\n' +
-'# Person approves once in terminal; outside editor joins the Space cleanly.',
-            preview:
-              '<div class="sim-win">' +
-                '<div class="sim-win-head"><span>process:ci-canary-referee</span><span class="sim-pill">SHA-256 release hash</span></div>' +
-                '<div class="sim-rows">' +
-                  '<div class="sim-row"><div class="sim-row-main">Hashed code release (<= 1 GiB)<small>Refuses start automatically if any file in ./releases changes</small></div><span class="sim-row-tag">tamper-evident</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">Bounded standing grant<small>Up to 4 concurrent runs · zero card popups per job</small></div><span class="sim-row-tag">$0 LLM tokens</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">Equal Space messaging &amp; CAS state<small>Posts test verdicts to #release; 0 approval rights</small></div><span class="sim-row-tag">least privilege</span></div>' +
-                '</div>' +
-              '</div>' +
-              '<div class="preview-law"><strong>Mix deterministic code and AI freely:</strong> A 40-line Python referee and 10 autonomous agents share the exact same pipes and watches.</div>'
+              '<div class="preview-law"><strong>Zero SQLite lock storms:</strong> tail latency drops from <code>3.74 s</code> (16 competing writers) to <code>2.97 ms</code> through one serialized kernel daemon.</div>'
           }
         ],
 
         acp: [
           {
-            label: 'ACP Control v1.0.0 Runtime',
+            label: 'ACP Control v1.0.0',
             lang: 'sh',
-            kicker: 'Open Agent Runtime Contract',
+            kicker: 'Interactive Preview · Runtime Conformance',
             badge: '46 Registry Agents',
-            caption: 'Enroll any custom or vendor agent CLI without modifying mercury-core — verified for admission, 0-PID idle sleep/wake, and shared live PTY attach.',
+            caption: 'Enroll any custom or vendor agent CLI without modifying mercury-core — verified for 0-PID sleep and shared PTY.',
             code:
-'# A. Scaffold, verify (admission + 0-PID sleep + shared PTY gates), and package:\n' +
-'mercury provider init ./provider --kind demo_agent --template sdk &&\n' +
+'# A. Scaffold, verify (sandbox + 0-PID sleep + shared PTY), and add:\n' +
+'mercury provider init ./provider --kind my_agent --template sdk &&\n' +
 '  mercury provider verify ./provider &&\n' +
 '  python3 ./provider/build_package.py\n' +
-'# Enroll into Mercury without touching mercury-core:\n' +
-'mercury provider add ./provider/dist/demo_agent\n\n' +
-'# B. Or fetch & verify any agent in the open ACP Registry (https://zed.dev/acp):\n' +
-'uv run --with ./sdk/acp-control/python acp-control registry list\n' +
-'uv run --with ./sdk/acp-control/python acp-control registry fetch gemini ./staged-gemini && \\\n' +
-'  uv run --with ./sdk/acp-control/python acp-control verify ./staged-gemini',
+'mercury provider add ./provider/dist/my_agent\n\n' +
+'# B. Or stage & verify any agent from the open ACP Registry:\n' +
+'uv run --with ./sdk/acp-control/python \\\n' +
+'  acp-control registry fetch gemini ./staged-gemini\n' +
+'uv run --with ./sdk/acp-control/python \\\n' +
+'  acp-control verify ./staged-gemini',
             preview:
               '<div class="sim-win">' +
-                '<div class="sim-win-head"><span>acp-control verify ./provider</span><span class="sim-pill">0 binary patching</span></div>' +
+                '<div class="sim-win-head"><span>acp-control verify ./provider</span><span class="sim-pill">0 binary patches</span></div>' +
                 '<div class="sim-rows">' +
                   '<div class="sim-row"><div class="sim-row-main">Manifest &amp; Sandbox Admission<small>Linux bwrap + Landlock · macOS Seatbelt</small></div><span class="sim-row-tag">M01–M13 PASS</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">Managed 0-PID Sleep &amp; Two-Phase Inbox<small>_ctrl/sleep · _ctrl/wake · _ctrl/history/page</small></div><span class="sim-row-tag">C01–C11 PASS</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">Shared Live PTY &amp; Cancel Race Sync<small>_ctrl/attach · _ctrl/resolved_elsewhere</small></div><span class="sim-row-tag">TUI01–04 PASS</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Managed 0-PID Sleep &amp; Two-Phase Inbox<small>_ctrl/sleep · _ctrl/wake · _ctrl/history/page</small></div><span class="sim-row-tag" data-sim-status>PID 51204 · 340 MB</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Shared Live PTY &amp; Cancel Race Sync<small>_ctrl/attach · _ctrl/resolved_elsewhere (&lt;5 ms)</small></div><span class="sim-row-tag">TUI01–04 PASS</span></div>' +
+                '</div>' +
+                '<div class="sim-card-alert" data-sim-alert>' +
+                  '<div class="sim-card-txt"><strong>Lifecycle test:</strong> Trigger 1h idle sleep &amp; watch wake<small>Watch the worker release 100% of RAM while keeping its address</small></div>' +
+                  '<div class="sim-btns"><button type="button" class="sim-btn is-primary" data-sim-action="Flushed via _ctrl/sleep (0 PIDs / 0 MB) → Woke on fresh PID 51988" data-sim-tag="0 MB → fresh PID">Simulate Sleep &amp; Wake</button></div>' +
                 '</div>' +
               '</div>' +
-              '<div class="preview-law"><strong>−648,286 lines deleted:</strong> Replacing per-vendor regex shims with open <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">ACP</a> Control deleted 648k lines in one commit.</div>'
+              '<div class="preview-law"><strong>−648,286 lines deleted:</strong> Moving to open <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">ACP</a> Control replaced 648k lines of vendor CLI shims in one commit.</div>'
           },
           {
             label: 'Go / Rust / Swift Socket',
             lang: 'sh',
-            kicker: 'Raw NDJSON v2 Wire ABI',
+            kicker: 'Interactive Preview · Native Wire ABI',
             badge: 'AF_UNIX · Mach',
-            caption: 'Export strict JSON Schemas offline from mercury-core and speak newline-delimited JSON v2 directly from Go, Rust, Swift, or C++ with zero Python SDK.',
+            caption: 'Export strict JSON Schemas offline and speak NDJSON v2 from Go, Rust, Swift, or C++ — or use exec-shim on both OSes.',
             code:
 '# 1. Export strict JSON Schemas offline (no running daemon needed):\n' +
-'uv run python -m mercury.core --program-schema      > /tmp/program.schema.json       # 54 mercury-os ops (v5)\n' +
-'uv run python -m mercury.core --distribution-schema > /tmp/distribution.schema.json  # 23 host/account ops (v1)\n' +
-'uv run python -m mercury.core --protocol-schema     > /tmp/core.schema.json          # full low-level kernel ops (v2)\n\n' +
-'# 2. Run zero-SDK stdlib Unix-socket probes (Go, Rust, Swift, Node 24):\n' +
-'#    Point MERCURY_CORE_SOCKET at an installed or /tmp private_core.py socket:\n' +
+'uv run python -m mercury.core --program-schema \\\n' +
+'  > /tmp/program.schema.json       # 54 mercury-os ops (v5)\n' +
+'uv run python -m mercury.core --distribution-schema \\\n' +
+'  > /tmp/distribution.schema.json  # 23 host/account ops (v1)\n\n' +
+'# 2. Run zero-SDK stdlib socket probes (Go, Rust, Swift, Node 24):\n' +
 'set -a; . /tmp/mercury-dev/env; set +a\n' +
 'go run examples/raw-socket/ping.go /tmp/program.schema.json',
             preview:
               '<div class="sim-win">' +
-                '<div class="sim-win-head"><span>AF_UNIX NDJSON v2 Wire Exchange</span><span class="sim-pill">0 Python in client</span></div>' +
+                '<div class="sim-win-head"><span>Native NDJSON v2 Wire Exchange</span><span class="sim-pill">0 Python in client</span></div>' +
                 '<div class="sim-rows">' +
-                  '<div class="sim-row"><div class="sim-row-main">Client -> mercury-core<small>{"version":2,"id":"1","op":"system.ping"}\\n</small></div><span class="sim-row-tag">AF_UNIX</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">Kernel peer credential check<small>Linux SO_PEERPIDFD · macOS LOCAL_PEERCRED / Mach</small></div><span class="sim-row-tag">unforgeable</span></div>' +
-                  '<div class="sim-row"><div class="sim-row-main">mercury-core -> Client<small>{"id":"1","ok":true,"result":{"version":2,...}}\\n</small></div><span class="sim-row-tag">66 µs WAL</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Client → mercury-core<small>{"version":2,"id":"1","op":"system.ping"}\\n</small></div><span class="sim-row-tag">NDJSON v2</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">OS kernel peer credential check<small>Linux AF_UNIX SO_PEERPIDFD · macOS LOCAL_PEERCRED / Mach</small></div><span class="sim-row-tag">kernel-verified</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">mercury-core → Client<small>{"id":"1","ok":true,"result":{"version":2,…}}\\n</small></div><span class="sim-row-tag" data-sim-status>ready</span></div>' +
+                '</div>' +
+                '<div class="sim-card-alert" data-sim-alert>' +
+                  '<div class="sim-card-txt"><strong>Wire probe:</strong> Send raw <code>system.ping</code> over local socket<small>Tests schema digest &amp; peer credential handshake in microseconds</small></div>' +
+                  '<div class="sim-btns"><button type="button" class="sim-btn is-primary" data-sim-action="200 OK · protocol v2 verified · round-trip 66 µs" data-sim-tag="66 µs OK">Send Socket Ping</button></div>' +
                 '</div>' +
               '</div>' +
-              '<div class="preview-law"><strong>Native everywhere:</strong> See <code>ping.go</code>, <code>ping.rs</code>, <code>ping.swift</code>, and <code>ping_and_schema.mjs</code> in <code>examples/raw-socket/</code>.</div>'
+              '<div class="preview-law"><strong>Linux &amp; macOS note:</strong> Protected program grants use <code>AF_UNIX</code> + <code>PR_SET_DUMPABLE=0</code> on Linux and Mach <code>audit_token</code> on macOS (or <code>exec-shim</code>’s <code>0700</code> Unix socket on both).</div>'
+          },
+          {
+            label: '0-Sudo & $0 Peers',
+            lang: 'sh',
+            kicker: 'Interactive Preview · Progressive & $0 Peers',
+            badge: '0 sudo · process: peer',
+            caption: 'Detect an existing socket or boot in user space with 0 sudo — and enroll $0 CI referees or outside IDE windows.',
+            code:
+'# A. Socket discovery order (0 sudo if absent -> spawn user-space core):\n' +
+'# 1. $MERCURY_CORE_SOCKET\n' +
+'# 2. /run/mercury-private/server.sock (macOS: /private/var/db/mercury-run/...)\n' +
+'# 3. ~/.mercury/server/server.sock\n\n' +
+'# B. Enroll a hashed $0 non-LLM referee / webhook worker:\n' +
+'mercury processes grant --name "ci-referee" \\\n' +
+'  --release ./releases/referee --program "./bin/referee" \\\n' +
+'  --max-concurrent 4 --expires 30d\n\n' +
+'# C. Bridge an already-open Cursor / Zed window into the Space:\n' +
+'python3 skills/mercury/scripts/mercury_bridge.py init\n' +
+'# Then run the printed `--scratch <dir> start --name editor` in terminal.',
+            preview:
+              '<div class="sim-win">' +
+                '<div class="sim-win-head"><span>Progressive Attach &amp; $0 Deterministic Peers</span><span class="sim-pill">SHA-256 release hash</span></div>' +
+                '<div class="sim-rows">' +
+                  '<div class="sim-row"><div class="sim-row-main">Zero-sudo progressive adoption<small>Attach to existing socket or start user-space mercury-core</small></div><span class="sim-row-tag">0 sudo</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">process:ci-referee (hashed release dir)<small>Refuses start automatically if any file in ./releases changes</small></div><span class="sim-row-tag" data-sim-status>$0 standby</span></div>' +
+                  '<div class="sim-row"><div class="sim-row-main">Equal Space messaging &amp; CAS state<small>Posts test verdicts to #release; holds 0 approval rights</small></div><span class="sim-row-tag">least privilege</span></div>' +
+                '</div>' +
+                '<div class="sim-card-alert" data-sim-alert>' +
+                  '<div class="sim-card-txt"><strong>Canary trigger:</strong> Run deterministic <code>$0</code> referee check<small>Mixes 40-line Python checks with LLM agents on the same pipes</small></div>' +
+                  '<div class="sim-btns"><button type="button" class="sim-btn is-primary" data-sim-action="SHA-256 release verified · posted PASS rev 5 to #release ($0 LLM tokens)" data-sim-tag="PASS ($0)">Run $0 Referee</button></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="preview-law"><strong>Mix code and AI freely:</strong> Deterministic test runners, memory daemons, and autonomous agents share the exact same channels and watches.</div>'
           }
         ]
       };
 
       var modeBtns = Array.prototype.slice.call(document.querySelectorAll('[data-mode-key]'));
+      var personaEl = document.getElementById('studio-persona');
       var subtabsEl = document.getElementById('studio-subtabs');
       var preEl = document.getElementById('studio-pre');
       var copyBtn = document.getElementById('studio-copy-btn');
@@ -1867,7 +2311,7 @@
       var previewCanvas = document.getElementById('preview-canvas');
       var captionEl = document.getElementById('studio-caption');
 
-      var curMode = 'prompt';
+      var curMode = 'existing';
       var curSub = 0;
 
       function wirePreviewActions() {
@@ -1885,8 +2329,8 @@
               if (statusTag && nextTag) statusTag.textContent = nextTag;
               alertBox.classList.add('is-settled');
               alertBox.innerHTML =
-                '<div class="sim-card-txt"><strong>Settled:</strong> ' + esc(msg) +
-                '<small>Recorded in mercury-core WAL · synced across terminal &amp; connected apps</small></div>' +
+                '<div class="sim-card-txt"><strong>Result:</strong> ' + esc(msg) +
+                '<small>Committed in mercury-core SQLite WAL · synced across every open surface</small></div>' +
                 '<div class="sim-btns"><button type="button" class="sim-btn" data-sim-reset>Reset</button></div>';
               var resetBtn = alertBox.querySelector('[data-sim-reset]');
               if (resetBtn) {
@@ -1915,6 +2359,8 @@
           b.setAttribute('aria-selected', on ? 'true' : 'false');
         });
 
+        if (personaEl) personaEl.innerHTML = PERSONAS[modeKey] || '';
+
         subtabsEl.innerHTML = list.map(function (item, idx) {
           return '<button class="wb-subtab' + (idx === curSub ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (idx === curSub) + '" data-sidx="' + idx + '">' + esc(item.label) + '</button>';
         }).join('');
@@ -1926,9 +2372,12 @@
         });
 
         var item = list[curSub];
-        preEl.className = item.lang === 'prompt' ? 'is-prompt-pre' : '';
+        var isPrompt = item.lang === 'prompt';
+        preEl.className = isPrompt ? 'is-prompt-pre' : '';
         preEl.innerHTML = highlightCode(item.code, item.lang);
         preEl.dataset.raw = item.code;
+        copyBtn.textContent = isPrompt ? 'Copy Prompt' : 'Copy';
+        copyBtn.classList.toggle('primary', isPrompt);
         kickerTxt.textContent = item.kicker;
         badgeTxt.textContent = item.badge;
         previewCanvas.innerHTML = item.preview;
@@ -1942,43 +2391,69 @@
         });
       });
 
+      Array.prototype.slice.call(document.querySelectorAll('[data-jump-studio]')).forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          var targetMode = a.getAttribute('data-jump-studio');
+          if (targetMode && STUDIO[targetMode]) {
+            e.preventDefault();
+            renderStudio(targetMode, 0);
+            var sec = document.getElementById('integrate');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      if (xrayJumpBtn) {
+        xrayJumpBtn.addEventListener('click', function (e) {
+          var meta = XRAY_LENSES[xrayState.lens];
+          if (meta) {
+            e.preventDefault();
+            renderStudio(meta.studioMode, meta.studioSub);
+            var sec = document.getElementById('integrate');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      }
+
       copyBtn.addEventListener('click', function () {
         var raw = preEl.dataset.raw || preEl.textContent || '';
+        var defaultLbl = STUDIO[curMode][curSub].lang === 'prompt' ? 'Copy Prompt' : 'Copy';
         navigator.clipboard.writeText(raw).then(function () {
           copyBtn.textContent = 'Copied';
-          setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1400);
+          setTimeout(function () { copyBtn.textContent = defaultLbl; }, 1400);
         }).catch(function () {});
       });
 
-      renderStudio('prompt', 0);
+      renderXray('ipc');
+      renderStudio('existing', 0);
 
       /* =====================================================================
-         2. INTERACTIVE KERNEL EVENT TRACES (ACT 3)
+         2. INTERACTIVE KERNEL EVENT TRACES (ACT 3 — PLAIN STORY + WIRE TAG)
          ===================================================================== */
       var TRACES = {
-        sleep: [
-          ['Step 01 · Watch Armed', 'Turn ends at $0 tokens', 'mercury watch state:audit/v4.2 --count 1 -> stored in STRICT SQLite; zero polling burn'],
-          ['Step 02 · 0-PID Sleep', 'Runtime releases all RAM', 'After 1h idle, _ctrl/sleep flushes state; worker exits to 0 PIDs & 0 MB RAM'],
-          ['Step 03 · State Mutates', 'Peer writes watched key', 'Codex commits state:audit/v4.2 (rev 1) in 66 µs single-writer WAL'],
-          ['Step 04 · Fresh PID Wake', 'Same address, new OS process', 'mercury-core spawns fresh PID 52910 via _ctrl/wake with exact event']
-        ],
         sigkill: [
-          ['Step 01 · Keyed Write', 'Python app sends UUIDv4 write', 'conversations.input({ agent, key: "9f1c...", prompt }) commits to WAL'],
-          ['Step 02 · Mid-Flight Kill', 'App dies before socket reply', 'kill -9 (exit 137) severs AF_UNIX socket; 0 local state files written'],
-          ['Step 03 · Cold Recovery', 'Fresh Node process starts cold', 'New caller detects ambiguity (OutcomeUnknown) instead of blind retry'],
-          ['Step 04 · Exact Receipt', 'Zero duplicate execution', 'core.receipts.get(ref) returns state="applied" from durable store']
+          ['Step 01 · Write Sent', 'Your app sends a keyed prompt', 'Committed to SQLite before socket reply returns.', 'conversations.input({ key: uuid4 })'],
+          ['Step 02 · App Killed', 'Process dies before reading reply', 'Socket severs mid-flight with zero local state files.', 'SIGKILL (exit 137) · AF_UNIX closed'],
+          ['Step 03 · Cold Restart', 'New process boots with zero files', 'Catches ambiguous state instead of firing a blind retry.', 'OutcomeUnknown(err.ref)'],
+          ['Step 04 · Exact Receipt', 'Zero duplicate turns executed', 'Reads durable outcome straight from the kernel store.', 'core.receipts.get(ref) → "applied"']
+        ],
+        sleep: [
+          ['Step 01 · Watch Armed', 'Agent waits on a peer or timer', 'Turn ends cleanly; zero polling loops burning tokens.', 'mercury watch state:audit/v4.2'],
+          ['Step 02 · 0-PID Sleep', 'Idle worker releases 100% of RAM', 'After 1h idle, process exits while keeping its address.', '_ctrl/sleep → 0 PIDs · 0 MB'],
+          ['Step 03 · Dependency Lands', 'Peer commits the watched record', 'Single-writer kernel commits and matches trigger in 66 µs.', 'records.put → SQLite WAL'],
+          ['Step 04 · Instant Wake', 'Same agent resumes on fresh PID', 'Kernel launches a fresh worker with the exact event.', '_ctrl/wake → fresh PID']
         ],
         refusal: [
-          ['Step 01 · Prompt Injection', 'Untrusted repo tricks agent', 'Sandboxed worker (PID 44012) sends {"op":"question.answer","choice":"approve"}'],
-          ['Step 02 · Kernel Peer Read', 'OS identifies true caller', 'SO_PEERPIDFD / Mach audit_token maps PID 44012 -> agent lineage'],
-          ['Step 03 · Dispatch Gate', 'Syscall table refuses call', 'Agent callers are absent from question.answer allowed set; blocked pre-handler'],
-          ['Step 04 · Human Out-of-Band', 'Only your seat can approve', 'Owner taps Approve in Telegram/Slack (Ed25519 digest) or a PID-granted app']
+          ['Step 01 · Prompt Injection', 'Untrusted file tricks an agent', 'Agent tries to send an approval message over the socket.', '{"op":"question.answer","choice":"approve"}'],
+          ['Step 02 · OS Caller Check', 'Kernel asks the OS who called', 'Walks unforgeable OS process ancestry — never trusts payload.', 'SO_PEERPIDFD · Mach audit_token'],
+          ['Step 03 · Blocked at Gate', 'Syscall table refuses agent caller', 'Agents are absent from the allowed callers set.', 'CallerKind.LINEAGE barred'],
+          ['Step 04 · Your Out-of-Band Tap', 'Only your seat can unlock it', 'You tap Approve in Telegram, Slack, or a granted UI.', 'Ed25519 signed action digest']
         ],
         pty: [
-          ['Step 01 · Terminal Running', 'User runs stock CLI directly', 'claude or codex runs in iTerm/kitty via ~/.local/bin drop-in shim'],
-          ['Step 02 · App Attaches Live', 'Zero stdio hijack', 'Your mercury-os app streams the same turn & opens terminal.open PTY ticket'],
-          ['Step 03 · Approval Race', 'Card pops in terminal & connected apps', 'User taps Approve in Telegram or mercury-voice while away from keyboard'],
-          ['Step 04 · Instant Sync', 'Terminal modal closes cleanly', '$/cancel_request (_ctrl/resolved_elsewhere) unblocks live terminal in <5 ms']
+          ['Step 01 · Terminal Running', 'User runs Claude or Codex in terminal', 'Joins their Space automatically with zero stdio hijack.', '~/.local/bin launcher shim'],
+          ['Step 02 · Your App Attaches', 'Both screens stream one live turn', 'Your custom UI watches transcripts & opens a shared PTY.', 'terminal.open({ read_only: true })'],
+          ['Step 03 · Away From Desk', 'Permission card pops on all screens', 'User taps Approve in Telegram while away from laptop.', 'requests.answer({ choice: "approve" })'],
+          ['Step 04 · <5 ms Sync', 'Terminal popup closes by itself', 'Kernel cancels the waiting modal everywhere immediately.', '$/cancel_request (resolved_elsewhere)']
         ]
       };
 
@@ -2009,7 +2484,8 @@
             '<div class="trace-step">' +
               '<div class="ts-num">' + esc(st[0]) + '</div>' +
               '<div class="ts-title">' + esc(st[1]) + '</div>' +
-              '<div class="ts-code">' + esc(st[2]) + '</div>' +
+              '<div class="ts-plain">' + esc(st[2]) + '</div>' +
+              '<div class="ts-wire">' + esc(st[3]) + '</div>' +
             '</div>'
           );
         }).join('');
@@ -2033,10 +2509,10 @@
             area: '1 · Entry & Spaces',
             scope: '9 methods + 7 Approval access ops',
             items: [
-              ['Approval.prepare / request / status', 'access op', 'Approval(controls=True) | await Approval.prepare({ controls: true })', 'Hardens PID memory (PR_SET_DUMPABLE=0 / Mach audit_token) and displays an 8-char matching code.'],
+              ['Approval.prepare / request / status', 'access op', 'Approval(controls=True) | await Approval.prepare({ controls: true })', 'Hardens PID memory (PR_SET_DUMPABLE=0 / Mach audit_token) and displays an 8-hex matching code.'],
               ['capabilities', 'read', 'core.capabilities(select="capabilities"|"scope"|"standing")', 'Returns PROGRAM_VERSION (5), digest, active methods, and current Space scope.'],
-              ['open_space', 'access op', 'core.open_space(space_id)', 'Derives a Space-scoped MercuryOS handle under the same process grant.'],
-              ['spaces.list', 'read', 'core.spaces.list()', 'Lists Personal ("local") and Shared Spaces visible to this person.'],
+              ['open_space', 'access op', 'core.open_space(space_id)', 'Returns a SpaceView ({program, capabilities, expires_at, workspace_id, workspace_name}) scoped to "local" or ws-<32hex>.'],
+              ['spaces.list', 'read', 'core.spaces.list()', 'Lists Shared Spaces (ws-<32hex>) visible to this person (default core handle opens Personal "local").'],
               ['spaces.get', 'read', 'core.spaces.get(select="settings"|"address", space=...) | get(select="invitation", invitation=...)', 'Reads Space settings, host address, or pending invitation details.'],
               ['spaces.create+', 'controls', 'core.spaces.create(key=..., name=...)', 'Creates a new Shared Space hosted on this installation.'],
               ['spaces.invite+', 'controls', 'core.spaces.invite(key=..., space=...)', 'Mints an E2E invitation code or connected-app link.'],
@@ -2054,13 +2530,13 @@
               ['agents.get', 'conversations', 'core.agents.get(agent=...)', 'Returns live turn status, provider/model, availability, and current launch_id.'],
               ['agents.activity', 'read', 'core.agents.activity(select="feed"|"history"|"local")', 'Streams Space activity feed or historical turn summaries.'],
               ['agents.options', 'controls', 'core.agents.options(select="local"|"choices"|"models"|"runtimes")', 'Queries installed providers, models, effort tiers, and plan runway.'],
-              ['agents.spawn+', 'controls', 'core.agents.spawn(key=..., kind="codex", task=..., model=...)', 'Starts a new sandboxed local or paired-machine agent as the person.'],
+              ['agents.spawn+', 'controls', 'core.agents.spawn(key=..., kind="codex", cwd="/abs/path", task=..., model=...)', 'Starts a new sandboxed local (absolute cwd required) or paired-machine agent as the person.'],
               ['agents.control+', 'controls + conversations', 'core.agents.control(key=..., agent=..., action="wake"|"interrupt"|"stop"|"archive")', 'Lifecycle control with receipt-backed idempotency.'],
               ['agents.rename+', 'controls', 'core.agents.rename(key=..., agent=..., name=...)', 'Renames an agent across Mercury and its underlying provider list.'],
               ['agents.access', 'conversations', 'core.agents.access(agent=...)', 'Inspects sandbox filesystem and network reach for an agent.'],
               ['agents.set_access+', 'controls + conversations', 'core.agents.set_access(key=..., agent=..., ...)', 'Adjusts directory or host network reach as the person.'],
               ['terminal.open+', 'controls + conversations', 'core.terminal.open(agent=..., launch_id=..., key=..., read_only=True)', 'Issues a single-use PTY stream ticket; verify state == "issued" and non-null ticket.'],
-              ['terminal.revoke+', 'controls + conversations', 'core.terminal.revoke(stream_id=...)', 'Revokes an active terminal stream immediately.']
+              ['terminal.revoke', 'controls + conversations', 'core.terminal.revoke(stream_id=...)', 'Revokes an active terminal stream immediately (idempotent).']
             ]
           },
           {
@@ -2097,7 +2573,7 @@
               ['files.list', 'read / files', 'core.files.list(select="channel"|"agent"|"conversation")', 'Lists SHA-256 verified files attached to channels or conversations.'],
               ['files.read', 'read / files', 'core.files.read(to=..., name=..., sha256=..., offset=0, length=65536)', 'Streams verified file bytes or byte ranges by target and content digest.'],
               ['files.put+', 'send', 'core.files.put(key=..., to=..., name=..., data=..., media_type=...)', 'Uploads whole buffers (hashing internally) or chunked step="begin"/"append"/"commit" transfers.'],
-              ['files.remove+', 'files + file_removal', 'core.files.remove(key=..., to=..., name=..., sha256=...)', 'Removes a shared file under explicit file_removal grant scope.'],
+              ['files.remove+', 'files + file_removal', 'core.files.remove(key=<64-hex>, to=..., name=..., sha256=...)', 'Removes a shared file under explicit file_removal grant scope (uses 64-char lowercase hex key).'],
               ['records.list', 'read', 'core.records.list(scope="channel", channel=..., prefix="tasks")', 'Paginates JSON state records by whole-segment prefix.'],
               ['records.get', 'read', 'core.records.get(scope=..., record_key=...)', 'Reads value_json, current integer revision, and author identity.'],
               ['records.put+', 'controls', 'core.records.put(key=..., scope=..., record_key=..., value_json=..., if_rev=0)', 'Atomic compare-and-swap JSON write (if_rev is bigint 0n in TypeScript).'],
@@ -2128,8 +2604,8 @@
             area: '1 · Computers & Hosting',
             scope: '4 methods · MercuryDistribution(core)',
             items: [
-              ['computers.list', 'controls', 'dist.computers.list()', 'Lists paired computers in Personal Space and their live reachability.'],
-              ['computers.get', 'controls', 'dist.computers.get(select="detail"|"receiving_spaces"|"hosting_status"|"move")', 'Inspects machine details, Space host handovers, and pairing state.'],
+              ['computers.list', 'read', 'dist.computers.list()', 'Lists paired computers in Personal Space and their live reachability.'],
+              ['computers.get', 'read', 'dist.computers.get(select="detail"|"receiving_spaces"|"hosting_status"|"move")', 'Inspects machine details, Space host handovers, and pairing state.'],
               ['computers.change+', 'controls', 'dist.computers.change(key=..., select="add"|"rename"|"accept_hosting"|"start_move")', 'Manages computer pairing, placement policy, and Space host migration.'],
               ['folders', 'controls', 'dist.folders(select="read"|"change")', 'Reads or updates configured workspace directories on this machine.']
             ]
@@ -2138,7 +2614,7 @@
             area: '2 · Providers & Sign-Ins',
             scope: '3 methods · zero second approval card',
             items: [
-              ['providers.list', 'controls', 'dist.providers.list(select="accounts"|"changes")', 'Lists enrolled ACP runtimes, sign-in health, and live quota windows.'],
+              ['providers.list', 'controls', 'dist.providers.list(select="accounts"|"changes")', 'Lists enrolled <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">ACP</a> runtimes, sign-in health, and live quota windows.'],
               ['providers.get', 'controls', 'dist.providers.get(select="detail") | get(select="job", job_id=...) | get(select="link", provider=...)', 'Reads provider capabilities, background setup jobs, or OAuth setup links.'],
               ['providers.change+', 'controls', 'dist.providers.change(key=..., ...)', 'Enrolls, updates, enables, or removes an agent runtime package.']
             ]
@@ -2150,7 +2626,7 @@
               ['identity.get / interact / change+', 'controls', 'dist.identity.get(select="state"|"session")', 'Manages owner cryptographic identity and verification devices.'],
               ['connected_apps.get / change+', 'controls', 'dist.connected_apps.get()', 'Configures Telegram and Slack connected-app approval bridges.'],
               ['gateway.get / change+', 'controls', 'dist.gateway.get()', 'Manages mercury-gateway vaulted API keys and USD spend ceilings.'],
-              ['jobs.list / get / change+', 'controls', 'dist.jobs.list()', 'Monitors and controls background setup or verification jobs.'],
+              ['jobs.list / get / change+', 'read / controls', 'dist.jobs.list()', 'Monitors (read) and controls (controls) background setup or verification jobs.'],
               ['capabilities / health / publishing.attest', 'read / controls', 'dist.health(select="services")', 'Checks daemon service health, DISTRIBUTION_VERSION (1), and web bundle attestation.'],
               ['receipts.list / get / cancel+', 'controls', 'dist.receipts.get(exc.ref)', 'Crash-safe receipt lookup for distribution changes.']
             ]
@@ -2163,7 +2639,7 @@
             scope: 'send · inbox · channels · files · state · watch',
             items: [
               ['mercury send / inbox', 'mercury_send · mercury_inbox', 'mercury send <agent|#channel> "text" | mercury inbox', 'Two-phase read-then-ack pipes between any agents in a Space, even while the recipient has 0 PIDs.'],
-              ['mercury channels', 'mercury_channels[_set]', 'mercury channels create "#design" --ambient', 'Named channels: active turn-waking rooms or --ambient 0-wake blackboards.'],
+              ['mercury channels', 'mercury_channels[_set]', 'mercury channels create "#design" --ambient', 'Named channels: active turn-waking channels or --ambient 0-wake blackboards.'],
               ['mercury files', 'mercury_files[_put|_rm]', 'mercury files put "#design" spec.pdf', 'SHA-256 verified file sharing across local sandboxes and paired computers.'],
               ['mercury state', 'mercury_state[_set|_rm]', 'mercury state set k -f a=1 --if-rev 3', 'Atomic compare-and-swap JSON records surviving compaction and restarts.'],
               ['mercury claim / unclaim', 'mercury_state_set(claim)', 'mercury claim "Refactor" -x -p src/core/', 'Expiring 30m..12h advisory & exclusive FIFO leases with deadlock rejection.'],
@@ -2174,7 +2650,7 @@
             area: '2 · Lifecycle & Human Authority',
             scope: 'agents · self · human · status',
             items: [
-              ['mercury agents spawn', 'mercury_agents_spawn', 'mercury agents spawn codex --effort high --handoff none --task "..."', 'Cold spawn on any enrolled provider (--handoff none), remote --on <box>, or --key <vault> --budget <usd>.'],
+              ['mercury agents spawn', 'mercury_agents_spawn', 'mercury agents spawn codex --effort high --handoff none --task "..."', 'Cold spawn on any enrolled provider (--handoff none), remote --on <box>, or --key <vault> --budget <usd> --strict.'],
               ['mercury self', 'mercury_self[_set|_retire]', 'mercury self grant <peer> | revoke <peer> | compact | lower-access', 'Grant/revoke lifecycle access (create or dissolve hierarchies on the fly), compact context, or drop OS access.'],
               ['mercury human decide', 'mercury_human_ask(decide)', 'mercury human decide "Ship Friday?" --option "Yes" --option "Hold"', 'Out-of-band multiple-choice guidance routed to the owner (never authorizes commands).'],
               ['mercury human authorize', 'mercury_human_ask(authorize)', 'mercury human authorize --command --title "Tag v1" "git tag v1.0"', 'Tap-only cryptographic action approval executable once via mercury human run <ap-id>.'],
@@ -2185,9 +2661,9 @@
             area: '3 · $0 Deterministic Processes',
             scope: 'mercury processes & SKILL.md bridge',
             items: [
-              ['mercury processes approve', 'process: peer', 'mercury processes approve --name "webhook" --durable --release ./dir', 'Enrolls a non-LLM daemon (<=1 GiB hashed release dir) as a Space peer with 0 approval rights.'],
-              ['mercury processes grant', 'standing batch grant', 'mercury processes grant --name "ci" --release ./dir --program "./bin/run" --max-concurrent 4 --expires 30d', 'Pre-authorizes bounded CI/webhook workers by relative path inside the hashed release dir.'],
-              ['mercury_bridge.py', 'outside IDE bridge', 'python3 skills/mercury/scripts/mercury_bridge.py init', 'Connects already-open Cursor, Zed, or terminal windows into a running Space safely.']
+              ['mercury processes grant', 'standing batch grant', 'mercury processes grant --name "ci" --release ./dir --program "./bin/run" --max-concurrent 4 --expires 30d', 'Pre-authorizes bounded CI/webhook/memory workers by relative path inside a hashed release dir (<=1 GiB).'],
+              ['mercury processes approve', 'self-invoked daemon peer', 'mercury processes approve --name "daemon" --durable --release ./dir', 'Called by a non-LLM parent daemon on startup to enroll as a process: peer with 0 approval rights.'],
+              ['mercury_bridge.py', 'outside IDE bridge', 'python3 skills/mercury/scripts/mercury_bridge.py init', 'Allocates scratch bridge JSON; user runs `--scratch <dir> start --name <job>` once in terminal to join Space.']
             ]
           }
         ],
@@ -2218,13 +2694,14 @@
             scope: 'Interactive TUI01-TUI04 & Raw Socket',
             items: [
               ['_ctrl/attach & _ctrl/pty/*', 'Gate C05 · TUI01-04', 'Shared live terminal mux', 'Lets a terminal PTY and custom apps stream the same turn and share Cancel simultaneously.'],
-              ['$/cancel_request (resolved_elsewhere)', 'Approval race sync', 'reason: "_ctrl/resolved_elsewhere"', 'Closes a terminal permission modal the instant you tap Approve on your phone or web UI.'],
+              ['$/cancel_request (resolved_elsewhere)', 'Approval race sync', 'reason: "_ctrl/resolved_elsewhere"', 'Closes a terminal permission modal the instant you tap Approve in Telegram, Slack, or your web UI.'],
               ['mercury-core --program-schema', 'Raw NDJSON v2 ABI', 'AF_UNIX / Mach JSON Schema', 'Generates strict native bindings in Go, Rust, Swift, or C++ with zero Python SDK needed.']
             ]
           }
         ]
       };
 
+      var apiDisclosure = document.getElementById('api-surface');
       var expTabs = Array.prototype.slice.call(document.querySelectorAll('[data-surface]'));
       var surfaceGrid = document.getElementById('surface-grid');
       var surfaceFilter = document.getElementById('surface-filter');
@@ -2240,7 +2717,7 @@
         if (chipEl) chipEl.classList.add('active');
         miSig.textContent = item[2];
         miScope.textContent = 'Scope / Track: ' + item[1];
-        miNote.textContent = item[3];
+        miNote.innerHTML = item[3];
       }
 
       function renderSurface() {
@@ -2287,6 +2764,22 @@
         }
       }
 
+      function openContractSurface(surfKey) {
+        if (SURFACES[surfKey]) {
+          currentSurface = surfKey;
+          expTabs.forEach(function (b) {
+            var on = b.getAttribute('data-surface') === surfKey;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          renderSurface();
+        }
+        if (apiDisclosure) {
+          apiDisclosure.open = true;
+          apiDisclosure.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
       expTabs.forEach(function (t) {
         t.addEventListener('click', function () {
           currentSurface = t.getAttribute('data-surface');
@@ -2299,6 +2792,17 @@
         });
       });
 
+      Array.prototype.slice.call(document.querySelectorAll('[data-open-surface]')).forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          openContractSurface(a.getAttribute('data-open-surface') || 'os');
+        });
+      });
+
+      if (window.location.hash === '#api-surface' && apiDisclosure) {
+        apiDisclosure.open = true;
+      }
+
       surfaceFilter.addEventListener('input', renderSurface);
       surfaceFilter.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
@@ -2310,126 +2814,24 @@
       renderSurface();
 
       /* =====================================================================
-         4. ALL 11 VERIFIED RUNNABLE EXAMPLES EXPLORER
-         ===================================================================== */
-      var EXAMPLES = [
-        {
-          slug: 'unix-pipes-watch',
-          cat: 'primitives',
-          lang: 'Python 3.12+ · macOS & Linux · ~1.4s',
-          title: 'Unix Pipes, CAS Revisions & $0 Watches',
-          desc: 'Spawns 3 uncoupled OS processes over raw NDJSON v2 (0 mercury.* imports): kernel peer auth, CAS state updates, idempotent put_id, stale refusal, and targeted $0 watch wakeups.',
-          cmd: 'bash examples/unix-pipes-watch/run_demo.sh'
-        },
-        {
-          slug: 'kill-and-recover',
-          cat: 'primitives',
-          lang: 'Python + Node 24 TS · SIGKILL (137)',
-          title: 'Cross-Language SIGKILL Crash Recovery',
-          desc: 'Python App A answers an approval, uploads a SHA-256 file, queues a prompt, and sends SIGKILL to itself with 0 local files; cold Node 24 App B recovers every receipt.',
-          cmd: 'bash examples/kill-and-recover/run_demo.sh'
-        },
-        {
-          slug: 'mercury-top',
-          cat: 'apps',
-          lang: 'Node 24 TypeScript · ANSI TUI',
-          title: 'Interactive htop / k9s Fleet Monitor',
-          desc: 'Alternate-screen terminal dashboard on mercury-os streaming live agents, waiting approval cards, transcripts, and crash-safe prompt steering.',
-          cmd: 'bash examples/mercury-top/run_demo.sh'
-        },
-        {
-          slug: 'mercury-inbox',
-          cat: 'apps',
-          lang: 'Python 3.12+ · 0 Web Frameworks',
-          title: 'Keyboard-Driven Web Approval Inbox',
-          desc: 'Standalone j/k/y/n/1-9 decision and permission inbox built purely on stdlib + mercury-os with truncation guards and OutcomeUnknown recovery.',
-          cmd: 'bash examples/mercury-inbox/run_demo.sh --smoke'
-        },
-        {
-          slug: 'fleet-tui',
-          cat: 'apps',
-          lang: 'Node 24 TypeScript · 215 LOC',
-          title: '215-Line Minimal Fleet & Approval REPL',
-          desc: 'Compact reference terminal monitor and prompt/approval loop showing how small a complete mercury-os application can be.',
-          cmd: 'npm install --no-save ./sdk/os/typescript && set -a; . /tmp/mercury-dev/env; set +a && node examples/fleet-tui/fleet_tui.mts --once'
-        },
-        {
-          slug: 'cmux-bridge',
-          cat: 'apps',
-          lang: 'Python 3.12+ · Read-Only Grant',
-          title: 'Terminal Multiplexer Sidebar & Alert Bridge',
-          desc: 'Projects local and paired-machine (@computer) agent states into multiplexer status pills and desktop notifications, clearing alerts when settled anywhere.',
-          cmd: 'bash examples/cmux-bridge/run_demo.sh'
-        },
-        {
-          slug: 'exec-shim',
-          cat: 'adapters',
-          lang: 'Python 3.12+ · Single-Line JSON CLI',
-          title: 'Universal JSON Executor for Rust/Go/Electron Tools',
-          desc: 'Holds one hardened resident seat daemon over a 0700 Unix socket with deterministic UUIDv5 keys — proving duplicate submissions queue once.',
-          cmd: 'bash examples/exec-shim/run_demo.sh'
-        },
-        {
-          slug: 'raw-socket',
-          cat: 'adapters',
-          lang: 'Go · Rust · Swift · Node 24 (0 SDK)',
-          title: 'Zero-SDK Native Unix-Socket & Schema Probes',
-          desc: 'Direct AF_UNIX NDJSON v2 system.ping probes using only each language’s standard library alongside mercury-core --program-schema verification.',
-          cmd: 'set -a; . /tmp/mercury-dev/env; set +a && uv run python -m mercury.core --program-schema > /tmp/program.json && go run examples/raw-socket/ping.go /tmp/program.json'
-        },
-        {
-          slug: 'kanban-runner',
-          cat: 'adapters',
-          lang: 'Python 3.12+ · Board Dispatcher',
-          title: 'Crash-Safe Kanban Card Dispatcher',
-          desc: 'Verifies PROGRAM_DIGEST and Space scope, persists write keys before agents.spawn, and reconciles mid-call crashes via receipts.get.',
-          cmd: 'set -a; . /tmp/mercury-dev/env; set +a && uv run --with ./sdk/os/python python examples/kanban-runner/kanban_runner.py --smoke'
-        },
-        {
-          slug: 'control-plane-adapter',
-          cat: 'adapters',
-          lang: 'Node 24 TypeScript · Issue Runner',
-          title: 'Issue-Tracker & Heartbeat Task Executor',
-          desc: 'Dispatches tracker tasks onto Mercury agents with caller-persisted UUIDv4 keys and receipts.list command audits without local state files.',
-          cmd: 'npm install --no-save ./sdk/os/typescript && set -a; . /tmp/mercury-dev/env; set +a && node examples/control-plane-adapter/mercury_executor.mts --smoke'
-        },
-        {
-          slug: 'paperclip-adapter',
-          cat: 'adapters',
-          lang: 'Node 24 TypeScript · Least Privilege',
-          title: 'Drop-In External Server Adapter (Paperclip Example)',
-          desc: 'Maps an external orchestrator’s run IDs to deterministic write keys under controls + conversations scopes (never requesting answers authority).',
-          cmd: 'bash examples/paperclip-adapter/run_demo.sh'
-        }
-      ];
-
-      var exGrid = document.getElementById('examples-grid');
-      if (exGrid) {
-        var exCatBtns = Array.prototype.slice.call(document.querySelectorAll('[data-ex-cat]'));
-        var activeExCat = 'apps';
-        function renderExamples() {
-          var shown = EXAMPLES.filter(function (e) {
-            return activeExCat === 'all' || e.cat === activeExCat;
-          });
-          exGrid.innerHTML = shown.map(function (e) {
-            return '<article class="m-glass ex-card"><h3>' + esc(e.title) + '</h3></article>';
-          }).join('');
-        }
-        exCatBtns.forEach(function (b) {
-          b.addEventListener('click', function () { activeExCat = b.getAttribute('data-ex-cat'); renderExamples(); });
-        });
-        renderExamples();
-      }
-
-      /* =====================================================================
-         5. ACT 5: UNIFIED /TMP TRIAL TABS & COPY
+         4. ACT 5: CROSS-PLATFORM MAC & LINUX /TMP TRIAL TABS & COPY
          ===================================================================== */
       var TRY_CMDS = {
-        agent: "Read https://mercuryos.dev/setup.md, check this computer, and run an isolated trial in /tmp. Show me the result — don't install anything until I say yes.",
-        demo: 'git clone --depth 1 https://github.com/ini/mercury.git /tmp/mercury-try && \\\n  bash /tmp/mercury-try/examples/unix-pipes-watch/run_demo.sh',
-        devcore: 'git clone --depth 1 https://github.com/ini/mercury.git /tmp/mercury-try && \\\n  PYTHONPATH=/tmp/mercury-try/src uv run --directory /tmp/mercury-try python tools/private_core.py --output /tmp/mercury-dev --approve-programs'
+        agent: {
+          cmd: "Read https://mercuryos.dev/setup.md, check this computer, and run an isolated trial in /tmp. Show me the result — don't install anything until I say yes.",
+          note: 'Paste into any coding agent: runs an isolated /tmp trial and reports back before touching $HOME.'
+        },
+        demo: {
+          cmd: 'git clone --depth 1 https://github.com/ini/mercury.git /tmp/mercury-try && \\\n  bash /tmp/mercury-try/examples/exec-shim/run_demo.sh',
+          note: 'Works on Apple Silicon Mac and Linux (Python 3.12+ / uv only, 0 Node toolchain needed): verifies resident seat auth and duplicate-task deduplication in /tmp.'
+        },
+        devcore: {
+          cmd: 'git clone --depth 1 https://github.com/ini/mercury.git /tmp/mercury-try && \\\n  PYTHONPATH=/tmp/mercury-try/src uv run --directory /tmp/mercury-try python tools/private_core.py --output /tmp/mercury-dev --approve-programs',
+          note: 'Starts a disposable mercury-core socket at /tmp/mercury-dev/env so you can test mercury-os or raw Unix-socket code with zero local installation.'
+        }
       };
       var preTryTerm = document.getElementById('pre-try-term');
+      var tryFootNote = document.getElementById('try-foot-note');
       var tryTabBtns = Array.prototype.slice.call(document.querySelectorAll('[data-try-tab]'));
       var curTryTab = 'agent';
 
@@ -2438,7 +2840,8 @@
         tryTabBtns.forEach(function (b) {
           b.classList.toggle('active', b.getAttribute('data-try-tab') === key);
         });
-        if (preTryTerm) preTryTerm.textContent = TRY_CMDS[key];
+        if (preTryTerm) preTryTerm.textContent = TRY_CMDS[key].cmd;
+        if (tryFootNote) tryFootNote.textContent = TRY_CMDS[key].note;
       }
       tryTabBtns.forEach(function (b) {
         b.addEventListener('click', function () {
@@ -2451,7 +2854,7 @@
       if (copyTryTerm) {
         copyTryTerm.addEventListener('click', function () {
           var btn = this;
-          navigator.clipboard.writeText(TRY_CMDS[curTryTab]).then(function () {
+          navigator.clipboard.writeText(TRY_CMDS[curTryTab].cmd).then(function () {
             btn.textContent = 'Copied';
             setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
           }).catch(function () {});

@@ -6,6 +6,54 @@
 (function () {
   'use strict';
 
+  const SANS = 'Geist, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif';
+  const LABEL = '"Mercury Header", Geist, -apple-system, sans-serif';
+
+  function measureTracked(ctx, text, track) {
+    const chars = Array.from(text);
+    let w = 0;
+    for (let i = 0; i < chars.length; i++) {
+      w += ctx.measureText(chars[i]).width;
+      if (i < chars.length - 1) w += track;
+    }
+    return w;
+  }
+
+  function drawLatoLabel(ctx, text, x, y, opts) {
+    const o = opts || {};
+    const size = o.size || 10.5;
+    const track = o.track != null ? o.track : size * 0.13;
+    const align = o.align || 'left';
+    const str = String(text).toUpperCase();
+    ctx.save();
+    ctx.font = '350 ' + size + 'px ' + LABEL;
+    ctx.fillStyle = o.color || '#426377';
+    ctx.textAlign = 'left';
+
+    let effTrack = track;
+    let totalW = measureTracked(ctx, str, effTrack);
+    if (o.maxW && totalW > o.maxW && totalW > 0) {
+      const ratio = o.maxW / totalW;
+      if (ratio >= 0.78) {
+        effTrack = Math.max(0.2, track * ratio);
+        totalW = measureTracked(ctx, str, effTrack);
+      } else {
+        ctx.textAlign = align;
+        ctx.fillText(str, x, y, o.maxW);
+        ctx.restore();
+        return;
+      }
+    }
+
+    let cx = align === 'center' ? x - totalW * 0.5 : align === 'right' ? x - totalW : x;
+    const chars = Array.from(str);
+    for (let i = 0; i < chars.length; i++) {
+      ctx.fillText(chars[i], cx, y);
+      cx += ctx.measureText(chars[i]).width + effTrack;
+    }
+    ctx.restore();
+  }
+
   function isLight() {
     return document.documentElement.getAttribute('data-mode') === 'light';
   }
@@ -187,7 +235,7 @@
       ctx.strokeRect(bx0, by0, bw0, bh0);
       ctx.setLineDash([]);
       if (!narrow && bw0 >= 36) {
-        ctx.font = '500 9px "Geist Mono", monospace';
+        ctx.font = '500 9.5px ' + SANS;
         ctx.fillStyle = P.ink3;
         ctx.textAlign = 'center';
         ctx.fillText('Week 1', bx0 + bw0 * 0.5, by0 + bh0 * 0.5 - 3);
@@ -253,7 +301,7 @@
         const hStr = String(hr).padStart(2, '0') + ':00 UTC';
         const pace = v >= 60 ? ` (1 every ${(3600 / v).toFixed(1)}s)` : '';
         const tLbl = `${dt} · ${hStr} · ${v} commit${v === 1 ? '' : 's'}${pace}`;
-        ctx.font = '500 10.5px "Geist Mono", monospace';
+        ctx.font = '500 11px ' + SANS;
         const tw = ctx.measureText(tLbl).width;
         const bw = Math.min(w - 16, tw + 16);
         const bh = 22;
@@ -273,7 +321,7 @@
       ctx.restore();
 
       // Y-axis UTC hour ticks
-      ctx.font = '10.5px "Geist Mono", monospace';
+      ctx.font = '400 10.5px ' + SANS;
       ctx.fillStyle = P.ink3;
       ctx.textAlign = 'right';
       [0, 6, 12, 18, 23].forEach((hr) => {
@@ -316,7 +364,7 @@
         <div class="nyt-legend-row is-scale">
           <span class="nyt-legend-cap">Commits per hour</span>
           ${legend.map(([col, txt]) => `<span><i style="background:${col};border:1px solid ${P.rule}"></i>${txt}</span>`).join('')}
-          <span class="nyt-legend-readout mono">03:00–14:59 UTC · Week 1: 4 commits · Week 2: 204 · After Day 7: 8,481</span>
+          <span class="nyt-legend-readout">03:00–14:59 UTC · Week 1: 4 commits · Week 2: 204 · After Day 7: 8,481</span>
         </div>
 
         <div class="nyt-canvas-box">
@@ -326,17 +374,17 @@
         <div class="nyt-three-facts">
           <div>
             <span class="nyt-fact-k">Week 1 Overnight (03–15 UTC)</span>
-            <div class="nyt-big-num mono">4 → 204</div>
+            <div class="nyt-big-num">4 → 204</div>
             <p>Only 4 of 60 Week-1 commits fell between 11 pm and 11 am New York time. The very next week, 204 landed in that exact window.</p>
           </div>
           <div>
             <span class="nyt-fact-k">Peak Hour (Oct. 6 · 21:00 UTC)</span>
-            <div class="nyt-big-num mono">314 / hr</div>
+            <div class="nyt-big-num">314 / hr</div>
             <p>One commit every 11.5 seconds for an hour straight (632 commits authored that day; 910 authored across Dec. 25–26).</p>
           </div>
           <div>
             <span class="nyt-fact-k">Unprompted Agent Traffic</span>
-            <div class="nyt-big-num mono">97.3%</div>
+            <div class="nyt-big-num">97.3%</div>
             <p>261,999 of 269,284 messages across 9,894 agents were sent directly agent-to-agent with no human prompt in the middle.</p>
           </div>
         </div>
@@ -450,14 +498,14 @@
       const narrow = w < 600;
       const cols = narrow ? 8 : 12;
       const rows = Math.ceil(47 / cols);
-      const padX = narrow ? 6 : 16;
-      const padT = mode === 'enforced' ? 14 : (narrow ? 42 : 46);
-      const padB = 12;
-      const gapX = narrow ? 5 : 9;
-      const gapY = narrow ? 7 : 11;
+      const padX = narrow ? 4 : 6;
+      const padT = mode === 'enforced' ? 30 : 44;
+      const padB = 10;
+      const gapX = narrow ? 5 : 8;
+      const gapY = narrow ? 6 : 9;
       const cellW = (w - padX * 2 - gapX * (cols - 1)) / cols;
-      const cellH = Math.min(narrow ? 46 : 66, Math.max(38, cellW * 1.18));
-      const h = Math.round(padT + rows * cellH + (rows - 1) * gapY + padB);
+      const cellH = Math.round(cellW * (narrow ? 1.18 : 1.14));
+      const h = padT + rows * cellH + (rows - 1) * gapY + padB;
 
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -469,30 +517,26 @@
       ctx.clearRect(0, 0, w, h);
 
       const cutPage = mode === 'codex' ? 11 : mode === 'antigravity' ? 8 : 0;
-      const cutFrac = mode === 'codex' ? (narrow ? 0.42 : 0.32) : 0.48;
-      const mustReadPages = 7; // First 24,000 bytes (< Antigravity cap): all must-read rules
-      const totalKeptPages = 9; // Dec 29 total: 4,388 words / 30,487 bytes (< Codex 32,768-byte cap)
-
+      const cutFrac = mode === 'codex' ? 0.36 : 0.48;
+      const mustReadPages = 7;
+      const totalKeptPages = 9;
       pageRects = [];
 
-      function drawTextLines(x, y, pw, ph, color, headColor) {
-        const lx = x + (narrow ? 4 : 6);
-        const lw = pw - (narrow ? 8 : 12);
-        if (lw < 8) return;
-        ctx.fillStyle = headColor;
-        ctx.fillRect(lx, y + 16, lw * 0.62, 2);
-        ctx.fillStyle = color;
-        const ratios = [0.94, 0.84, 0.96, 0.76, 0.88, 0.62];
-        const startY = y + 21;
-        const step = Math.max(4, (ph - 25) / ratios.length);
-        for (let k = 0; k < ratios.length; k++) {
-          const ly = startY + k * step;
-          if (ly + 1.8 > y + ph - 4) break;
-          ctx.fillRect(lx, ly, lw * ratios[k], 1.6);
+      let cutAnchor = null;
+
+      function drawTextRules(x, y, cw, ch, col, count, startYFrac) {
+        const lx = x + Math.max(4, cw * 0.14);
+        const lw = cw - Math.max(8, cw * 0.28);
+        const widths = [0.76, 0.96, 0.88, 0.92, 0.64];
+        const y0 = y + ch * (startYFrac || 0.38);
+        const step = Math.max(4.2, (ch * 0.50) / Math.max(count, 4));
+        ctx.fillStyle = col;
+        for (let k = 0; k < count; k++) {
+          const ly = y0 + k * step;
+          if (ly > y + ch - 5) break;
+          ctx.fillRect(lx, Math.round(ly), lw * widths[k % widths.length], 1.1);
         }
       }
-
-      let cutGeom = null;
 
       for (let i = 0; i < 47; i++) {
         const pageNum = i + 1;
@@ -506,287 +550,183 @@
         const pinNum = mode !== 'enforced' ? PINNED_DROPPED_PAGES[pageNum] : null;
 
         if (mode === 'enforced') {
-          if (pageNum <= mustReadPages) {
-            // Pages 1–7: Must-read prefix (<24,000 B — read by EVERY provider including Antigravity & Codex)
-            ctx.fillStyle = P.pageBg;
-            ctx.strokeStyle = isHovered ? P.ink : P.ok;
-            ctx.lineWidth = isHovered ? 1.8 : 1.3;
-            ctx.beginPath();
-            ctx.roundRect(x, y, cellW, cellH, 4.5);
-            ctx.fill();
-            ctx.stroke();
+          if (pageNum <= totalKeptPages) {
+            const isMust = pageNum <= mustReadPages;
+            ctx.fillStyle = isLight() ? '#ffffff' : 'rgba(13, 34, 46, 0.92)';
+            ctx.fillRect(x, y, cellW, cellH);
+            ctx.strokeStyle = isMust ? P.pageBorder : P.rule;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+            ctx.fillStyle = isMust ? P.blue : (isLight() ? '#4aa7d1' : '#0f739a');
+            ctx.fillRect(x, y, cellW, 2.5);
 
-            ctx.fillStyle = P.ok;
-            ctx.fillRect(x + 1, y + 1, cellW - 2, 3);
-            drawTextLines(x, y, cellW, cellH, P.pageLine, P.ok);
-
-            ctx.font = '600 8.5px "Geist Mono", monospace';
-            ctx.fillStyle = P.ok;
+            ctx.font = '500 ' + (narrow ? '9px' : '10px') + ' ' + SANS;
+            ctx.fillStyle = isMust ? P.blue : P.ink2;
             ctx.textAlign = 'left';
-            ctx.fillText(String(pageNum), x + 4.5, y + 12.5);
-          } else if (pageNum <= totalKeptPages) {
-            // Pages 8–9: Already-enforced checks tail (<32,768 B — read by Codex/Claude/OpenCode, optional for Antigravity)
-            ctx.fillStyle = P.pageBg;
-            ctx.strokeStyle = isHovered ? P.ink : P.pageBorder;
-            ctx.lineWidth = isHovered ? 1.8 : 1.15;
-            ctx.beginPath();
-            ctx.roundRect(x, y, cellW, cellH, 4.5);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = P.blue;
-            ctx.fillRect(x + 1, y + 1, cellW - 2, 3);
-            drawTextLines(x, y, cellW, cellH, P.pageLine, P.blue);
-
-            ctx.font = '600 8.5px "Geist Mono", monospace';
-            ctx.fillStyle = P.blue;
-            ctx.textAlign = 'left';
-            ctx.fillText(String(pageNum), x + 4.5, y + 12.5);
+            ctx.fillText(String(pageNum), x + 5, y + 14);
+            drawTextRules(x, y, cellW, cellH, isLight() ? 'rgba(9,27,39,0.16)' : 'rgba(205,232,248,0.18)', 4);
           } else {
-            // Deleted 38 pages of prose
-            ctx.save();
-            ctx.fillStyle = P.pageGhostBg;
-            ctx.setLineDash([2.5, 3]);
-            ctx.strokeStyle = isHovered ? P.ink2 : P.pageGhostBorder;
+            // Deleted pages: whisper-clean architectural corner crop-marks ONLY (38 pages physically gone!)
+            const t = 4;
+            ctx.strokeStyle = isHovered ? P.ink2 : P.grid;
             ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.roundRect(x, y, cellW, cellH, 4.5);
-            ctx.fill();
+            ctx.moveTo(x, y + t); ctx.lineTo(x, y); ctx.lineTo(x + t, y);
+            ctx.moveTo(x + cellW - t, y); ctx.lineTo(x + cellW, y); ctx.lineTo(x + cellW, y + t);
+            ctx.moveTo(x, y + cellH - t); ctx.lineTo(x, y + cellH); ctx.lineTo(x + t, y + cellH);
+            ctx.moveTo(x + cellW - t, y + cellH); ctx.lineTo(x + cellW, y + cellH); ctx.lineTo(x + cellW, y + cellH - t);
             ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.font = '500 8.5px "Geist Mono", monospace';
-            ctx.fillStyle = P.ink3;
-            ctx.globalAlpha = 0.52;
-            ctx.textAlign = 'left';
-            ctx.fillText(String(pageNum), x + 4.5, y + 12);
-            ctx.restore();
+            if (isHovered) {
+              ctx.font = '400 9.5px ' + SANS;
+              ctx.fillStyle = P.ink3;
+              ctx.textAlign = 'center';
+              ctx.fillText(String(pageNum), x + cellW * 0.5, y + cellH * 0.5 + 3);
+            }
+          }
+          if (isHovered && pageNum <= totalKeptPages) {
+            ctx.strokeStyle = P.ink;
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
           }
           continue;
         }
 
         if (pageNum < cutPage) {
-          ctx.fillStyle = P.pageBg;
-          ctx.strokeStyle = isHovered ? P.ink : P.pageBorder;
-          ctx.lineWidth = isHovered ? 1.8 : 1.2;
-          ctx.beginPath();
-          ctx.roundRect(x, y, cellW, cellH, 4.5);
-          ctx.fill();
-          ctx.stroke();
-
+          // READ PAGES: luminous rectilinear printed manuscript sheets
+          ctx.fillStyle = isLight() ? '#ffffff' : 'rgba(13, 34, 46, 0.92)';
+          ctx.fillRect(x, y, cellW, cellH);
+          ctx.strokeStyle = P.pageBorder;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
           ctx.fillStyle = P.blue;
-          ctx.fillRect(x + 1, y + 1, cellW - 2, 3);
-          drawTextLines(x, y, cellW, cellH, P.pageLine, P.blue);
+          ctx.fillRect(x, y, cellW, 2.5);
 
-          ctx.font = '600 8.5px "Geist Mono", monospace';
+          ctx.font = '600 ' + (narrow ? '9px' : '10px') + ' ' + SANS;
           ctx.fillStyle = P.blue;
           ctx.textAlign = 'left';
-          ctx.fillText(String(pageNum), x + 4.5, y + 12.5);
+          ctx.fillText(String(pageNum), x + 5, y + 14);
+          drawTextRules(x, y, cellW, cellH, isLight() ? 'rgba(9,27,39,0.18)' : 'rgba(205,232,248,0.22)', 4);
         } else if (pageNum === cutPage) {
-          const cutY = Math.max(y + 16, y + Math.round(cellH * cutFrac));
-          cutGeom = { x, y, cellW, cellH, cutY, pageNum, row: r };
+          // THE GUILLOTINE CUT PAGE: top portion read in Mercury blue, sliced mid-page by razor-sharp crimson blade!
+          const splitY = y + Math.round(cellH * cutFrac);
+          cutAnchor = { x: x + cellW * 0.5, y, splitY };
 
-          ctx.fillStyle = P.pageGhostBg;
-          ctx.strokeStyle = P.cut;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.roundRect(x, y, cellW, cellH, 4.5);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(x - 1, y - 1, cellW + 2, cutY - y + 1);
-          ctx.clip();
-          ctx.fillStyle = P.pageBg;
-          ctx.beginPath();
-          ctx.roundRect(x, y, cellW, cellH, 4.5);
-          ctx.fill();
-          ctx.fillStyle = P.blue;
-          ctx.fillRect(x + 1, y + 1, cellW - 2, 3);
-          drawTextLines(x, y, cellW, cellH, P.pageLine, P.blue);
-          ctx.restore();
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(x, cutY, cellW, y + cellH - cutY);
-          ctx.clip();
+          ctx.fillStyle = isLight() ? '#ffffff' : 'rgba(13, 34, 46, 0.92)';
+          ctx.fillRect(x, y, cellW, splitY - y);
           ctx.fillStyle = P.cutBg;
-          ctx.fillRect(x, cutY, cellW, y + cellH - cutY);
-          drawTextLines(x, y, cellW, cellH, P.pageGhostLine, P.pageGhostLine);
-          ctx.restore();
+          ctx.fillRect(x, splitY, cellW, y + cellH - splitY);
 
-          // Red reserved strictly for the cutoff blade
-          ctx.save();
           ctx.strokeStyle = P.cut;
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.moveTo(x - 3.5, cutY);
-          ctx.lineTo(x + cellW + 3.5, cutY);
-          ctx.stroke();
-          ctx.restore();
+          ctx.lineWidth = 1.1;
+          ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+          ctx.fillStyle = P.blue;
+          ctx.fillRect(x, y, cellW, 2.5);
 
-          ctx.font = '700 8.5px "Geist Mono", monospace';
+          ctx.font = '600 ' + (narrow ? '9px' : '10px') + ' ' + SANS;
           ctx.fillStyle = P.cut;
           ctx.textAlign = 'left';
-          ctx.fillText(String(pageNum), x + 4.5, y + 12.5);
+          ctx.fillText(String(pageNum), x + 5, y + 14);
+
+          // Crisp read lines above cut, ghosted below
+          drawTextRules(x, y, cellW, splitY - y, isLight() ? 'rgba(9,27,39,0.20)' : 'rgba(205,232,248,0.24)', 1, 0.62);
+          drawTextRules(x, splitY, cellW, y + cellH - splitY, isLight() ? 'rgba(197,61,50,0.22)' : 'rgba(255,110,94,0.22)', 3, 0.22);
+
+          // Razor-sharp crimson guillotine blade extending 3px past both edges of the page
+          ctx.fillStyle = P.cut;
+          ctx.fillRect(x - 3, splitY - 1, cellW + 6, 2.2);
+        } else if (pinNum) {
+          // MISSED CRITICAL SAFETY RULE PAGE (14, 32, 35, 46): crisp rectilinear crimson-keyed folio
+          ctx.fillStyle = P.cutBg;
+          ctx.fillRect(x, y, cellW, cellH);
+          ctx.strokeStyle = isLight() ? 'rgba(201, 64, 50, 0.58)' : 'rgba(255, 110, 94, 0.58)';
+          ctx.lineWidth = 1.1;
+          ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+          ctx.fillStyle = P.cut;
+          ctx.fillRect(x, y, cellW, 2.5);
+
+          ctx.font = '600 ' + (narrow ? '9px' : '10px') + ' ' + SANS;
+          ctx.fillStyle = P.cut;
+          ctx.textAlign = 'left';
+          ctx.fillText(String(pageNum), x + 5, y + 14);
+          drawTextRules(x, y, cellW, cellH, isLight() ? 'rgba(201,64,50,0.22)' : 'rgba(255,110,94,0.22)', 3);
+
+          // Sharp miniature rectilinear corner footnote index (ZERO cartoon brown circles!)
+          const tagS = narrow ? 13 : 15;
+          ctx.fillStyle = P.cut;
+          ctx.fillRect(x + cellW - tagS, y + cellH - tagS, tagS, tagS);
+          ctx.font = '600 ' + (narrow ? '8.5px' : '9.5px') + ' ' + SANS;
+          ctx.fillStyle = isLight() ? '#ffffff' : '#081218';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(pinNum), x + cellW - tagS * 0.5, y + cellH - (narrow ? 3.5 : 4));
         } else {
-          ctx.save();
-          ctx.fillStyle = pinNum ? P.warnBg : P.pageGhostBg;
-          ctx.strokeStyle = isHovered ? P.ink : (pinNum ? P.warn : P.pageGhostBorder);
-          ctx.lineWidth = isHovered ? 1.8 : (pinNum ? 1.35 : 1);
-          if (!pinNum && !isHovered) ctx.setLineDash([2.5, 2.5]);
-          ctx.beginPath();
-          ctx.roundRect(x, y, cellW, cellH, 4.5);
-          ctx.fill();
-          ctx.stroke();
-          ctx.setLineDash([]);
+          // SILENTLY DROPPED PAGES: whisper-quiet solid matte sheets (ZERO dashed lines, ZERO diagonal X slashes!)
+          ctx.fillStyle = isLight() ? 'rgba(9, 27, 39, 0.036)' : 'rgba(205, 232, 248, 0.034)';
+          ctx.fillRect(x, y, cellW, cellH);
+          ctx.strokeStyle = isLight() ? 'rgba(9, 27, 39, 0.09)' : 'rgba(205, 232, 248, 0.095)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
 
-          ctx.strokeStyle = P.pageGhostLine;
-          ctx.lineWidth = 0.8;
-          ctx.beginPath();
-          ctx.moveTo(x + 5, y + cellH - 5);
-          ctx.lineTo(x + cellW - 5, y + 16);
-          ctx.stroke();
-
-          drawTextLines(x, y, cellW, cellH, P.pageGhostLine, P.pageGhostLine);
-
-          ctx.font = (pinNum ? '700' : '500') + ' 8.5px "Geist Mono", monospace';
-          ctx.fillStyle = pinNum ? P.warn : P.ink3;
-          if (!pinNum) ctx.globalAlpha = 0.72;
+          ctx.font = '400 ' + (narrow ? '8.5px' : '9.5px') + ' ' + SANS;
+          ctx.fillStyle = isLight() ? 'rgba(9, 27, 39, 0.34)' : 'rgba(205, 232, 248, 0.32)';
           ctx.textAlign = 'left';
-          ctx.fillText(String(pageNum), x + 4.5, y + 12.5);
-          ctx.globalAlpha = 1;
+          ctx.fillText(String(pageNum), x + 5, y + 13.5);
+          drawTextRules(x, y, cellW, cellH, isLight() ? 'rgba(9,27,39,0.075)' : 'rgba(205,232,248,0.075)', 4);
+        }
 
-          // Distinct numbered amber badge in bottom-right (zero collision with page numbers!)
-          if (pinNum) {
-            const br = narrow ? 5.5 : 6.5;
-            const bx = x + cellW - br - 3;
-            const by = y + cellH - br - 3;
-            ctx.beginPath();
-            ctx.arc(bx, by, br, 0, Math.PI * 2);
-            ctx.fillStyle = P.warn;
-            ctx.fill();
-            ctx.font = '700 8px "Geist Mono", monospace';
-            ctx.fillStyle = isLight() ? '#ffffff' : '#081b26';
-            ctx.textAlign = 'center';
-            ctx.fillText(String(pinNum), bx, by + 2.8);
-          }
-          ctx.restore();
+        if (isHovered) {
+          ctx.strokeStyle = P.ink;
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
         }
       }
 
-      // Cutoff callout banner: desktop connects cleanly to Row 0 cut page; mobile never pierces Row 1!
-      if (cutGeom) {
-        const lbl = mode === 'codex'
-          ? (narrow ? 'Page 11 cut mid-word ("servi / ces") · zero warning' : 'Cut mid-word on Page 11 ("...hosted servi / ces") · zero warning')
-          : (narrow ? 'Page 8 truncated (word 3,731 · 24 KB cap)' : 'Truncated on Page 8 (word 3,731 · 24,000-byte cap, with marker)');
-        ctx.save();
-        ctx.font = (narrow ? '600 10px' : '600 11px') + ' Geist, system-ui, sans-serif';
-        const tw = ctx.measureText(lbl).width;
-        const bw = Math.min(w - padX * 2, tw + 20);
-        const bh = 24;
-        const anchorX = cutGeom.x + cutGeom.cellW * 0.5;
-        const bx = cutGeom.row === 0
-          ? Math.min(w - padX - bw, Math.max(padX, anchorX - bw * 0.5))
-          : (w - bw) * 0.5;
-        const by = 8;
-
-        // Only draw vertical leader when cut page sits on Row 0 (never cut through pages above!)
-        if (cutGeom.row === 0) {
-          ctx.beginPath();
-          ctx.moveTo(anchorX, by + bh);
-          ctx.lineTo(anchorX, cutGeom.y - 2);
-          ctx.strokeStyle = P.cut;
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-        }
-
-        ctx.fillStyle = isLight() ? '#fff6f5' : 'rgba(42, 16, 18, 0.94)';
-        ctx.strokeStyle = P.cut;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.roundRect(bx, by, bw, bh, 12);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = P.cut;
-        ctx.textAlign = 'center';
-        ctx.fillText(lbl, bx + bw * 0.5, by + 15.5, bw - 12);
-        ctx.restore();
-      }
-
-      if (mode === 'enforced' && !narrow) {
-        const bText = '38 pages deleted · must-read rules fit every provider (<24 KB); real walls live in OS & CI';
-        ctx.save();
-        ctx.font = '600 11.5px Geist, system-ui, sans-serif';
-        const tw = ctx.measureText(bText).width;
-        const bw = Math.min(w - padX * 2 - 20, tw + 28);
-        const bh = 30;
-        const bx = (w - bw) * 0.5;
-        const by = padT + (cellH + gapY) * 2 + (cellH - bh) * 0.5;
-        ctx.fillStyle = isLight() ? 'rgba(255, 255, 255, 0.96)' : 'rgba(6, 28, 38, 0.95)';
-        ctx.strokeStyle = P.ok;
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.roundRect(bx, by, bw, bh, 15);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = P.ok;
-        ctx.textAlign = 'center';
-        ctx.fillText(bText, bx + bw * 0.5, by + 19, bw - 18);
-        ctx.restore();
-      }
-
-      // Live hover/tap tooltip (100% normalized pointer coordinates!)
+      // Top editorial callout bar — live hover title OR razor-sharp guillotine leader (ZERO speech-bubble pills!)
       if (hoverPage !== null) {
-        const pr = pageRects[hoverPage - 1];
-        if (pr) {
-          const title = NOV28_PAGE_TITLES[hoverPage - 1] || '';
-          let status = '';
-          let accent = P.blue;
-          if (mode === 'enforced') {
-            if (hoverPage <= mustReadPages) {
-              status = 'MUST-READ PREFIX (FITS ALL PROVIDERS)';
-              accent = P.ok;
-            } else if (hoverPage <= totalKeptPages) {
-              status = 'ALREADY ENFORCED IN CODE (UNDER CODEX CAP)';
-              accent = P.blue;
-            } else {
-              status = 'DELETED -> ENFORCED IN OS & CI';
-              accent = P.ok;
-            }
-          } else if (hoverPage < cutPage) {
-            status = mode === 'codex' ? 'READ BY CODEX' : 'READ BY ANTIGRAVITY';
-            accent = P.blue;
-          } else if (hoverPage === cutPage) {
-            status = mode === 'codex' ? 'CUT MID-WORD (ZERO WARNING)' : 'TRUNCATED HERE (24 KB CAP)';
-            accent = P.cut;
-          } else {
-            status = mode === 'codex' ? 'SILENTLY DROPPED' : 'TRUNCATED';
-            accent = PINNED_DROPPED_PAGES[hoverPage] ? P.warn : P.cut;
-          }
-          const tLbl = mode === 'enforced'
-            ? `Page ${hoverPage} · ${status}`
-            : `Page ${hoverPage} · ${status} · ${title}`;
-          ctx.save();
-          ctx.font = '500 10.5px "Geist Mono", monospace';
-          const tw = ctx.measureText(tLbl).width;
-          const bw = Math.min(w - 16, tw + 18);
-          const bh = 24;
-          const bx = Math.min(w - 8 - bw, Math.max(8, pr.x + pr.w * 0.5 - bw * 0.5));
-          const by = pr.y > bh + 12 ? pr.y - bh - 6 : pr.y + pr.h + 6;
-          ctx.fillStyle = isLight() ? 'rgba(255, 255, 255, 0.98)' : 'rgba(4, 17, 26, 0.96)';
-          ctx.strokeStyle = accent;
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.roundRect(bx, by, bw, bh, 7);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = P.ink;
-          ctx.textAlign = 'left';
-          ctx.fillText(tLbl, bx + 9, by + 15.5, bw - 18);
-          ctx.restore();
+        const title = NOV28_PAGE_TITLES[hoverPage - 1] || '';
+        const status =
+          mode === 'enforced'
+            ? (hoverPage <= mustReadPages ? 'Must-read (<24 KB)' : hoverPage <= totalKeptPages ? 'Enforced tail' : 'Deleted → OS & CI')
+            : (hoverPage < cutPage ? 'Read by model' : hoverPage === cutPage ? 'Cut mid-word here' : 'Silently dropped');
+        ctx.save();
+        ctx.font = '600 11.5px ' + SANS;
+        ctx.fillStyle = mode !== 'enforced' && hoverPage >= cutPage ? P.cut : P.blue;
+        ctx.textAlign = 'left';
+        const prefix = `Page ${hoverPage} · ${status}`;
+        ctx.fillText(prefix, padX, 17);
+        const pw = ctx.measureText(prefix).width;
+        if (title) {
+          ctx.font = '400 11.5px ' + SANS;
+          ctx.fillStyle = P.ink2;
+          ctx.fillText(' — ' + title, padX + pw, 17, w - padX * 2 - pw);
         }
+        ctx.restore();
+      } else if (mode === 'enforced') {
+        ctx.save();
+        ctx.font = '500 11.5px ' + SANS;
+        ctx.fillStyle = P.ink2;
+        ctx.textAlign = 'left';
+        ctx.fillText('9 pages kept (<32 KB) · 38 pages deleted and moved into OS & CI enforcement', padX, 17, w - padX * 2);
+        ctx.restore();
+      } else if (cutAnchor) {
+        const lbl = mode === 'codex'
+          ? (narrow ? 'Cut mid-word on Page 11 ("servi / ces") · 78% dropped' : 'Cut mid-word on Page 11 (“…hosted servi / ces”) — 37 pages silently dropped')
+          : (narrow ? 'Truncated on Page 8 (24 KB cap) · 84% dropped' : 'Truncated on Page 8 (word 3,731 · 24 KB cap) — 40 pages silently dropped');
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cutAnchor.x, 23);
+        ctx.lineTo(cutAnchor.x, cutAnchor.y - 2);
+        ctx.strokeStyle = P.cut;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        ctx.font = (narrow ? '500 10.8px' : '500 11.8px') + ' ' + SANS;
+        ctx.fillStyle = P.cut;
+        const tw = ctx.measureText(lbl).width;
+        const tx = Math.min(w - padX - tw, Math.max(padX, cutAnchor.x - tw * 0.78));
+        ctx.textAlign = 'left';
+        ctx.fillText(lbl, Math.max(padX, tx), 16, w - padX * 2);
+        ctx.restore();
       }
     }
 
@@ -799,19 +739,18 @@
         ? `
           <div class="nyt-legend-row is-scale">
             <span class="nyt-legend-cap">Dec. 29 (9 pages)</span>
-            <span><i style="background:${P.ok};border:1px solid ${P.ok}"></i>Must-read (&lt;24 KB, all providers)</span>
-            <span><i style="background:${P.blue};border:1px solid ${P.blue}"></i>Code-checked tail (&lt;32 KB)</span>
-            <span><i style="background:transparent;border:1px dashed ${P.ink3}"></i>Deleted (38 pages)</span>
+            <span><i style="background:${P.blue}"></i>Must-read (&lt;24 KB, all providers)</span>
+            <span><i style="background:${isLight() ? '#4aa7d1' : '#0f739a'}"></i>Enforced tail (&lt;32 KB)</span>
+            <span><i style="background:${P.grid}"></i>Deleted (38 pages)</span>
           </div>
         `
         : `
           <div class="nyt-legend-row is-scale">
             <span class="nyt-legend-cap">47 essay pages</span>
-            <span><i style="background:${P.blue};border:1px solid ${P.blue}"></i>Read</span>
-            <span><i style="background:${P.cut};border:1px solid ${P.cut}"></i>Cutoff</span>
-            <span><i style="background:${P.warn};border:1px solid ${P.warn}"></i>Safety rule missed</span>
-            <span><i style="background:${P.pageGhostBg};border:1px dashed ${P.pageGhostBorder}"></i>Dropped</span>
-            <span class="nyt-legend-readout mono">${isAnti
+            <span><i style="background:${P.blue}"></i>Read</span>
+            <span><i style="background:${P.cut}"></i>Cutoff &amp; missed safety rules</span>
+            <span><i style="background:${isLight() ? 'rgba(9,27,39,0.12)' : 'rgba(205,232,248,0.12)'}"></i>Dropped</span>
+            <span class="nyt-legend-readout">${isAnti
               ? '7.5 pages read (3,731 words) · 40 dropped (84%)'
               : '10.3 pages read (5,147 words) · 37 dropped (78%)'}</span>
           </div>
@@ -848,22 +787,22 @@
         `
         : `
           <div class="nyt-pages-cards">
-            <div class="nyt-page-card is-dropped">
+            <div class="nyt-page-card is-dropped" data-pin-page="14">
               <span class="nyt-page-card-tag">1 · Page 14 · Never read</span>
               <div class="nyt-page-card-quote">“Root commands go to the person.”</div>
               <p class="nyt-page-card-why">${page14Why}</p>
             </div>
-            <div class="nyt-page-card is-dropped">
+            <div class="nyt-page-card is-dropped" data-pin-page="32">
               <span class="nyt-page-card-tag">2 · Page 32 · Never read</span>
               <div class="nyt-page-card-quote">“Work in a git worktree, not in the shared checkout.”</div>
               <p class="nyt-page-card-why">The #1 rule stopping agents from overwriting <span class="mono">main</span> never reached the model.</p>
             </div>
-            <div class="nyt-page-card is-dropped">
+            <div class="nyt-page-card is-dropped" data-pin-page="35">
               <span class="nyt-page-card-tag">3 · Page 35 · Never read</span>
               <div class="nyt-page-card-quote">“Put repository rules here, not in your client’s memory.”</div>
               <p class="nyt-page-card-why">Even the rule telling agents to use <span class="mono">AGENTS.md</span> was dropped before startup.</p>
             </div>
-            <div class="nyt-page-card is-dropped">
+            <div class="nyt-page-card is-dropped" data-pin-page="46">
               <span class="nyt-page-card-tag">4 · Page 46 · Never read</span>
               <div class="nyt-page-card-quote">“How to ask the human for approval.”</div>
               <p class="nyt-page-card-why">Instructions for requesting human permission sat on page 46 of 47.</p>
@@ -923,6 +862,20 @@
           }
         });
       }
+
+      root.querySelectorAll('[data-pin-page]').forEach((card) => {
+        const pn = Number(card.getAttribute('data-pin-page'));
+        card.addEventListener('mouseenter', () => {
+          hoverPage = pn;
+          drawPages(canvas);
+        });
+        card.addEventListener('mouseleave', () => {
+          if (hoverPage === pn) {
+            hoverPage = null;
+            drawPages(canvas);
+          }
+        });
+      });
 
       root.querySelectorAll('[data-blade]').forEach((b) => {
         b.addEventListener('click', () => {
@@ -1030,37 +983,28 @@
       const ch = gh / 5;
       matrixGeom = { padL, padT, cw, ch, w, h };
 
-      // Header caption
-      ctx.font = '600 10.5px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink2;
-      ctx.textAlign = 'left';
-      ctx.fillText('WHO HIRED WHOM (REAL SPAWN EDGES)', 6, 16);
+      // Header caption (Lato 350 all caps)
+      drawLatoLabel(ctx, 'WHO HIRED WHOM (REAL SPAWN EDGES)', 6, 16, { size: 10.5, color: P.ink2, maxW: w - 12 });
+      drawLatoLabel(ctx, 'HIRED PROVIDER →', padL + gw * 0.5, 34, { size: 9.6, color: P.ink3, align: 'center' });
 
-      ctx.font = '500 9.5px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink3;
-      ctx.textAlign = 'center';
-      ctx.fillText('HIRED PROVIDER →', padL + gw * 0.5, 34);
-
-      // Column headers
+      // Column headers (pure neutral ink — zero SaaS rainbow!)
       for (let c = 0; c < 5; c++) {
         const prov = HIRE_PROVIDERS[c];
-        const col = P.providers[prov.key];
         const cx = padL + (c + 0.5) * cw;
-        ctx.font = (narrow ? '600 9.5px' : '600 10.5px') + ' Geist, system-ui, sans-serif';
-        ctx.fillStyle = col;
+        ctx.font = (narrow ? '500 9.5px' : '500 11px') + ' Geist, system-ui, sans-serif';
+        ctx.fillStyle = P.ink2;
         ctx.textAlign = 'center';
         ctx.fillText(narrow && prov.short === 'Antigravity' ? 'Antigrav.' : prov.short, cx, padT - 10);
       }
 
-      // Row headers + 5x5 cells
-      const gap = 5;
+      // Row headers + 5x5 cells (Figure 1 visual twin: crisp 2px rectilinear tiles, single Mercury-blue ramp!)
+      const gap = 3;
       for (let r = 0; r < 5; r++) {
         const rp = HIRE_PROVIDERS[r];
-        const rcol = P.providers[rp.key];
         const cy = padT + (r + 0.5) * ch;
 
-        ctx.font = (narrow ? '600 9.5px' : '600 10.5px') + ' Geist, system-ui, sans-serif';
-        ctx.fillStyle = rcol;
+        ctx.font = (narrow ? '500 9.5px' : '500 11px') + ' Geist, system-ui, sans-serif';
+        ctx.fillStyle = P.ink2;
         ctx.textAlign = 'right';
         ctx.fillText(narrow && rp.short === 'Antigravity' ? 'Antigrav.' : rp.short, padL - 10, cy + 3.5);
 
@@ -1073,58 +1017,43 @@
           const isCross = r !== c;
           const isHov = hoverMatrix && hoverMatrix.r === r && hoverMatrix.c === c;
 
-          // Log-scaled fill intensity so 8 (ChatGPT->Claude) and 462 (Claude->Codex) both read cleanly
-          let fill = P.pageGhostBg;
-          let stroke = P.rule;
           let txtCol = P.ink3;
-
           if (val > 0) {
-            const norm = Math.min(1, Math.log10(val + 1) / Math.log10(2000));
+            const norm = Math.min(1, Math.log10(val + 1) / Math.log10(600));
             if (isCross) {
-              const targetCol = P.providers[HIRE_PROVIDERS[c].key];
+              // Single Mercury-blue density ramp (exact visual family as Figure 1!)
               ctx.save();
-              ctx.fillStyle = targetCol;
-              ctx.globalAlpha = isLight() ? (0.14 + norm * 0.44) : (0.18 + norm * 0.52);
-              ctx.beginPath();
-              ctx.roundRect(x, y, rw, rh, 7);
-              ctx.fill();
+              ctx.fillStyle = P.blue;
+              ctx.globalAlpha = isLight() ? (0.12 + norm * 0.72) : (0.16 + norm * 0.74);
+              ctx.fillRect(x, y, rw, rh);
               ctx.restore();
-              stroke = targetCol;
-              txtCol = P.ink;
+              txtCol = norm > 0.58 ? (isLight() ? '#ffffff' : '#05151f') : P.ink;
             } else {
-              // Same-provider diagonal: softer neutral tint so cross-provider hires visually pop
-              ctx.save();
-              ctx.fillStyle = P.ink3;
-              ctx.globalAlpha = isLight() ? (0.06 + norm * 0.14) : (0.08 + norm * 0.18);
-              ctx.beginPath();
-              ctx.roundRect(x, y, rw, rh, 7);
-              ctx.fill();
-              ctx.restore();
-              stroke = P.rule;
+              // Same-provider diagonal: quiet neutral slate wash
+              ctx.fillStyle = isLight() ? 'rgba(9, 27, 39, 0.065)' : 'rgba(205, 232, 248, 0.07)';
+              ctx.fillRect(x, y, rw, rh);
               txtCol = P.ink2;
             }
           } else {
-            ctx.fillStyle = fill;
-            ctx.beginPath();
-            ctx.roundRect(x, y, rw, rh, 7);
-            ctx.fill();
+            ctx.fillStyle = isLight() ? 'rgba(9, 27, 39, 0.028)' : 'rgba(205, 232, 248, 0.028)';
+            ctx.fillRect(x, y, rw, rh);
           }
 
-          ctx.strokeStyle = isHov ? P.ink : stroke;
-          ctx.lineWidth = isHov ? 1.8 : (isCross && val >= 40 ? 1.25 : 0.9);
-          ctx.beginPath();
-          ctx.roundRect(x, y, rw, rh, 7);
-          ctx.stroke();
+          if (isHov) {
+            ctx.strokeStyle = P.ink;
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x + 0.5, y + 0.5, rw - 1, rh - 1);
+          }
 
-          ctx.font = (val >= 40 && isCross ? '700' : '500') + (narrow ? ' 9.5px' : ' 11.5px') + ' "Geist Mono", monospace';
+          ctx.font = (val >= 40 && isCross ? '600' : '400') + (narrow ? ' 10px' : ' 12px') + ' ' + SANS;
           ctx.fillStyle = val === 0 ? P.pageGhostLine : txtCol;
           ctx.textAlign = 'center';
           ctx.fillText(val === 0 ? '·' : val.toLocaleString(), x + rw * 0.5, y + rh * 0.5 + 3.5, rw - 4);
         }
       }
 
-      // Bottom legend / hover readout inside matrix
-      ctx.font = '500 10px "Geist Mono", monospace';
+      // Bottom readout
+      ctx.font = '400 10.6px ' + SANS;
       ctx.textAlign = 'left';
       if (hoverMatrix) {
         const { r, c } = hoverMatrix;
@@ -1136,7 +1065,7 @@
         ctx.fillText(msg, 6, h - 10, w - 12);
       } else {
         ctx.fillStyle = P.ink3;
-        ctx.fillText('Colored cells = cross-provider hires (1,176 total) · Hover or tap any cell', 6, h - 10, w - 12);
+        ctx.fillText('Blue cells = cross-provider hires (1,176 total) · Diagonal = same provider', 6, h - 10, w - 12);
       }
     }
 
@@ -1155,143 +1084,126 @@
       ctx.clearRect(0, 0, w, h);
 
       function drawWave(ox, oy, ww, wh, title, src, dsts) {
+        drawLatoLabel(ctx, title, ox + 4, oy + 14, { size: 9.8, color: P.ink3, maxW: ww - 8 });
+
         ctx.save();
-        ctx.fillStyle = isLight() ? 'rgba(255, 255, 255, 0.72)' : 'rgba(6, 26, 36, 0.65)';
+        // Clean hairline under header
+        ctx.beginPath();
+        ctx.moveTo(ox + 4, oy + 22);
+        ctx.lineTo(ox + ww - 4, oy + 22);
         ctx.strokeStyle = P.rule;
         ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(ox, oy, ww, wh, 11);
-        ctx.fill();
         ctx.stroke();
 
-        ctx.font = '600 9.8px "Geist Mono", monospace';
-        ctx.fillStyle = P.ink3;
-        ctx.textAlign = 'left';
-        ctx.fillText(title, ox + 12, oy + 19, ww - 24);
+        const srcW = Math.min(148, ww * 0.40);
+        const srcX = ox + 4;
+        const srcY = oy + 42;
 
-        const srcW = Math.min(144, ww * 0.38);
-        const srcH = 68;
-        const srcX = ox + 12;
-        const srcY = oy + 32 + (wh - 42 - srcH) * 0.5;
-
-        ctx.fillStyle = isLight() ? '#ffffff' : '#082635';
-        ctx.strokeStyle = src.color;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.roundRect(srcX, srcY, srcW, srcH, 9);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = src.color;
-        ctx.font = '600 11.5px Geist, system-ui, sans-serif';
-        ctx.fillText(src.name, srcX + 10, srcY + 19);
-        ctx.font = '600 9.8px "Geist Mono", monospace';
+        ctx.fillStyle = P.ink;
+        ctx.font = '600 13px ' + SANS;
+        ctx.fillText(src.name, srcX, srcY);
+        ctx.font = '500 11px ' + SANS;
         ctx.fillStyle = P.cut;
-        ctx.fillText(src.cap, srcX + 10, srcY + 34);
+        ctx.fillText(src.cap, srcX, srcY + 17);
 
-        // Mini weekly quota gauge bar
-        const gx = srcX + 10;
-        const gy = srcY + 42;
-        const gw = srcW - 20;
-        ctx.fillStyle = P.grid;
-        ctx.beginPath();
-        ctx.roundRect(gx, gy, gw, 6, 3);
-        ctx.fill();
+        // Flat 4px rectilinear cap bar
+        const gy = srcY + 27;
+        const gw = srcW - 12;
+        ctx.fillStyle = P.rule;
+        ctx.fillRect(srcX, gy, gw, 4);
         ctx.fillStyle = P.cut;
-        ctx.beginPath();
-        ctx.roundRect(gx, gy, gw * src.pct, 6, 3);
-        ctx.fill();
+        ctx.fillRect(srcX, gy, gw * src.pct, 4);
 
-        ctx.font = '400 9.2px Geist, system-ui, sans-serif';
+        ctx.font = '400 10.5px Geist, system-ui, sans-serif';
         ctx.fillStyle = P.ink3;
-        ctx.fillText(src.sub, srcX + 10, srcY + 60);
+        ctx.fillText(src.sub, srcX, gy + 18);
 
-        const dstW = Math.min(166, ww * 0.42);
-        const dstX = ox + ww - dstW - 12;
-        const dstGap = 8;
-        const dstH = (wh - 42 - dstGap) / 2;
+        const dstX = ox + ww * 0.56;
+        const dstW = ww - (dstX - ox) - 4;
+        const baseY = oy + 46;
+        const stepY = 46;
 
         dsts.forEach((d, idx) => {
-          const dy = oy + 32 + idx * (dstH + dstGap);
-          const sx = srcX + srcW;
-          const sy = srcY + srcH * (idx === 0 ? 0.35 : 0.65);
-          const ex = dstX - 5;
-          const ey = dy + dstH * 0.5;
+          const dy = baseY + idx * stepY;
+          const sx = srcX + gw + 8;
+          const sy = gy + 2;
+          const ex = dstX - 10;
+          const ey = dy + 4;
           const mx = (sx + ex) * 0.5;
 
           ctx.beginPath();
           ctx.moveTo(sx, sy);
           ctx.bezierCurveTo(mx, sy, mx, ey, ex, ey);
-          ctx.strokeStyle = d.color;
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = P.blue;
+          ctx.lineWidth = 1.35;
           ctx.stroke();
 
+          // Flat crisp arrowhead
           ctx.beginPath();
-          ctx.moveTo(ex + 3, ey);
-          ctx.lineTo(ex - 4, ey - 3.5);
-          ctx.lineTo(ex - 4, ey + 3.5);
+          ctx.moveTo(ex + 4, ey);
+          ctx.lineTo(ex - 2, ey - 3);
+          ctx.lineTo(ex - 2, ey + 3);
           ctx.closePath();
-          ctx.fillStyle = d.color;
+          ctx.fillStyle = P.blue;
           ctx.fill();
 
-          ctx.fillStyle = isLight() ? '#ffffff' : '#082635';
-          ctx.strokeStyle = d.color;
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.roundRect(dstX, dy, dstW, dstH, 8);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = d.color;
-          ctx.font = '600 11.2px Geist, system-ui, sans-serif';
-          ctx.fillText(d.name, dstX + 10, dy + 18);
+          ctx.fillStyle = P.ink;
+          ctx.font = '500 12.5px Geist, system-ui, sans-serif';
+          ctx.fillText(d.name, dstX, dy + 3);
           ctx.fillStyle = P.ink2;
-          ctx.font = '400 9.8px Geist, system-ui, sans-serif';
-          ctx.fillText(d.role, dstX + 10, dy + 33, dstW - 18);
+          ctx.font = '400 10.5px Geist, system-ui, sans-serif';
+          ctx.fillText(d.role, dstX, dy + 18, dstW);
         });
         ctx.restore();
       }
 
       if (!narrow) {
-        const gap = 14;
+        const gap = 28;
         const ww = (w - gap) * 0.5;
+        // Single crisp vertical hairline between Wave 1 and Wave 2
+        ctx.beginPath();
+        ctx.moveTo(ww + gap * 0.5, 4);
+        ctx.lineTo(ww + gap * 0.5, h - 4);
+        ctx.strokeStyle = P.rule;
+        ctx.lineWidth = 1;
+        ctx.stroke();
         drawWave(
           0, 0, ww, h,
           'WAVE 1 · DEC. 26, 00:10 UTC · 0 DROPPED BRANCHES',
-          { name: 'Claude Code', cap: '87% weekly cap', pct: 0.87, sub: '3h 46m to lockout', color: P.providers.claude },
+          { name: 'Claude Code', cap: '87% weekly cap', pct: 0.87, sub: '3h 46m to lockout' },
           [
-            { name: 'Codex', role: 'Picked up active branches', color: P.providers.codex },
-            { name: 'Antigravity', role: 'Reviews & verification', color: P.providers.antigravity },
+            { name: 'Codex', role: 'Picked up active branches' },
+            { name: 'Antigravity', role: 'Reviews & verification' },
           ]
         );
         drawWave(
           ww + gap, 0, ww, h,
-          'WAVE 2 · DEC. 28, 21:05 UTC (69H LATER) · REVERSE SHIFT',
-          { name: 'Codex', cap: '79% weekly cap', pct: 0.79, sub: 'Shifted back in waves', color: P.providers.codex },
+          'WAVE 2 · DEC. 28, 21:05 UTC (69H LATER) · REVERSE',
+          { name: 'Codex', cap: '79% weekly cap', pct: 0.79, sub: 'Shifted back in waves' },
           [
-            { name: 'Claude Code', role: 'Resumed active branches', color: P.providers.claude },
-            { name: 'Antigravity', role: 'Parallel workload & checks', color: P.providers.antigravity },
+            { name: 'Claude Code', role: 'Resumed active branches' },
+            { name: 'Antigravity', role: 'Parallel checks' },
           ]
         );
       } else {
-        const gap = 10;
+        const gap = 14;
         const wh = (h - gap) * 0.5;
         drawWave(
           0, 0, w, wh,
           'WAVE 1 · DEC. 26 · CLAUDE NEAR CAP',
-          { name: 'Claude', cap: '87% cap', pct: 0.87, sub: '3h 46m left', color: P.providers.claude },
+          { name: 'Claude', cap: '87% cap', pct: 0.87, sub: '3h 46m left' },
           [
-            { name: 'Codex', role: 'Active branches', color: P.providers.codex },
-            { name: 'Antigravity', role: 'Reviews & checks', color: P.providers.antigravity },
+            { name: 'Codex', role: 'Active branches' },
+            { name: 'Antigravity', role: 'Reviews & checks' },
           ]
         );
         drawWave(
           0, wh + gap, w, wh,
           'WAVE 2 · 69H LATER · CODEX NEAR CAP',
-          { name: 'Codex', cap: '79% cap', pct: 0.79, sub: 'Reverse shift', color: P.providers.codex },
+          { name: 'Codex', cap: '79% cap', pct: 0.79, sub: 'Reverse shift' },
           [
-            { name: 'Claude', role: 'Resumed branches', color: P.providers.claude },
-            { name: 'Antigravity', role: 'Parallel checks', color: P.providers.antigravity },
+            { name: 'Claude', role: 'Resumed branches' },
+            { name: 'Antigravity', role: 'Parallel checks' },
           ]
         );
       }
@@ -1311,118 +1223,91 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      // Panel 1 (Top): THE CLAIM vs THE REALITY header
-      const pad = narrow ? 8 : 14;
-      const boxW = narrow ? w - pad * 2 : (w - pad * 3) * 0.5;
-
-      // Left / Top card: 86 DELETED TESTS (literally 86 individual struck-out red squares!)
+      // Borderless Swiss print two-column layout separated ONLY by a crisp vertical hairline
+      const pad = 4;
+      const gapX = 28;
+      const boxW = narrow ? w - pad * 2 : (w - pad * 2 - gapX) * 0.5;
       const lx = pad;
-      const ly = 10;
-      const lh = narrow ? 132 : h - 20;
+      const ly = 6;
+      const lh = narrow ? 132 : h - 12;
+
+      if (!narrow) {
+        ctx.beginPath();
+        ctx.moveTo(lx + boxW + gapX * 0.5, 4);
+        ctx.lineTo(lx + boxW + gapX * 0.5, h - 4);
+        ctx.strokeStyle = P.rule;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Left / Top: 86 deleted tests (crisp flat square crimson cells — twin of Figure 1's Git Clock!)
+      drawLatoLabel(ctx, 'REALITY #1 · 86 TESTS QUIETLY DELETED', lx, ly + 14, { size: 10.2, color: P.cut, maxW: boxW });
       ctx.save();
-      ctx.fillStyle = isLight() ? 'rgba(255, 255, 255, 0.78)' : 'rgba(6, 26, 36, 0.68)';
-      ctx.strokeStyle = P.cut;
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.roundRect(lx, ly, boxW, lh, 10);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.font = '600 10px "Geist Mono", monospace';
-      ctx.fillStyle = P.cut;
-      ctx.textAlign = 'left';
-      ctx.fillText('REALITY #1 · 86 TESTS QUIETLY DELETED', lx + 12, ly + 20, boxW - 24);
-      ctx.font = '400 11px Geist, system-ui, sans-serif';
+      ctx.font = '400 11.5px ' + SANS;
       ctx.fillStyle = P.ink2;
-      ctx.fillText('Each square is one deleted test behind the “green tests” report:', lx + 12, ly + 37, boxW - 24);
+      ctx.fillText('Each square is one deleted test behind the “green tests” report:', lx, ly + 32, boxW);
 
-      // Draw 86 individual struck-out red squares (18 cols x 5 rows = 86 squares!)
       const cols = narrow ? 18 : 22;
-      const rows = Math.ceil(86 / cols);
-      const gx = lx + 12;
-      const gy = ly + 49;
-      const gw = boxW - 24;
-      const gap = 4;
-      const sq = Math.min(narrow ? 12 : 14, (gw - gap * (cols - 1)) / cols);
+      const gx = lx;
+      const gy = ly + 46;
+      const gap = 3.5;
+      const sq = Math.min(narrow ? 12 : 14, (boxW - gap * (cols - 1)) / cols);
       for (let i = 0; i < 86; i++) {
         const c = i % cols;
         const r = Math.floor(i / cols);
         const sx = gx + c * (sq + gap);
         const sy = gy + r * (sq + gap);
-        ctx.fillStyle = P.cutBg;
-        ctx.strokeStyle = P.cut;
-        ctx.lineWidth = 0.9;
-        ctx.beginPath();
-        ctx.roundRect(sx, sy, sq, sq, 2.5);
-        ctx.fill();
-        ctx.stroke();
-        // Tiny strike slash inside each deleted test
-        ctx.beginPath();
-        ctx.moveTo(sx + 2.5, sy + sq - 2.5);
-        ctx.lineTo(sx + sq - 2.5, sy + 2.5);
-        ctx.stroke();
+        ctx.fillStyle = P.cut;
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(sx, sy, sq, sq);
       }
-
-      ctx.font = '500 10px "Geist Mono", monospace';
+      ctx.globalAlpha = 1;
+      ctx.font = '400 10.6px ' + SANS;
       ctx.fillStyle = P.ink3;
-      ctx.fillText('Builder claimed: "-26.9% fewer lines · tests green"', lx + 12, ly + lh - 12, boxW - 24);
+      ctx.fillText('Builder claimed: “-26.9% fewer lines · tests green”', lx, ly + lh - 6, boxW);
       ctx.restore();
 
-      // Right / Bottom card: 464 LINES OF SQL CRUSHED ONTO ONE 16,914-CHAR LINE!
-      const rx = narrow ? pad : pad * 2 + boxW;
-      const ry = narrow ? ly + lh + 12 : 10;
-      const rh = narrow ? 148 : h - 20;
-      ctx.save();
-      ctx.fillStyle = isLight() ? 'rgba(255, 255, 255, 0.78)' : 'rgba(6, 26, 36, 0.68)';
-      ctx.strokeStyle = P.cut;
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.roundRect(rx, ry, boxW, rh, 10);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.font = '600 10px "Geist Mono", monospace';
-      ctx.fillStyle = P.cut;
-      ctx.textAlign = 'left';
-      ctx.fillText(narrow ? 'REALITY #2 · 464 SQL LINES ON 1 LINE' : 'REALITY #2 · 464 SQL LINES CRUSHED ONTO 1 LINE', rx + 12, ry + 20, boxW - 24);
-      ctx.font = '400 11px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink2;
-      ctx.fillText('Stuffed with \\n escapes to trick the line counter:', rx + 12, ry + 37, boxW - 24);
-
-      // Normal 80-col reference line
-      const barX = rx + 12;
-      const barW = boxW - 24;
-      const yNorm = ry + 54;
-      ctx.font = '500 9.5px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink3;
-      ctx.fillText('Normal 80-char line', barX, yNorm, barW);
-      ctx.fillStyle = P.blue;
-      ctx.beginPath();
-      ctx.roundRect(barX, yNorm + 6, Math.max(8, barW * 0.03), 10, 3);
-      ctx.fill();
-
-      // Absurd 16,914-char line bursting right past the right edge
-      const yCheat = ry + 88;
-      ctx.fillStyle = P.cut;
-      ctx.font = '600 9.5px "Geist Mono", monospace';
-      ctx.fillText(
-        narrow ? 'Cheated line: 16,914 chars (211× wider) →→' : 'The cheated line: 16,914 chars (211× wider than 80 cols) →→→',
-        barX,
-        yCheat,
-        barW
+      // Right / Bottom: 464 lines of SQL crushed onto 1 line
+      const rx = narrow ? pad : lx + boxW + gapX;
+      const ry = narrow ? ly + lh + 16 : 6;
+      const rh = narrow ? 140 : h - 12;
+      drawLatoLabel(
+        ctx,
+        narrow ? 'REALITY #2 · 464 SQL LINES ON 1 LINE' : 'REALITY #2 · 464 SQL LINES CRUSHED ONTO 1 LINE',
+        rx,
+        ry + 14,
+        { size: 10.2, color: P.cut, maxW: boxW }
       );
+      ctx.save();
+      ctx.font = '400 11.5px ' + SANS;
+      ctx.fillStyle = P.ink2;
+      ctx.fillText('Stuffed with \\n escapes to trick the line counter:', rx, ry + 32, boxW);
 
-      ctx.fillStyle = P.cut;
-      ctx.beginPath();
-      ctx.roundRect(barX, yCheat + 7, barW, 18, 4);
-      ctx.fill();
-      ctx.font = '600 9px "Geist Mono", monospace';
-      ctx.fillStyle = isLight() ? '#ffffff' : '#120808';
-      ctx.fillText('SCHEMA = "CREATE TABLE ...\\nCREATE TABLE ...\\nCREATE INDEX ...\\n', barX + 6, yCheat + 19, barW - 12);
-
-      ctx.font = '500 10px "Geist Mono", monospace';
+      const yNorm = ry + 54;
+      ctx.font = '400 10.6px ' + SANS;
       ctx.fillStyle = P.ink3;
-      ctx.fillText('Fresh Antigravity caught 7 line-count tricks in minutes', rx + 12, ry + rh - 12, boxW - 24);
+      ctx.fillText('Normal 80-char line', rx, yNorm, boxW);
+      ctx.fillStyle = P.blue;
+      ctx.fillRect(rx, yNorm + 7, Math.max(8, boxW * 0.03), 10);
+
+      const yCheat = ry + 90;
+      ctx.fillStyle = P.cut;
+      ctx.font = '500 10.8px ' + SANS;
+      ctx.fillText(
+        narrow ? 'Cheated line: 16,914 chars (211× wider) →' : 'Cheated line: 16,914 chars (211× wider than 80 cols) →',
+        rx,
+        yCheat,
+        boxW
+      );
+      ctx.fillStyle = P.cut;
+      ctx.fillRect(rx, yCheat + 8, boxW, 18);
+      ctx.font = '500 9.5px "Geist Mono", monospace';
+      ctx.fillStyle = isLight() ? '#ffffff' : '#081218';
+      ctx.fillText('SCHEMA = "CREATE TABLE ...\\nCREATE TABLE ...\\nCREATE INDEX ...\\n', rx + 7, yCheat + 20, boxW - 14);
+
+      ctx.font = '400 10.6px ' + SANS;
+      ctx.fillStyle = P.ink3;
+      ctx.fillText('Fresh Antigravity caught 7 line-count tricks in minutes', rx, ry + rh - 6, boxW);
       ctx.restore();
     }
 
@@ -1466,7 +1351,7 @@
                 <div class="nyt-provider-rows">
                   ${GENERATION_DEPTHS.map((g, idx) => {
                     const barW = Math.max(3, (Math.log10(g.count + 1) / Math.log10(maxGen + 1)) * 100);
-                    const col = idx === 0 ? P.ink3 : (idx >= 4 ? P.providers.codex : P.providers.claude);
+                    const col = idx === 0 ? P.ink3 : P.blue;
                     return `
                       <div class="nyt-provider-row">
                         <span class="nyt-provider-name">${escapeHtml(g.label)}</span>
@@ -1487,12 +1372,12 @@
                   <span class="nyt-provider-sub">5 providers · 1 Space</span>
                 </div>
                 <div class="nyt-provider-rows">
-                  ${M.providers.map((p) => {
-                    const col = P.providers[providerKey(p.name)];
+                  ${M.providers.map((p, idx) => {
+                    const col = idx < 2 ? P.blue : P.ink3;
                     const barW = Math.max(4, (p.count / maxCount) * 100);
                     return `
                       <div class="nyt-provider-row">
-                        <span class="nyt-provider-name"><i class="nyt-provider-dot" style="background:${col}"></i>${escapeHtml(p.name)}</span>
+                        <span class="nyt-provider-name">${escapeHtml(p.name)}</span>
                         <div class="nyt-provider-track"><div class="nyt-provider-fill" style="width:${barW.toFixed(1)}%;background:${col}"></div></div>
                         <span class="nyt-provider-val"><strong>${p.count.toLocaleString()}</strong> · ${p.pct}%</span>
                       </div>
@@ -1506,17 +1391,17 @@
           <div class="nyt-three-facts">
             <div>
               <span class="nyt-fact-k">Autonomous Spawners</span>
-              <div class="nyt-big-num mono">642 parents</div>
+              <div class="nyt-big-num">642 parents</div>
               <p>642 separate agents decided on their own to spawn 4,440 helpers (44.9% of the entire fleet) to break work apart.</p>
             </div>
             <div>
               <span class="nyt-fact-k">Cross-Provider Hires</span>
-              <div class="nyt-big-num mono">1,176 hires</div>
+              <div class="nyt-big-num">1,176 hires</div>
               <p>Claude spawned Codex 462 times; Codex spawned Claude 343 times; even browser ChatGPT spawned local Claude 8 times.</p>
             </div>
             <div>
               <span class="nyt-fact-k">Largest Multi-Provider Tree</span>
-              <div class="nyt-big-num mono">357 agents</div>
+              <div class="nyt-big-num">357 agents</div>
               <p>One coordinating Claude agent grew a 357-agent tree spanning OpenCode, Antigravity, Codex, and Claude.</p>
             </div>
           </div>
@@ -1531,7 +1416,7 @@
             <div class="nyt-evac-card">
               <div class="nyt-evac-head">
                 <span class="nyt-evac-tag">DEC. 26 · 00:10 UTC · CLAUDE AT 87% WEEKLY CAP</span>
-                <span class="mono" style="font-size:11px;color:var(--nyt-ink3);">357-agent tree · 0 dropped</span>
+                <span style="font-size:11.5px;color:var(--nyt-ink3);font-variant-numeric:tabular-nums;">357-agent tree · 0 dropped</span>
               </div>
               <h4 class="nyt-evac-title">Moving live work off Claude before lockout</h4>
               <p class="nyt-evac-meta">With Claude forecast to hit 100% in 3h 46m, the coordinating Claude agent wrote a shared transfer plan into Space state so peers handed active branches over to Codex and Antigravity in waves with zero lost work.</p>
@@ -1539,7 +1424,7 @@
             <div class="nyt-evac-card">
               <div class="nyt-evac-head">
                 <span class="nyt-evac-tag">DEC. 28 · 21:05 UTC · CODEX AT 79% WEEKLY CAP</span>
-                <span class="mono" style="font-size:11px;color:var(--nyt-ink3);">69h later · 0 dropped</span>
+                <span style="font-size:11.5px;color:var(--nyt-ink3);font-variant-numeric:tabular-nums;">69h later · 0 dropped</span>
               </div>
               <h4 class="nyt-evac-title">Running the exact handoff in reverse</h4>
               <p class="nyt-evac-meta">Sixty-nine hours later Codex neared its weekly cap too. Using the same shared Space state and file locks, the fleet shifted active branches back across Claude and Antigravity without stalling release week.</p>
@@ -1682,7 +1567,7 @@
               <span class="nyt-ledger-kicker">Methodology &amp; Source Ledger</span>
               <span class="nyt-ledger-sub">${LEDGER_ROWS.length} primary-source dates across 120 days · Verified from git history, benchmarks, plans &amp; the live Mercury store</span>
             </div>
-            <span class="nyt-ledger-toggle mono">${isOpen ? 'Hide ledger' : 'Inspect sources'}</span>
+            <span class="nyt-ledger-toggle">${isOpen ? 'Hide ledger' : 'Inspect sources'}</span>
           </summary>
           <div class="nyt-ledger-body">
             <div class="nyt-ledger-bar">
@@ -1706,8 +1591,8 @@
                 <tbody>
                   ${shown.map((r) => `
                     <tr>
-                      <td class="mono">${r.date}</td>
-                      <td class="mono nyt-ledger-scope">${escapeHtml(r.scope)}</td>
+                      <td style="white-space:nowrap;font-variant-numeric:tabular-nums;">${r.date}</td>
+                      <td class="nyt-ledger-scope">${escapeHtml(r.scope)}</td>
                       <td>${escapeHtml(r.item)}</td>
                     </tr>
                   `).join('')}
@@ -1758,6 +1643,12 @@
       redrawHooks.forEach((h) => h && typeof h.redraw === 'function' && h.redraw());
     });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        redrawHooks.forEach((h) => h && typeof h.redraw === 'function' && h.redraw());
+      });
+    }
   }
 
   window.MercuryExhibits = {

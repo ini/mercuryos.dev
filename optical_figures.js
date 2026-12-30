@@ -1,8 +1,10 @@
-/* Mercury OS — Unified Luxury Optical Canvas Engine
-   Brings the exact optical physics of mercury-web / space_live.js (luminous glass depth,
-   specular top rims, radial volumetric blooms, glowing agent orbs, frosted channel prisms,
-   tapered comet light pulses, and refractive trust horizons) to every figure across
-   index.html, architecture.html, and builders.html — in Night, Day, and 390px Mobile. */
+/* Mercury OS — Pure Flat 2D Swiss Architectural Graphics Engine
+   One unified editorial graphic standard across index.html, architecture.html, and builders.html —
+   matching origin.html Figure 1's restrained monochrome + Mercury-blue precision:
+     - Zero 3D shading, zero glossy spheres, zero neon glows, zero MS-Paint clipart icons
+     - Zero nested SaaS cards, zero dashed boxes, zero bubbly pill tags
+     - Zero monospace on diagrams/headers: Mercury Header (Lato 350) all caps for headers & kickers,
+       Geist for all labels, numbers, and body text. */
 (function () {
   'use strict';
 
@@ -11,2686 +13,2047 @@
     window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function isLight() {
+  const SANS = 'Geist, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif';
+  const LABEL = '"Mercury Header", Geist, -apple-system, sans-serif';
+
+  function isLightMode() {
     return document.documentElement.getAttribute('data-mode') === 'light';
   }
 
-  /* ---------- Exact Mercury Optical Color Chemistry (Night + Day) ---------- */
+  /* Strict Monochrome + Single Mercury Blue (+ Surgical Crimson for physical cut/barrier ONLY) */
   function palette() {
-    if (isLight()) {
+    if (isLightMode()) {
       return {
         light: true,
-        bgCenter: '#f6fbfe',
-        bgMid: '#e6f1f8',
-        bgEdge: '#d6e7f2',
-        ring: 'rgba(12, 62, 92, 0.075)',
-        ringBright: 'rgba(255, 255, 255, 0.72)',
-
-        plateTop: 'rgba(255, 255, 255, 0.94)',
-        plateBot: 'rgba(241, 248, 253, 0.84)',
-        plateBorder: 'rgba(12, 56, 82, 0.13)',
-        plateSpec: 'rgba(255, 255, 255, 0.98)',
-        plateShadow: 'rgba(6, 43, 64, 0.09)',
-
-        coreTop: 'rgba(246, 252, 255, 0.98)',
-        coreBot: 'rgba(222, 242, 252, 0.92)',
-        coreBorder: 'rgba(0, 119, 178, 0.44)',
-        coreGlow: 'rgba(0, 134, 198, 0.14)',
-
-        vaultTop: 'rgba(221, 235, 245, 0.56)',
-        vaultBot: 'rgba(209, 227, 240, 0.48)',
-        vaultBorder: 'rgba(12, 56, 82, 0.14)',
-
-        ink: '#071e2b',
-        ink2: '#234254',
-        ink3: '#4f6e82',
-        hair: 'rgba(12, 56, 82, 0.12)',
-
-        cyan: '#0077b2',
-        cyanBright: '#005b8c',
-        cyanGlow: 'rgba(0, 140, 206, 0.34)',
-        cyanSoft: 'rgba(0, 119, 178, 0.10)',
-
-        amber: '#c46c0c',
-        amberBright: '#9a5204',
-        amberGlow: 'rgba(196, 108, 12, 0.28)',
-        amberSoft: 'rgba(196, 108, 12, 0.10)',
-
-        ok: '#0c8260',
-        okBright: '#086348',
-        okGlow: 'rgba(12, 130, 96, 0.28)',
-        okSoft: 'rgba(12, 130, 96, 0.10)',
-
-        coral: '#c93c32',
-        coralBright: '#a42820',
-        coralGlow: 'rgba(201, 60, 50, 0.28)',
-        coralSoft: 'rgba(201, 60, 50, 0.10)',
-
-        iris: '#5558b8',
-        irisBright: '#3f4294',
-        irisGlow: 'rgba(85, 88, 184, 0.22)',
-        irisSoft: 'rgba(85, 88, 184, 0.09)',
-
-        pillBg: 'rgba(255, 255, 255, 0.94)',
-        pillBorder: 'rgba(12, 56, 82, 0.15)',
+        bg: '#fafcfe',
+        surface: '#f1f6fa',
+        surface2: '#ffffff',
+        rule: 'rgba(9, 27, 39, 0.11)',
+        ruleStrong: 'rgba(9, 27, 39, 0.24)',
+        ink: '#091b27',
+        ink2: '#354d5c',
+        ink3: '#556e7e',
+        blue: '#0077b2',
+        blueTint: 'rgba(0, 119, 178, 0.085)',
+        blueTint2: 'rgba(0, 119, 178, 0.16)',
+        blueLine: 'rgba(0, 119, 178, 0.50)',
+        red: '#c53d32',
+        redTint: 'rgba(197, 61, 50, 0.075)',
+        redLine: 'rgba(197, 61, 50, 0.45)',
+        slateTint: 'rgba(9, 27, 39, 0.045)',
+        slateFill: 'rgba(9, 27, 39, 0.10)',
       };
     }
     return {
       light: false,
-      bgCenter: '#092332',
-      bgMid: '#051520',
-      bgEdge: '#030c12',
-      ring: 'rgba(126, 214, 246, 0.085)',
-      ringBright: 'rgba(162, 232, 255, 0.16)',
-
-      plateTop: 'rgba(16, 52, 70, 0.62)',
-      plateBot: 'rgba(6, 24, 35, 0.78)',
-      plateBorder: 'rgba(196, 236, 252, 0.18)',
-      plateSpec: 'rgba(232, 249, 255, 0.34)',
-      plateShadow: 'rgba(0, 0, 0, 0.44)',
-
-      coreTop: 'rgba(18, 76, 104, 0.76)',
-      coreBot: 'rgba(7, 35, 50, 0.88)',
-      coreBorder: 'rgba(110, 224, 255, 0.54)',
-      coreGlow: 'rgba(25, 195, 240, 0.22)',
-
-      vaultTop: 'rgba(3, 13, 20, 0.82)',
-      vaultBot: 'rgba(2, 9, 14, 0.92)',
-      vaultBorder: 'rgba(168, 216, 238, 0.13)',
-
-      ink: '#ebf5fa',
-      ink2: '#b6ccd8',
-      ink3: '#7c99aa',
-      hair: 'rgba(196, 236, 252, 0.11)',
-
-      cyan: '#24c8f2',
-      cyanBright: '#8ceaff',
-      cyanGlow: 'rgba(25, 195, 240, 0.42)',
-      cyanSoft: 'rgba(36, 200, 242, 0.14)',
-
-      amber: '#f0ab48',
-      amberBright: '#ffd796',
-      amberGlow: 'rgba(240, 171, 72, 0.38)',
-      amberSoft: 'rgba(240, 171, 72, 0.14)',
-
-      ok: '#36d39c',
-      okBright: '#85f2ca',
-      okGlow: 'rgba(54, 211, 156, 0.38)',
-      okSoft: 'rgba(54, 211, 156, 0.14)',
-
-      coral: '#f46d62',
-      coralBright: '#ffa49c',
-      coralGlow: 'rgba(244, 109, 98, 0.40)',
-      coralSoft: 'rgba(244, 109, 98, 0.15)',
-
-      iris: '#8f9af6',
-      irisBright: '#c3caff',
-      irisGlow: 'rgba(143, 154, 246, 0.32)',
-      irisSoft: 'rgba(143, 154, 246, 0.13)',
-
-      pillBg: 'rgba(5, 22, 32, 0.92)',
-      pillBorder: 'rgba(196, 236, 252, 0.24)',
+      bg: '#071017',
+      surface: '#0c1922',
+      surface2: '#0f202c',
+      rule: 'rgba(205, 232, 248, 0.11)',
+      ruleStrong: 'rgba(205, 232, 248, 0.24)',
+      ink: '#eaf2f7',
+      ink2: '#9eb3c0',
+      ink3: '#7891a0',
+      blue: '#19c3f0',
+      blueTint: 'rgba(25, 195, 240, 0.10)',
+      blueTint2: 'rgba(25, 195, 240, 0.19)',
+      blueLine: 'rgba(25, 195, 240, 0.54)',
+      red: '#e85d52',
+      redTint: 'rgba(232, 93, 82, 0.10)',
+      redLine: 'rgba(232, 93, 82, 0.50)',
+      slateTint: 'rgba(205, 232, 248, 0.045)',
+      slateFill: 'rgba(205, 232, 248, 0.12)',
     };
-  }
-
-  function toneColors(P, tone) {
-    if (tone === 'amber') return { main: P.amber, bright: P.amberBright, glow: P.amberGlow, soft: P.amberSoft };
-    if (tone === 'ok')    return { main: P.ok,    bright: P.okBright,    glow: P.okGlow,    soft: P.okSoft };
-    if (tone === 'coral') return { main: P.coral, bright: P.coralBright, glow: P.coralGlow, soft: P.coralSoft };
-    if (tone === 'iris')  return { main: P.iris,  bright: P.irisBright,  glow: P.irisGlow,  soft: P.irisSoft };
-    return { main: P.cyan, bright: P.cyanBright, glow: P.cyanGlow, soft: P.cyanSoft };
-  }
-
-  /* ---------- Shared Optical Drawing Helpers ---------- */
-  function drawAtmosphere(ctx, w, h, P, opts) {
-    opts = opts || {};
-    const gx = opts.gx != null ? opts.gx : w * 0.5;
-    const gy = opts.gy != null ? opts.gy : h * 0.46;
-    const gr = opts.gr != null ? opts.gr : Math.max(w, h) * 0.72;
-
-    const bg = ctx.createRadialGradient(gx, gy, 8, gx, gy, gr);
-    bg.addColorStop(0, P.bgCenter);
-    bg.addColorStop(0.54, P.bgMid);
-    bg.addColorStop(1, P.bgEdge);
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-
-    if (opts.ambientTint) {
-      const ag = ctx.createRadialGradient(gx, gy, 4, gx, gy, gr * 0.65);
-      ag.addColorStop(0, opts.ambientTint);
-      ag.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = ag;
-      ctx.fillRect(0, 0, w, h);
-    }
-
-    if (opts.orbitalRings !== false) {
-      ctx.save();
-      const ox = opts.ox != null ? opts.ox : w * 0.5;
-      const oy = opts.oy != null ? opts.oy : h * 0.88;
-      const scales = opts.ringScales || [0.34, 0.56, 0.82];
-      const base = Math.max(w * 0.58, 220);
-      for (let i = 0; i < scales.length; i++) {
-        const rx = base * scales[i];
-        const ry = rx * 0.28;
-        ctx.beginPath();
-        ctx.ellipse(ox, oy, rx, ry, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = P.light
-          ? `rgba(255, 255, 255, ${(0.55 - i * 0.14).toFixed(2)})`
-          : `rgba(128, 214, 246, ${(0.08 - i * 0.02).toFixed(3)})`;
-        ctx.lineWidth = 0.85;
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-  }
-
-  function drawGlassPlate(ctx, x, y, w, h, r, P, opts) {
-    opts = opts || {};
-    const kind = opts.kind || 'plate'; // 'plate' | 'core' | 'vault'
-    const tc = opts.tone ? toneColors(P, opts.tone) : null;
-    const active = Boolean(opts.active);
-    const dim = opts.dim ? opts.dim : 1;
-
-    ctx.save();
-    ctx.globalAlpha = dim;
-
-    // Optional soft elliptical ambient aura behind focal plates (zero rectangular clip edge!)
-    if (kind === 'core' || active || opts.halo) {
-      const auraColor = tc ? tc.glow : P.coreGlow;
-      ctx.save();
-      ctx.translate(x + w * 0.5, y + h * 0.5);
-      ctx.scale(w * 0.58, h * 0.96);
-      const aura = ctx.createRadialGradient(0, 0, 0.12, 0, 0, 1);
-      aura.addColorStop(0, auraColor);
-      aura.addColorStop(0.55, P.light ? 'rgba(0, 134, 198, 0.04)' : 'rgba(25, 195, 240, 0.06)');
-      aura.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = aura;
-      ctx.beginPath();
-      ctx.arc(0, 0, 1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Contact / elevation drop shadow
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
-    if (kind !== 'vault') {
-      ctx.shadowColor = P.plateShadow;
-      ctx.shadowBlur = P.light ? 18 : 24;
-      ctx.shadowOffsetY = P.light ? 6 : 8;
-    }
-
-    const grad = ctx.createLinearGradient(x, y, x + w * 0.15, y + h);
-    if (kind === 'core') {
-      grad.addColorStop(0, P.coreTop);
-      grad.addColorStop(1, P.coreBot);
-    } else if (kind === 'vault') {
-      grad.addColorStop(0, P.vaultTop);
-      grad.addColorStop(1, P.vaultBot);
-    } else {
-      grad.addColorStop(0, P.plateTop);
-      grad.addColorStop(1, P.plateBot);
-    }
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetY = 0;
-
-    // Subtle colored frost wash when toned
-    if (tc && (active || opts.tint)) {
-      ctx.fillStyle = tc.soft;
-      ctx.fill();
-    }
-
-    // Crisp outer rim
-    ctx.strokeStyle = active
-      ? (tc ? tc.main : P.cyan)
-      : kind === 'core'
-        ? P.coreBorder
-        : kind === 'vault'
-          ? P.vaultBorder
-          : (tc && opts.tint ? tc.main : P.plateBorder);
-    ctx.lineWidth = active ? 1.35 : kind === 'core' ? 1.15 : 0.9;
-    ctx.stroke();
-
-    // Specular top-edge bevel highlight (Apple / mercury-web signature!)
-    if (kind !== 'vault') {
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(x + r, y + 0.75);
-      ctx.lineTo(x + w - r, y + 0.75);
-      const spec = ctx.createLinearGradient(x + r, y, x + w - r, y);
-      spec.addColorStop(0, 'rgba(255,255,255,0)');
-      spec.addColorStop(0.28, P.plateSpec);
-      spec.addColorStop(0.72, P.plateSpec);
-      spec.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.strokeStyle = spec;
-      ctx.lineWidth = 1.0;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    ctx.restore();
-  }
-
-  function drawOrb(ctx, x, y, r, P, style, pulsePhase) {
-    style = style || 'cyan';
-    const pulse = REDUCED ? 0.5 : (Math.sin((pulsePhase || 0) * 2.1) * 0.5 + 0.5);
-    ctx.save();
-
-    if (style === 'sleep') {
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = P.light ? 'rgba(255,255,255,0.48)' : 'rgba(6, 22, 32, 0.58)';
-      ctx.fill();
-      ctx.setLineDash([2.4, 2.8]);
-      ctx.strokeStyle = P.light ? 'rgba(36, 72, 94, 0.56)' : 'rgba(130, 184, 204, 0.48)';
-      ctx.lineWidth = 1.15;
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.beginPath();
-      ctx.arc(x, y, Math.max(1.8, r * 0.22), 0, Math.PI * 2);
-      ctx.fillStyle = P.light ? 'rgba(36, 72, 94, 0.52)' : 'rgba(138, 194, 214, 0.56)';
-      ctx.fill();
-      ctx.restore();
-      return;
-    }
-
-    if (style === 'human') {
-      // Exact Hero "Needs you" beacon: dark core, luminous white iris, soft radar wave
-      if (!REDUCED) {
-        const wave = ((pulsePhase || 0) * 0.36) % 1;
-        const wr = r + wave * (r * 1.9);
-        const wa = (1 - wave) * (P.light ? 0.42 : 0.34);
-        ctx.beginPath();
-        ctx.arc(x, y, wr, 0, Math.PI * 2);
-        ctx.strokeStyle = P.light
-          ? `rgba(0, 134, 196, ${wa.toFixed(3)})`
-          : `rgba(216, 248, 255, ${wa.toFixed(3)})`;
-        ctx.lineWidth = 1.05;
-        ctx.stroke();
-      }
-      const haloR = r * (3.2 + pulse * 0.45);
-      const halo = ctx.createRadialGradient(x, y, r * 0.3, x, y, haloR);
-      halo.addColorStop(0, P.light ? 'rgba(18, 182, 228, 0.46)' : 'rgba(180, 244, 255, 0.38)');
-      halo.addColorStop(0.45, P.light ? 'rgba(18, 182, 228, 0.14)' : 'rgba(25, 195, 240, 0.14)');
-      halo.addColorStop(1, 'rgba(25, 195, 240, 0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(x, y, haloR, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = P.light ? '#071e2b' : '#030d14';
-      ctx.fill();
-      ctx.strokeStyle = P.light ? '#0077b2' : '#dcfaff';
-      ctx.lineWidth = 1.65;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(x, y, r * 0.35, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(220, 250, 255, 0.9)';
-      ctx.shadowBlur = 9;
-      ctx.fill();
-      ctx.restore();
-      return;
-    }
-
-    const tc = toneColors(P, style);
-    const haloR = r * (2.6 + pulse * 0.3);
-    const halo = ctx.createRadialGradient(x, y, r * 0.15, x, y, haloR);
-    halo.addColorStop(0, tc.glow);
-    halo.addColorStop(0.5, tc.soft);
-    halo.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(x, y, haloR, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Sculpted sphere body
-    const body = ctx.createRadialGradient(x - r * 0.28, y - r * 0.28, r * 0.08, x, y, r);
-    if (P.light) {
-      body.addColorStop(0, tc.bright);
-      body.addColorStop(0.65, tc.main);
-      body.addColorStop(1, tc.main);
-    } else {
-      body.addColorStop(0, tc.bright);
-      body.addColorStop(0.58, tc.main);
-      body.addColorStop(1, 'rgba(6, 26, 38, 0.9)');
-    }
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = body;
-    ctx.fill();
-    ctx.strokeStyle = P.light ? 'rgba(255,255,255,0.85)' : tc.bright;
-    ctx.lineWidth = 1.05;
-    ctx.stroke();
-
-    // Tiny crisp specular dot
-    ctx.beginPath();
-    ctx.arc(x - r * 0.26, y - r * 0.28, Math.max(1.4, r * 0.22), 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function drawChannelTile(ctx, cx, cy, size, P, active) {
-    const r = size * 0.28;
-    ctx.save();
-    if (active) {
-      const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, size * 1.45);
-      glow.addColorStop(0, P.cyanGlow);
-      glow.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(cx, cy, size * 1.45, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.beginPath();
-    ctx.roundRect(cx - size / 2, cy - size / 2, size, size, r);
-    const g = ctx.createLinearGradient(cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2);
-    if (P.light) {
-      g.addColorStop(0, 'rgba(255,255,255,0.92)');
-      g.addColorStop(1, 'rgba(225,241,250,0.74)');
-    } else {
-      g.addColorStop(0, 'rgba(18, 64, 86, 0.72)');
-      g.addColorStop(1, 'rgba(8, 30, 44, 0.84)');
-    }
-    ctx.fillStyle = g;
-    ctx.shadowColor = P.plateShadow;
-    ctx.shadowBlur = 12;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = active ? P.cyan : P.plateBorder;
-    ctx.lineWidth = active ? 1.25 : 1.0;
-    ctx.stroke();
-
-    // Subtle crisp '#' monogram inside the prism
-    ctx.font = `500 ${Math.round(size * 0.44)}px "Geist Mono", monospace`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = active ? P.cyanBright : P.ink2;
-    ctx.fillText('#', cx, cy + 0.5);
-    ctx.restore();
-  }
-
-  function evalCubic(p0, p1, p2, p3, t) {
-    const u = 1 - t;
-    return {
-      x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
-      y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
-    };
-  }
-
-  function drawBeam(ctx, p0, p1, p2, p3, P, opts) {
-    opts = opts || {};
-    const tc = toneColors(P, opts.tone || 'cyan');
-    const alpha = opts.alpha != null ? opts.alpha : 1;
-    const width = opts.width != null ? opts.width : 1.4;
-    const dimmed = Boolean(opts.dimmed);
-
-    ctx.save();
-    // Outer whisper glow
-    if (!dimmed && opts.glow !== false) {
-      ctx.beginPath();
-      ctx.moveTo(p0.x, p0.y);
-      ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
-      ctx.strokeStyle = tc.glow;
-      ctx.globalAlpha = 0.34 * alpha;
-      ctx.lineWidth = width * 3.4;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-    }
-
-    // Core crisp filament
-    ctx.beginPath();
-    ctx.moveTo(p0.x, p0.y);
-    ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
-    ctx.strokeStyle = dimmed
-      ? (P.light ? 'rgba(18, 60, 86, 0.16)' : 'rgba(130, 198, 226, 0.16)')
-      : tc.main;
-    ctx.globalAlpha = dimmed ? 1 : 0.78 * alpha;
-    ctx.lineWidth = dimmed ? 0.9 : width;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-
-    // Optional traveling comet light spark
-    if (!dimmed && typeof opts.pulse === 'number') {
-      const u = ((opts.pulse % 1) + 1) % 1;
-      const head = evalCubic(p0, p1, p2, p3, u);
-      const tail = evalCubic(p0, p1, p2, p3, Math.max(0, u - 0.18));
-      const tg = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
-      tg.addColorStop(0, 'rgba(0,0,0,0)');
-      tg.addColorStop(1, P.light ? tc.main : tc.bright);
-      ctx.globalAlpha = 0.95 * alpha;
-      ctx.beginPath();
-      ctx.moveTo(tail.x, tail.y);
-      ctx.lineTo(head.x, head.y);
-      ctx.strokeStyle = tg;
-      ctx.lineWidth = width + 0.9;
-      ctx.stroke();
-
-      const sg = ctx.createRadialGradient(head.x, head.y, 0.4, head.x, head.y, 9);
-      sg.addColorStop(0, P.light ? tc.main : '#ffffff');
-      sg.addColorStop(0.45, tc.glow);
-      sg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = sg;
-      ctx.beginPath();
-      ctx.arc(head.x, head.y, 9, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(head.x, head.y, 2.2, 0, Math.PI * 2);
-      ctx.fillStyle = P.light ? tc.bright : '#ffffff';
-      ctx.fill();
-    }
-
-    ctx.restore();
-  }
-
-  function drawTrustHorizon(ctx, x1, x2, y, P, label, tone) {
-    const tc = toneColors(P, tone || 'coral');
-    ctx.save();
-    // Soft volumetric vertical band
-    const band = ctx.createLinearGradient(0, y - 14, 0, y + 14);
-    band.addColorStop(0, 'rgba(0,0,0,0)');
-    band.addColorStop(0.5, tc.soft);
-    band.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = band;
-    ctx.fillRect(x1, y - 14, x2 - x1, 28);
-
-    // Tapered razor horizon line
-    const lineG = ctx.createLinearGradient(x1, y, x2, y);
-    lineG.addColorStop(0, 'rgba(0,0,0,0)');
-    lineG.addColorStop(0.12, tc.main);
-    lineG.addColorStop(0.5, tc.bright);
-    lineG.addColorStop(0.88, tc.main);
-    lineG.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.beginPath();
-    ctx.moveTo(x1, y);
-    ctx.lineTo(x2, y);
-    ctx.strokeStyle = lineG;
-    ctx.lineWidth = 1.25;
-    ctx.stroke();
-
-    if (label) {
-      drawMicroPill(ctx, (x1 + x2) * 0.5, y, label, P, tone || 'coral', true);
-    }
-    ctx.restore();
-  }
-
-  function drawMicroPill(ctx, cx, cy, text, P, tone, upper) {
-    ctx.save();
-    const tc = tone ? toneColors(P, tone) : null;
-    ctx.font = upper
-      ? '500 9px "Geist Mono", monospace'
-      : '500 10.2px "Geist Mono", monospace';
-    const label = upper ? text.toUpperCase() : text;
-    const tw = ctx.measureText(label).width;
-    const pw = tw + 18;
-    const ph = upper ? 19 : 21;
-    const x = cx - pw / 2;
-    const y = cy - ph / 2;
-
-    ctx.beginPath();
-    ctx.roundRect(x, y, pw, ph, ph / 2);
-    ctx.fillStyle = P.pillBg;
-    ctx.shadowColor = P.plateShadow;
-    ctx.shadowBlur = 10;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    if (tc) {
-      ctx.fillStyle = tc.soft;
-      ctx.fill();
-    }
-    ctx.strokeStyle = tc ? tc.main : P.pillBorder;
-    ctx.lineWidth = 0.9;
-    ctx.stroke();
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = tc ? (P.light ? tc.bright : tc.bright) : P.ink2;
-    ctx.fillText(label, cx, cy + 0.5);
-    ctx.restore();
-    return { x, y, w: pw, h: ph };
   }
 
   function fitText(ctx, text, maxW) {
-    if (ctx.measureText(text).width <= maxW) return text;
-    let lo = 0;
-    let hi = text.length;
-    while (lo < hi) {
-      const mid = (lo + hi + 1) >> 1;
-      if (ctx.measureText(text.slice(0, mid) + '…').width <= maxW) lo = mid;
-      else hi = mid - 1;
+    if (!text || ctx.measureText(text).width <= maxW) return text;
+    let s = String(text);
+    while (s.length > 2 && ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+    return s + '…';
+  }
+
+  /* Cross-browser tracked Lato 350 ("Mercury Header") all-caps editorial label */
+  function measureTracked(ctx, text, track) {
+    const chars = Array.from(text);
+    let w = 0;
+    for (let i = 0; i < chars.length; i++) {
+      w += ctx.measureText(chars[i]).width;
+      if (i < chars.length - 1) w += track;
     }
-    return text.slice(0, Math.max(1, lo)) + '…';
+    return w;
   }
 
-  /* ---------- Managed Canvas Mount (Retina DPR + Theme + Viewport-only RAF) ---------- */
-  const mounted = new Set();
+  function drawLatoLabel(ctx, text, x, y, opts) {
+    const o = opts || {};
+    const size = o.size || 10.5;
+    const track = o.track != null ? o.track : size * 0.13;
+    const align = o.align || 'left';
+    const str = String(text).toUpperCase();
+    ctx.save();
+    ctx.font = '350 ' + size + 'px ' + LABEL;
+    ctx.fillStyle = o.color || '#7a909f';
+    ctx.textAlign = 'left';
 
-  const themeObserver =
-    typeof MutationObserver !== 'undefined'
-      ? new MutationObserver(() => {
-          mounted.forEach((m) => m.drawNow());
-        })
-      : null;
+    let effTrack = track;
+    let totalW = measureTracked(ctx, str, effTrack);
+    if (o.maxW && totalW > o.maxW && totalW > 0) {
+      const ratio = o.maxW / totalW;
+      if (ratio >= 0.78) {
+        effTrack = Math.max(0.2, track * ratio);
+        totalW = measureTracked(ctx, str, effTrack);
+      } else {
+        ctx.textAlign = align;
+        ctx.fillText(str, x, y, o.maxW);
+        ctx.restore();
+        return;
+      }
+    }
 
-  if (themeObserver && typeof document !== 'undefined') {
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-mode'],
-    });
+    let cx = align === 'center' ? x - totalW * 0.5 : align === 'right' ? x - totalW : x;
+    const chars = Array.from(str);
+    for (let i = 0; i < chars.length; i++) {
+      ctx.fillText(chars[i], cx, y);
+      cx += ctx.measureText(chars[i]).width + effTrack;
+    }
+    ctx.restore();
   }
 
+  function bezPt(p0, p1, p2, p3, u) {
+    const m = 1 - u;
+    return [
+      m * m * m * p0[0] + 3 * m * m * u * p1[0] + 3 * m * u * u * p2[0] + u * u * u * p3[0],
+      m * m * m * p0[1] + 3 * m * m * u * p1[1] + 3 * m * u * u * p2[1] + u * u * u * p3[1],
+    ];
+  }
+
+  function clearFlat(ctx, w, h, P) {
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  /* Pure Flat 2D Dot (NO 3D shading, NO radial marble gradient, NO glow!) */
+  function flatDot(ctx, x, y, r, fill, ringColor) {
+    ctx.save();
+    if (ringColor) {
+      ctx.beginPath();
+      ctx.arc(x, y, r + 4.5, 0, Math.PI * 2);
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function hollowDot(ctx, x, y, r, stroke, bg) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function arrowHead(ctx, x, y, angle, size, fill) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-size, -size * 0.52);
+    ctx.lineTo(-size, size * 0.52);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* Crisp Flat Hairline Curve with optional tiny solid flat moving marker */
+  function flatCurve(ctx, p0, p1, p2, p3, stroke, opts) {
+    const o = opts || {};
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(p0[0], p0[1]);
+    ctx.bezierCurveTo(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]);
+    if (o.dashed) ctx.setLineDash([3, 4]);
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = o.width || 1.25;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (typeof o.tick === 'number' && !REDUCED) {
+      const u = ((o.tick % 1) + 1) % 1;
+      const pt = bezPt(p0, p1, p2, p3, u);
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = o.tickColor || stroke;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ---------- Retina Canvas Mount Engine ---------- */
   function mountCanvas(canvas, drawFn, opts) {
-    opts = opts || {};
     if (!canvas) return null;
-    if (canvas._mercuryOptical && canvas._mercuryOptical.destroy) {
-      canvas._mercuryOptical.destroy();
-    }
-
-    let cssW = 400;
-    let cssH = typeof opts.height === 'function' ? opts.height(cssW) : (opts.height || 184);
+    const o = opts || {};
+    let rafId = 0;
     let visible = true;
-    let rafId = null;
-    let destroyed = false;
-    const animate = opts.animate !== false && !REDUCED;
-    const t0 = performance.now();
+    let width = 0;
+    let height = 0;
+    const startMs = performance.now();
 
     function measure() {
       const parent = canvas.parentElement;
-      const rect = canvas.getBoundingClientRect();
-      let w = rect && rect.width > 40 ? Math.floor(rect.width) : 0;
-      if (!w && parent) {
-        const cs = getComputedStyle(parent);
-        w = Math.floor(parent.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
-      }
-      cssW = Math.max(240, w || 400);
-      cssH = typeof opts.height === 'function' ? opts.height(cssW) : (opts.height || 184);
+      const w = Math.max(240, Math.floor((parent && parent.clientWidth) || canvas.clientWidth || 640));
+      const h = typeof o.height === 'function' ? o.height(w) : o.height || 300;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
-        canvas.width = Math.round(cssW * dpr);
-        canvas.height = Math.round(cssH * dpr);
-        canvas.style.height = cssH + 'px';
+      if (w !== width || h !== height || canvas.width !== Math.round(w * dpr)) {
+        width = w;
+        height = h;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
       }
-    }
-
-    function renderFrame(ts) {
-      if (destroyed) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, cssW, cssH);
-      const t = animate ? Math.max(0, (ts - t0) / 1000) : (opts.staticTime || 1.35);
-      drawFn(ctx, cssW, cssH, palette(), t);
-    }
-
-    function tick(ts) {
-      if (destroyed || !visible) {
-        rafId = null;
-        return;
-      }
-      renderFrame(ts);
-      rafId = requestAnimationFrame(tick);
-    }
-
-    function start() {
-      if (!animate) {
-        renderFrame(performance.now());
-        return;
-      }
-      if (!rafId && visible && !destroyed) {
-        rafId = requestAnimationFrame(tick);
-      }
+      return dpr;
     }
 
     function drawNow() {
-      if (destroyed) return;
-      measure();
-      renderFrame(performance.now());
+      const dpr = measure();
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+      const t = REDUCED ? 0 : (performance.now() - startMs) * 0.001;
+      drawFn(ctx, width, height, palette(), t);
+      ctx.restore();
     }
 
-    const ro =
-      typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(() => {
-            measure();
-            renderFrame(performance.now());
-          })
-        : null;
-    if (ro && canvas.parentElement) ro.observe(canvas.parentElement);
-
-    const io =
-      typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(
-            (entries) => {
-              visible = Boolean(entries[0] && entries[0].isIntersecting);
-              if (visible) start();
-              else if (rafId) {
-                cancelAnimationFrame(rafId);
-                rafId = null;
-              }
-            },
-            { threshold: 0.02 }
-          )
-        : null;
-    if (io) io.observe(canvas);
-
-    const handle = {
-      drawNow,
-      getSize: () => ({ w: cssW, h: cssH }),
-      destroy() {
-        destroyed = true;
-        if (rafId) cancelAnimationFrame(rafId);
-        if (ro) ro.disconnect();
-        if (io) io.disconnect();
-        mounted.delete(handle);
-      },
-    };
-    canvas._mercuryOptical = handle;
-    mounted.add(handle);
-
-    measure();
-    start();
-    return handle;
-  }
-
-  /* ============================================================================
-     1. INDEX.HTML ACT 2 — SIX LUXURY OPTICAL PRIMITIVE PLATES
-     ============================================================================ */
-
-  // 01 · Scope — Concentric Tilted Optical Horizon Lenses + Living Peer Orbs
-  function drawPrimitiveScope(ctx, w, h, P, t, state) {
-    const scope = state.scope || 'mine'; // 'space' | 'channel' | 'mine'
-    const cx = w * 0.5;
-    const cy = h * 0.54;
-    const rxOuter = Math.min(w * 0.43, 182);
-    const ryOuter = Math.min(h * 0.34, 64);
-
-    drawAtmosphere(ctx, w, h, P, { gx: cx, gy: cy, gr: w * 0.65, orbitalRings: false });
-
-    const rings = [
-      { key: 'space',   s: 1.0,  label: 'Space',       sub: 'everyone here' },
-      { key: 'channel', s: 0.68, label: '-c #kitchen', sub: 'room members' },
-      { key: 'mine',    s: 0.35, label: '--mine',      sub: 'only you' },
-    ];
-
-    // Soft bloom on the active ring
-    const activeRing = rings.find((r) => r.key === scope) || rings[2];
-    const bloomR = rxOuter * activeRing.s * 1.15;
-    const bloom = ctx.createRadialGradient(cx, cy, 4, cx, cy, bloomR);
-    bloom.addColorStop(0, P.cyanGlow);
-    bloom.addColorStop(0.55, P.cyanSoft);
-    bloom.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = bloom;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, bloomR, bloomR * 0.44, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Draw nested optical glass ellipses from outer to inner
-    rings.forEach((rg) => {
-      const rx = rxOuter * rg.s;
-      const ry = ryOuter * rg.s;
-      const isAct = rg.key === scope;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-      const fillG = ctx.createLinearGradient(cx, cy - ry, cx, cy + ry);
-      if (isAct) {
-        fillG.addColorStop(0, P.light ? 'rgba(0, 140, 206, 0.20)' : 'rgba(36, 200, 242, 0.22)');
-        fillG.addColorStop(1, P.light ? 'rgba(255, 255, 255, 0.66)' : 'rgba(8, 34, 48, 0.38)');
-      } else {
-        fillG.addColorStop(0, P.light ? 'rgba(255, 255, 255, 0.56)' : 'rgba(14, 46, 62, 0.26)');
-        fillG.addColorStop(1, P.light ? 'rgba(232, 244, 251, 0.36)' : 'rgba(5, 18, 28, 0.34)');
+    function tick() {
+      if (!visible || document.hidden) {
+        rafId = 0;
+        return;
       }
-      ctx.fillStyle = fillG;
-      ctx.fill();
+      drawNow();
+      if (o.animate && !REDUCED) rafId = requestAnimationFrame(tick);
+      else rafId = 0;
+    }
 
-      ctx.strokeStyle = isAct ? P.cyan : (P.light ? 'rgba(12, 56, 82, 0.20)' : P.plateBorder);
-      ctx.lineWidth = isAct ? 1.65 : 0.95;
-      ctx.stroke();
+    function kick() {
+      if (!rafId && visible && !document.hidden) {
+        if (o.animate && !REDUCED) rafId = requestAnimationFrame(tick);
+        else drawNow();
+      }
+    }
 
-      // Delicate upper specular rim arc
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        drawNow();
+        kick();
+      }).observe(canvas.parentElement || canvas);
+    }
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      new IntersectionObserver(
+        (entries) => {
+          visible = entries[0] && entries[0].isIntersecting;
+          if (visible) kick();
+        },
+        { rootMargin: '120px' }
+      ).observe(canvas);
+    }
+
+    new MutationObserver(() => drawNow()).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-mode'],
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && visible) kick();
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => drawNow());
+    }
+
+    drawNow();
+    kick();
+    return { drawNow };
+  }
+
+  /* ========================================================================
+     1. SIX BUILDING BLOCKS (index.html — Pure Flat 2D Swiss Graphic Plates)
+     ======================================================================== */
+
+  /* 01 SCOPE — True Circular Nested Zones + Swiss Hairline Index */
+  function drawPrimitiveScope(ctx, w, h, P, t, state) {
+    clearFlat(ctx, w, h, P);
+    const active = (state && state.scope) || 'mine';
+    const compact = w < 430;
+    const cx = compact ? w * 0.36 : w * 0.34;
+    const cy = h * 0.50;
+    const R = Math.min(compact ? w * 0.28 : w * 0.24, h * 0.37, 114);
+
+    const zones = [
+      { key: 'space',   r: R,        title: 'Space',    sub: 'Everyone here',          ly: cy - R * 0.66 },
+      { key: 'channel', r: R * 0.66, title: '#kitchen', sub: 'Channel members only',   ly: cy },
+      { key: 'mine',    r: R * 0.33, title: '--mine',   sub: 'Private across sleeps',  ly: cy + R * 0.66 },
+    ];
+
+    zones.forEach((z) => {
+      const on = active === z.key;
+      ctx.save();
       ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, 0, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.strokeStyle = isAct ? (P.light ? '#ffffff' : P.cyanBright) : P.plateSpec;
-      ctx.globalAlpha = isAct ? 0.88 : 0.35;
-      ctx.lineWidth = 1.0;
+      ctx.arc(cx, cy, z.r, 0, Math.PI * 2);
+      ctx.fillStyle = on ? P.blueTint : P.bg;
+      ctx.fill();
+      ctx.strokeStyle = on ? P.blue : P.ruleStrong;
+      ctx.lineWidth = on ? 1.6 : 1;
       ctx.stroke();
       ctx.restore();
     });
 
-    // Floating luminous peers on the rings (shows EXACTLY who sees what!)
     const peers = [
-      { ang: -0.45, ring: 0.84, minScope: 'space',   r: 4.6 },
-      { ang: 2.55,  ring: 0.86, minScope: 'space',   r: 4.6 },
-      { ang: 0.38,  ring: 0.52, minScope: 'channel', r: 5.0 },
-      { ang: -2.42, ring: 0.53, minScope: 'channel', r: 5.0 },
-      { ang: 1.55,  ring: 0.50, minScope: 'channel', r: 4.6 },
+      { zone: 'space',   a: -2.4, d: 0.84 },
+      { zone: 'space',   a:  2.3, d: 0.83 },
+      { zone: 'channel', a: -1.9, d: 0.50 },
+      { zone: 'channel', a:  1.8, d: 0.50 },
     ];
-    peers.forEach((pr, idx) => {
-      const lit =
-        scope === 'space' ||
-        (scope === 'channel' && pr.minScope === 'channel');
-      const px = cx + Math.cos(pr.ang) * rxOuter * pr.ring;
-      const py = cy + Math.sin(pr.ang) * ryOuter * pr.ring;
-      drawOrb(ctx, px, py, pr.r, P, lit ? 'cyan' : 'sleep', t + idx * 0.7);
+    peers.forEach((pr) => {
+      const lit = active === 'space' || (active === 'channel' && pr.zone === 'channel');
+      const px = cx + Math.cos(pr.a) * R * pr.d;
+      const py = cy + Math.sin(pr.a) * R * pr.d;
+      if (lit) flatDot(ctx, px, py, 3.2, P.ink2);
+      else hollowDot(ctx, px, py, 3, P.ruleStrong, P.bg);
     });
 
-    // Center "You" beacon inside --mine
-    drawOrb(ctx, cx, cy, 8.2, P, scope === 'mine' ? 'human' : 'cyan', t);
+    flatDot(ctx, cx, cy, 4.5, P.blue);
 
-    // Floating clean editorial callouts (never cramped inside boxes!)
-    const callouts = [
-      { key: 'space',   x: 18,      y: 21,      align: 'left',   text: 'Space · everyone here' },
-      { key: 'channel', x: w - 18,  y: 21,      align: 'right',  text: '-c #kitchen · room' },
-      { key: 'mine',    x: cx,      y: h - 15,  align: 'center', text: '--mine · private · survives sleep' },
-    ];
-    callouts.forEach((c) => {
-      const isAct = c.key === scope;
+    const labelX = cx + R + (compact ? 24 : 44);
+    const maxW = w - labelX - 16;
+
+    zones.forEach((z) => {
+      const on = active === z.key;
+      const dy = Math.max(-z.r * 0.88, Math.min(z.r * 0.88, z.ly - cy));
+      const ax = cx + Math.sqrt(Math.max(0, z.r * z.r - dy * dy));
+      const ay = cy + dy;
+
       ctx.save();
-      ctx.font = isAct ? '600 10.6px "Geist Mono", monospace' : '400 10.1px "Geist Mono", monospace';
-      ctx.textAlign = c.align;
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = isAct ? P.cyanBright : P.ink3;
-      ctx.fillText(c.text, c.x, c.y);
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(labelX - 14, z.ly);
+      ctx.lineTo(labelX - 8, z.ly);
+      ctx.strokeStyle = on ? P.blue : P.rule;
+      ctx.lineWidth = on ? 1.3 : 1;
+      ctx.stroke();
+
+      flatDot(ctx, ax, ay, on ? 2.6 : 2, on ? P.blue : P.ink3);
+
+      ctx.textAlign = 'left';
+      ctx.font = (on ? '600' : '500') + ' 14px ' + SANS;
+      ctx.fillStyle = on ? P.ink : P.ink3;
+      ctx.fillText(z.title, labelX, z.ly - 2);
+
+      ctx.font = '400 11.5px ' + SANS;
+      ctx.fillStyle = on ? P.blue : P.ink3;
+      ctx.fillText(fitText(ctx, z.sub, maxW), labelX, z.ly + 14);
       ctx.restore();
     });
   }
 
-  // 02 · Message & Files — Hero-Matched Optical Routing Constellation
+  /* 02 MESSAGE — Pure Flat 2D Routing Diagram */
   function drawPrimitiveMessage(ctx, w, h, P, t, state) {
-    const amb = state.msgMode !== 'active';
-    const narrow = w < 380;
-    drawAtmosphere(ctx, w, h, P, { gx: w * 0.44, gy: h * 0.5, gr: w * 0.65 });
+    clearFlat(ctx, w, h, P);
+    const ambient = !!(state && state.msgMode === 'ambient');
 
-    const sx = w * 0.14;
-    const sy = h * 0.46;
-    const chx = w * 0.42;
-    const chy = h * 0.46;
-    const rx = w * (narrow ? 0.68 : 0.72);
+    const leftX = w * 0.14;
+    const hubX = w * 0.40;
+    const rightX = w * 0.69;
+    const midY = h * 0.50;
+
     const peers = [
-      { name: 'Codex',    y: h * 0.21, awake: true,  phase: 0.0 },
-      { name: 'Gemini',   y: h * 0.49, awake: !amb,  phase: 0.34 },
-      { name: 'OpenCode', y: h * 0.77, awake: !amb,  phase: 0.67 },
+      { name: 'Codex',    y: h * 0.24, awake: true },
+      { name: 'Gemini',   y: h * 0.50, awake: !ambient },
+      { name: 'OpenCode', y: h * 0.76, awake: !ambient },
     ];
 
-    // Sender -> Channel filament
-    drawBeam(
-      ctx,
-      { x: sx + 12, y: sy },
-      { x: (sx + chx) * 0.5, y: sy },
-      { x: (sx + chx) * 0.5, y: chy },
-      { x: chx - 17, y: chy },
-      P,
-      { tone: 'cyan', width: 1.7, pulse: REDUCED ? 0.55 : (t * 0.55) % 1 }
-    );
-
-    // Channel -> Peers curved light arcs
-    peers.forEach((pr) => {
-      const p0 = { x: chx + 17, y: chy };
-      const p1 = { x: chx + (rx - chx) * 0.48, y: chy };
-      const p2 = { x: chx + (rx - chx) * 0.52, y: pr.y };
-      const p3 = { x: rx - 12, y: pr.y };
-      drawBeam(ctx, p0, p1, p2, p3, P, {
-        tone: 'cyan',
-        width: pr.awake ? 1.7 : 0.9,
-        dimmed: !pr.awake,
-        pulse: pr.awake ? (REDUCED ? 0.62 : (t * 0.52 + pr.phase) % 1) : undefined,
-      });
+    flatCurve(ctx, [leftX + 10, midY], [hubX - 30, midY], [hubX - 30, midY], [hubX - 18, midY], P.blue, {
+      width: 1.5,
+      tick: (t * 0.42) % 1,
+      tickColor: P.blue,
     });
 
-    // Sender orb: Claude
-    drawOrb(ctx, sx, sy, 10.5, P, 'cyan', t);
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.font = '550 12px Geist, system-ui, sans-serif';
-    ctx.fillStyle = P.ink;
-    ctx.fillText('Claude', sx, sy + 24);
-    ctx.font = '400 9.5px "Geist Mono", monospace';
-    ctx.fillStyle = P.cyanBright;
-    ctx.fillText('send #ops', sx, sy + 38);
-    ctx.restore();
-
-    // Channel frosted glass prism (#ops)
-    drawChannelTile(ctx, chx, chy, 30, P, true);
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.font = '500 10.5px "Geist Mono", monospace';
-    ctx.fillStyle = P.ink;
-    ctx.fillText('#ops', chx, chy + 28);
-    ctx.font = '400 9.4px "Geist Mono", monospace';
-    ctx.fillStyle = P.ink3;
-    ctx.fillText(narrow ? (amb ? 'ambient' : 'active') : (amb ? 'ambient · quiet room' : 'active · wakes all'), chx, chy + 42);
-    ctx.restore();
-
-    // Receiver orbs + crisp side labels
     peers.forEach((pr, idx) => {
-      drawOrb(ctx, rx, pr.y, pr.awake ? 9.2 : 7.2, P, pr.awake ? 'cyan' : 'sleep', t + idx * 0.9);
+      const span = rightX - hubX;
+      flatCurve(
+        ctx,
+        [hubX + 18, midY],
+        [hubX + span * 0.48, midY],
+        [hubX + span * 0.52, pr.y],
+        [rightX - 12, pr.y],
+        pr.awake ? P.blue : P.rule,
+        {
+          width: pr.awake ? 1.5 : 1,
+          tick: pr.awake ? (t * 0.42 + 0.34 + idx * 0.14) % 1 : undefined,
+          tickColor: P.blue,
+        }
+      );
+      if (pr.awake) arrowHead(ctx, rightX - 9, pr.y, 0, 5.5, P.blue);
+    });
+
+    flatDot(ctx, leftX, midY, 5, P.ink, P.ruleStrong);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '500 13px ' + SANS;
+    ctx.fillStyle = P.ink;
+    ctx.fillText('Claude', leftX, midY + 26);
+    ctx.font = '400 11px ' + SANS;
+    ctx.fillStyle = P.ink3;
+    ctx.fillText('sender', leftX, midY + 42);
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = P.bg;
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(hubX - 16, midY - 16, 32, 32);
+    ctx.strokeRect(hubX - 16, midY - 16, 32, 32);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '500 15px ' + SANS;
+    ctx.fillStyle = P.blue;
+    ctx.fillText('#', hubX, midY + 0.5);
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '500 12px ' + SANS;
+    ctx.fillStyle = P.ink;
+    ctx.fillText('#ops', hubX, midY + 32);
+    ctx.font = '400 10.8px ' + SANS;
+    ctx.fillStyle = P.ink3;
+    ctx.fillText(ambient ? 'quiet channel' : 'active channel', hubX, midY + 47);
+    ctx.restore();
+
+    peers.forEach((pr) => {
+      if (pr.awake) flatDot(ctx, rightX, pr.y, 5, P.blue, P.blueLine);
+      else hollowDot(ctx, rightX, pr.y, 4.5, P.ruleStrong, P.bg);
+
       ctx.save();
       ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.font = pr.awake ? '550 11.8px Geist, system-ui, sans-serif' : '450 11.4px Geist, system-ui, sans-serif';
+      ctx.font = (pr.awake ? '600' : '400') + ' 13px ' + SANS;
       ctx.fillStyle = pr.awake ? P.ink : P.ink3;
-      ctx.fillText(pr.name, rx + 15, pr.y - 6);
-
-      ctx.font = '500 9.4px "Geist Mono", monospace';
-      ctx.fillStyle = pr.awake ? P.cyanBright : P.ink3;
-      ctx.fillText(pr.awake ? 'Woken' : 'Asleep · $0', rx + 15, pr.y + 8);
+      ctx.fillText(pr.name, rightX + 18, pr.y - 2);
+      ctx.font = '400 11.2px ' + SANS;
+      ctx.fillStyle = pr.awake ? P.blue : P.ink3;
+      ctx.fillText(pr.awake ? 'woken' : 'asleep · $0', rightX + 18, pr.y + 14);
       ctx.restore();
     });
   }
 
-  // 03 · Record — Precision Revision Dial & Atomic Compare-and-Set Deflection
+  /* 03 RECORD — Pure Swiss Flat Compare-and-Set Ledger */
   function drawPrimitiveRecord(ctx, w, h, P, t, state) {
-    const aWin = state.casWinner !== 'buyer';
+    clearFlat(ctx, w, h, P);
+    const bakerWins = !state || state.casWinner !== 'buyer';
     const cx = w * 0.5;
-    const cy = h * 0.50;
-    const dialR = Math.min(w * 0.145, h * 0.36, 56);
+    const cy = h * 0.48;
+    const boxW = 136;
+    const boxH = 100;
+
     const lx = w * 0.14;
     const rx = w * 0.86;
+    const winX = bakerWins ? lx : rx;
+    const loseX = bakerWins ? rx : lx;
+    const winDir = bakerWins ? 1 : -1;
+    const loseDir = -winDir;
 
-    drawAtmosphere(ctx, w, h, P, { gx: cx, gy: cy, gr: w * 0.58 });
+    const wEnd = cx - winDir * (boxW / 2 + 6);
+    flatCurve(ctx, [winX + winDir * 10, cy], [(winX + wEnd) * 0.5, cy], [(winX + wEnd) * 0.5, cy], [wEnd, cy], P.blue, {
+      width: 1.5,
+      tick: (t * 0.46) % 1,
+      tickColor: P.blue,
+    });
+    arrowHead(ctx, wEnd + winDir * 2, cy, winDir > 0 ? 0 : Math.PI, 6, P.blue);
 
-    // Left (Baker) beam -> dial
-    const lEnd = aWin ? cx - dialR - 2 : cx - dialR - 14;
-    drawBeam(
-      ctx,
-      { x: lx + 12, y: cy },
-      { x: (lx + lEnd) * 0.5, y: cy },
-      { x: (lx + lEnd) * 0.5, y: cy },
-      { x: lEnd, y: cy },
-      P,
-      { tone: aWin ? 'ok' : 'coral', width: 1.75, pulse: REDUCED ? 0.65 : (t * 0.5) % 1 }
-    );
-    // Deflection glint on loser side
-    if (!aWin) {
-      drawBeam(
-        ctx,
-        { x: lEnd, y: cy },
-        { x: lEnd - 12, y: cy - 16 },
-        { x: lEnd - 22, y: cy - 26 },
-        { x: lEnd - 30, y: cy - 30 },
-        P,
-        { tone: 'coral', width: 1.15, alpha: 0.72, glow: false }
-      );
-      drawBeam(
-        ctx,
-        { x: lEnd, y: cy },
-        { x: lEnd - 12, y: cy + 16 },
-        { x: lEnd - 22, y: cy + 26 },
-        { x: lEnd - 30, y: cy + 30 },
-        P,
-        { tone: 'coral', width: 1.15, alpha: 0.72, glow: false }
-      );
-    }
-
-    // Right (Buyer) beam -> dial
-    const rEnd = !aWin ? cx + dialR + 2 : cx + dialR + 14;
-    drawBeam(
-      ctx,
-      { x: rx - 12, y: cy },
-      { x: (rx + rEnd) * 0.5, y: cy },
-      { x: (rx + rEnd) * 0.5, y: cy },
-      { x: rEnd, y: cy },
-      P,
-      { tone: !aWin ? 'ok' : 'coral', width: 1.75, pulse: REDUCED ? 0.65 : (t * 0.5 + 0.35) % 1 }
-    );
-    if (aWin) {
-      drawBeam(
-        ctx,
-        { x: rEnd, y: cy },
-        { x: rEnd + 12, y: cy - 16 },
-        { x: rEnd + 22, y: cy - 26 },
-        { x: rEnd + 30, y: cy - 30 },
-        P,
-        { tone: 'coral', width: 1.15, alpha: 0.72, glow: false }
-      );
-      drawBeam(
-        ctx,
-        { x: rEnd, y: cy },
-        { x: rEnd + 12, y: cy + 16 },
-        { x: rEnd + 22, y: cy + 26 },
-        { x: rEnd + 30, y: cy + 30 },
-        P,
-        { tone: 'coral', width: 1.15, alpha: 0.72, glow: false }
-      );
-    }
-
-    // Central Precision Revision Crystal (luxury watch bezel aesthetic!)
+    const stopX = cx - loseDir * (boxW / 2 + 16);
+    flatCurve(ctx, [loseX + loseDir * 10, cy], [(loseX + stopX) * 0.5, cy], [(loseX + stopX) * 0.5, cy], [stopX, cy], P.red, {
+      width: 1.25,
+    });
     ctx.save();
-    // Soft radial aura
-    const aura = ctx.createRadialGradient(cx, cy, dialR * 0.3, cx, cy, dialR * 1.9);
-    aura.addColorStop(0, P.cyanGlow);
-    aura.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = aura;
+    ctx.strokeStyle = P.red;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(cx, cy, dialR * 1.9, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Precision outer tick bezel (24 micro-ticks)
-    for (let i = 0; i < 24; i++) {
-      const ang = (i / 24) * Math.PI * 2 - Math.PI / 2;
-      const major = i % 6 === 0;
-      const r0 = dialR + 3;
-      const r1 = dialR + (major ? 8 : 5);
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
-      ctx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
-      ctx.strokeStyle = major ? P.cyan : P.plateBorder;
-      ctx.lineWidth = major ? 1.2 : 0.8;
-      ctx.stroke();
-    }
-
-    // Glass disc body
-    ctx.beginPath();
-    ctx.arc(cx, cy, dialR, 0, Math.PI * 2);
-    const dg = ctx.createLinearGradient(cx, cy - dialR, cx, cy + dialR);
-    dg.addColorStop(0, P.coreTop);
-    dg.addColorStop(1, P.coreBot);
-    ctx.fillStyle = dg;
-    ctx.shadowColor = P.plateShadow;
-    ctx.shadowBlur = 18;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = P.coreBorder;
-    ctx.lineWidth = 1.3;
+    ctx.moveTo(stopX, cy - 16);
+    ctx.lineTo(stopX, cy + 16);
     ctx.stroke();
-
-    // Inner specular arc
-    ctx.beginPath();
-    ctx.arc(cx, cy, dialR - 1.5, Math.PI * 1.15, Math.PI * 1.85);
-    ctx.strokeStyle = P.plateSpec;
-    ctx.lineWidth = 1.0;
-    ctx.stroke();
-
-    // Center crystal typography
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '500 9.6px "Geist Mono", monospace';
-    ctx.fillStyle = P.ink3;
-    ctx.fillText('order/42', cx, cy - 22);
-
-    ctx.font = '600 20px "Geist Mono", monospace';
-    ctx.fillStyle = P.cyanBright;
-    ctx.fillText('rev 4', cx, cy);
-
-    ctx.font = '500 10px "Geist Mono", monospace';
-    ctx.fillStyle = P.ink;
-    ctx.fillText(aWin ? '{"loaves":16}' : '{"loaves":14}', cx, cy + 21);
     ctx.restore();
 
-    // Flanking Orbs: Baker (left) & Buyer (right)
-    const writers = [
-      { x: lx, name: 'Baker', win: aWin },
-      { x: rx, name: 'Buyer', win: !aWin },
-    ];
-    writers.forEach((wr, idx) => {
-      drawOrb(ctx, wr.x, cy, 9.5, P, wr.win ? 'ok' : 'coral', t + idx);
+    ctx.save();
+    ctx.fillStyle = P.surface;
+    ctx.fillRect(cx - boxW / 2, cy - boxH / 2, boxW, boxH);
+    ctx.strokeStyle = P.ruleStrong;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cx - boxW / 2 + 0.5, cy - boxH / 2 + 0.5, boxW - 1, boxH - 1);
+    ctx.fillStyle = P.blue;
+    ctx.fillRect(cx - boxW / 2, cy - boxH / 2, boxW, 2.5);
+
+    ctx.textAlign = 'center';
+    ctx.font = '500 11px ' + SANS;
+    ctx.fillStyle = P.ink3;
+    ctx.fillText('order/42', cx, cy - 23);
+    ctx.font = '600 26px ' + SANS;
+    ctx.fillStyle = P.ink;
+    ctx.fillText('rev 4', cx, cy + 9);
+    ctx.font = '500 11px ' + SANS;
+    ctx.fillStyle = P.blue;
+    ctx.fillText('loaves: 16', cx, cy + 31);
+    ctx.restore();
+
+    [
+      { x: lx, name: 'Baker', wins: bakerWins },
+      { x: rx, name: 'Buyer', wins: !bakerWins },
+    ].forEach((s) => {
+      if (s.wins) flatDot(ctx, s.x, cy, 4.5, P.blue, P.blueLine);
+      else hollowDot(ctx, s.x, cy, 4.5, P.red, P.bg);
+
       ctx.save();
       ctx.textAlign = 'center';
-      ctx.font = '550 12px Geist, system-ui, sans-serif';
+      ctx.font = '500 13px ' + SANS;
       ctx.fillStyle = P.ink;
-      ctx.fillText(wr.name, wr.x, cy - 22);
-
-      ctx.font = '400 9.6px "Geist Mono", monospace';
+      ctx.fillText(s.name, s.x, cy - 18);
+      ctx.font = '400 11px ' + SANS;
       ctx.fillStyle = P.ink3;
-      ctx.fillText('--if-rev 3', wr.x, cy + 22);
-
-      ctx.font = '600 10.2px "Geist Mono", monospace';
-      ctx.fillStyle = wr.win ? P.okBright : P.coralBright;
-      ctx.fillText(wr.win ? '✓ rev 4' : '× stale', wr.x, cy + 36);
+      ctx.fillText('if rev = 3', s.x, cy + 25);
+      ctx.font = '500 11.2px ' + SANS;
+      ctx.fillStyle = s.wins ? P.blue : P.red;
+      ctx.fillText(s.wins ? 'committed' : 'stale · refused', s.x, cy + 41);
       ctx.restore();
     });
 
     ctx.save();
     ctx.textAlign = 'center';
-    ctx.font = '400 9.6px "Geist Mono", monospace';
+    ctx.font = '400 11.2px ' + SANS;
     ctx.fillStyle = P.ink3;
-    ctx.fillText('atomic compare-and-set · 0 silent clobbers', cx, h - 13);
+    ctx.fillText('Atomic compare-and-set · zero silent overwrites', cx, h - 22);
     ctx.restore();
   }
 
-  // 04 · Claim — Sculpted Optical Branch Canopy (Lock Shield + Parallelism + FIFO)
+  /* 04 CLAIM — Pure Flat Dieter Rams / Tufte Horizontal Directory Caliper */
   function drawPrimitiveClaim(ctx, w, h, P, t, state) {
-    const code = state.claimDom !== 'bakery';
-    const narrow = w < 380;
-    const parentLbl = code ? 'src/' : 'shop/';
-    const leftLbl = code ? 'src/auth/' : 'shop/oven';
-    const rightLbl = code ? 'src/ui/' : 'shop/mixer';
+    clearFlat(ctx, w, h, P);
+    const bakery = state && state.claimDom === 'bakery';
+    const rootLbl = bakery ? 'shop/' : 'src/';
+    const leftLbl = bakery ? 'shop/oven' : 'src/auth/';
+    const rightLbl = bakery ? 'shop/mixer' : 'src/ui/';
 
-    const px = narrow ? w * 0.42 : w * 0.5;
-    const py = h * 0.25;
-    const lx = w * 0.26;
-    const rx = w * 0.74;
-    const cy = h * 0.65;
+    const padX = Math.max(28, w * 0.09);
+    const barW = w - padX * 2;
+    const barH = 72;
+    const barY = h * 0.50;
+    const gap = 8;
+    const segW = (barW - gap) / 2;
 
-    drawAtmosphere(ctx, w, h, P, { gx: w * 0.5, gy: h * 0.48, gr: w * 0.65 });
-
-    // Curved optical branches
-    drawBeam(
-      ctx,
-      { x: px - 6, y: py + 11 },
-      { x: px - 36, y: py + 38 },
-      { x: lx + 14, y: cy - 34 },
-      { x: lx, y: cy - 16 },
-      P,
-      { tone: 'amber', width: 1.75, pulse: REDUCED ? 0.52 : (t * 0.36) % 1 }
-    );
-    drawBeam(
-      ctx,
-      { x: px + 6, y: py + 11 },
-      { x: px + 36, y: py + 38 },
-      { x: rx - 14, y: cy - 34 },
-      { x: rx, y: cy - 16 },
-      P,
-      { tone: 'ok', width: 1.65, pulse: REDUCED ? 0.72 : (t * 0.48 + 0.4) % 1 }
-    );
-
-    // Parent apex node (waiting FIFO #1)
+    const brY = barY - 34;
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(px, py, 16, 0, Math.PI * 2);
-    ctx.setLineDash([3, 3]);
-    ctx.strokeStyle = P.amber;
-    ctx.lineWidth = 1.25;
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.restore();
-    drawOrb(ctx, px, py, 8, P, 'amber', t);
-
-    ctx.save();
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.font = '600 12px "Geist Mono", monospace';
-    ctx.fillStyle = P.ink;
-    ctx.fillText(parentLbl, px + 23, py - 5);
-    ctx.font = '500 9.6px "Geist Mono", monospace';
-    ctx.fillStyle = P.amberBright;
-    ctx.fillText(fitText(ctx, 'Parent waits · FIFO #1', w - (px + 23) - 12), px + 23, py + 9);
-    ctx.restore();
-
-    // Left Child: LOCKED with glowing amber exclusion ring & 30m countdown arc
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(lx, cy, 22, 0, Math.PI * 2);
-    ctx.fillStyle = P.amberSoft;
-    ctx.fill();
-    ctx.strokeStyle = P.amber;
-    ctx.globalAlpha = 0.35;
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    // 30m fuse progress arc (78% remaining)
-    ctx.globalAlpha = 1;
-    ctx.beginPath();
-    ctx.arc(lx, cy, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * 0.78);
-    ctx.strokeStyle = P.amberBright;
-    ctx.lineWidth = 2.0;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-    ctx.restore();
-    drawOrb(ctx, lx, cy, 10, P, 'amber', t + 0.4);
-
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.font = '600 11.8px "Geist Mono", monospace';
-    ctx.fillStyle = P.ink;
-    ctx.fillText(leftLbl, lx, cy + 35);
-    ctx.font = '500 9.6px "Geist Mono", monospace';
-    ctx.fillStyle = P.amberBright;
-    ctx.fillText('LOCKED (-x) · 30m fuse', lx, cy + 49);
-    ctx.restore();
-
-    // Right Sibling: FREE · runs in parallel
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(rx, cy, 21, 0, Math.PI * 2);
-    ctx.fillStyle = P.okSoft;
-    ctx.fill();
-    ctx.strokeStyle = P.ok;
-    ctx.globalAlpha = 0.42;
+    ctx.strokeStyle = P.ruleStrong;
     ctx.lineWidth = 1.1;
-    ctx.stroke();
-    ctx.restore();
-    drawOrb(ctx, rx, cy, 9.5, P, 'ok', t + 1.2);
-
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.font = '600 11.8px "Geist Mono", monospace';
-    ctx.fillStyle = P.ink;
-    ctx.fillText(rightLbl, rx, cy + 35);
-    ctx.font = '500 9.6px "Geist Mono", monospace';
-    ctx.fillStyle = P.okBright;
-    ctx.fillText('FREE · runs in parallel', rx, cy + 49);
-    ctx.restore();
-  }
-
-  // 05 · Watch — Luminous Sleep-to-Wake Horizon & Vertical Trigger Strike
-  function drawPrimitiveWatch(ctx, w, h, P, t, state) {
-    const k = state.watchKind || 'state';
-    const badges = {
-      state: '3rd quote lands',
-      claim: 'shop/oven frees',
-      timer: '45m timer fires',
-    };
-    const hy = h * 0.60;
-    const x1 = w * 0.13;
-    const xWake = w * 0.66;
-    const x2 = w * 0.87;
-
-    drawAtmosphere(ctx, w, h, P, { gx: xWake, gy: hy, gr: w * 0.56, orbitalRings: false });
-
-    // Calm $0 quiet trough ribbon between Turn 1 and Wake point
-    ctx.save();
-    const troughG = ctx.createLinearGradient(x1, hy, xWake, hy);
-    troughG.addColorStop(0, P.cyanSoft);
-    troughG.addColorStop(0.2, 'rgba(0,0,0,0)');
-    troughG.addColorStop(0.8, 'rgba(0,0,0,0)');
-    troughG.addColorStop(1, P.cyanSoft);
-    ctx.fillStyle = troughG;
-    ctx.fillRect(x1, hy - 14, xWake - x1, 28);
-
-    // Horizon line: bright -> dim quiet gap -> blazing wake
-    const hLine = ctx.createLinearGradient(x1, hy, x2, hy);
-    hLine.addColorStop(0, P.cyan);
-    hLine.addColorStop(0.22, P.hair);
-    hLine.addColorStop(0.70, P.hair);
-    hLine.addColorStop(0.80, P.cyan);
-    hLine.addColorStop(1, P.cyanBright);
     ctx.beginPath();
-    ctx.moveTo(x1 + 10, hy);
-    ctx.lineTo(x2 - 10, hy);
-    ctx.strokeStyle = hLine;
-    ctx.lineWidth = 1.5;
+    ctx.moveTo(padX + 0.5, barY - 10);
+    ctx.lineTo(padX + 0.5, brY);
+    ctx.lineTo(padX + barW - 0.5, brY);
+    ctx.lineTo(padX + barW - 0.5, barY - 10);
     ctx.stroke();
 
-    // Subtle sleeping dots along the $0 dark span
-    const midX = (x1 + xWake) * 0.5;
-    drawOrb(ctx, midX - 28, hy, 4.2, P, 'sleep', t);
-    drawOrb(ctx, midX, hy, 4.2, P, 'sleep', t);
-    drawOrb(ctx, midX + 28, hy, 4.2, P, 'sleep', t);
-
     ctx.textAlign = 'center';
-    ctx.font = '550 11px "Geist Mono", monospace';
+    ctx.font = '500 12px ' + SANS;
     ctx.fillStyle = P.ink2;
-    ctx.fillText('Dark · $0 waiting', midX, hy - 18);
-    ctx.font = '400 9.6px "Geist Mono", monospace';
-    ctx.fillStyle = P.ink3;
-    ctx.fillText('1h idle → 0 PIDs', midX, hy + 20);
+    ctx.fillText(rootLbl + '  ·  parent queued #1 FIFO', w * 0.5, brY - 10);
     ctx.restore();
 
-    // Trigger Pill above wake point + crisp vertical strike laser
-    const pillY = h * 0.21;
-    drawBeam(
-      ctx,
-      { x: xWake, y: pillY + 11 },
-      { x: xWake, y: (pillY + hy) * 0.5 },
-      { x: xWake, y: (pillY + hy) * 0.5 },
-      { x: xWake, y: hy - 2 },
-      P,
-      { tone: 'cyan', width: 1.7, pulse: REDUCED ? 0.65 : (t * 0.65) % 1 }
-    );
-    drawMicroPill(ctx, xWake, pillY, badges[k] || badges.state, P, 'cyan', false);
-
-    // Expanding concentric impact ripple at wake strike
     ctx.save();
-    const wave = REDUCED ? 0.45 : (t * 0.55) % 1;
-    const rr = 6 + wave * 24;
-    ctx.beginPath();
-    ctx.arc(xWake, hy, rr, 0, Math.PI * 2);
-    ctx.strokeStyle = P.cyan;
-    ctx.globalAlpha = (1 - wave) * 0.55;
+    ctx.fillStyle = P.slateTint;
+    ctx.fillRect(padX, barY, segW, barH);
+    ctx.strokeStyle = P.ruleStrong;
     ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    ctx.beginPath();
-    ctx.arc(xWake, hy, 4, 0, Math.PI * 2);
-    ctx.fillStyle = P.light ? P.cyan : '#ffffff';
-    ctx.fill();
-    ctx.restore();
-
-    // Wake spark -> Turn 2 beam
-    drawBeam(
-      ctx,
-      { x: xWake + 4, y: hy },
-      { x: (xWake + x2) * 0.5, y: hy },
-      { x: (xWake + x2) * 0.5, y: hy },
-      { x: x2 - 11, y: hy },
-      P,
-      { tone: 'cyan', width: 2.0, pulse: REDUCED ? 0.5 : (t * 0.8 + 0.5) % 1 }
-    );
-
-    // Turn 1 orb (left)
-    drawOrb(ctx, x1, hy, 9.5, P, 'cyan', t);
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.font = '550 11.8px Geist, system-ui, sans-serif';
+    ctx.strokeRect(padX + 0.5, barY + 0.5, segW - 1, barH - 1);
     ctx.fillStyle = P.ink;
-    ctx.fillText('Turn 1', x1, hy - 22);
-    ctx.font = '400 9.5px "Geist Mono", monospace';
-    ctx.fillStyle = P.ink3;
-    ctx.fillText('arm watch', x1, hy + 22);
-    ctx.restore();
+    ctx.fillRect(padX, barY, segW, 2.5);
 
-    // Turn 2 orb (right — ignited!)
-    drawOrb(ctx, x2, hy, 10.5, P, 'cyan', t + 1.1);
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.font = '550 11.8px Geist, system-ui, sans-serif';
+    ctx.font = '600 14px ' + SANS;
     ctx.fillStyle = P.ink;
-    ctx.fillText('Turn 2', x2, hy - 22);
-    ctx.font = '500 9.6px "Geist Mono", monospace';
-    ctx.fillStyle = P.cyanBright;
-    ctx.fillText('fresh PID', x2, hy + 22);
-    ctx.restore();
-
-    // Quiet footer note
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.font = '400 9.8px "Geist Mono", monospace';
-    ctx.fillStyle = P.ink3;
-    ctx.fillText('Combine clauses: --all · --any · --quorum K', w * 0.5, h - 12);
-    ctx.restore();
-  }
-
-  // 06 · Request — Refractive Sanctuary Horizon + Sculpted Miniature Glass Cards
-  function drawPrimitiveRequest(ctx, w, h, P, t) {
-    const cx = w * 0.5;
-    const wallY = h * 0.42;
-    drawAtmosphere(ctx, w, h, P, { gx: cx, gy: h * 0.2, gr: w * 0.62, orbitalRings: false });
-
-    // Top Sanctuary: Optically centered Human "Needs you" iris beacon + channels
-    const hy = h * 0.19;
-    const labelHead = 'You · Only you can answer';
-    const labelSub = 'Web · Telegram · Slack · Ed25519';
-    ctx.save();
-    ctx.font = '550 12px Geist, system-ui, sans-serif';
-    const headW = ctx.measureText(labelHead).width;
-    ctx.font = '400 9.6px "Geist Mono", monospace';
-    const subW = ctx.measureText(labelSub).width;
-    const blockW = 28 + Math.max(headW, subW);
-    const hx = cx - blockW * 0.5 + 10;
-    ctx.restore();
-
-    drawOrb(ctx, hx, hy, 10, P, 'human', t);
-    ctx.save();
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.font = '550 12px Geist, system-ui, sans-serif';
-    ctx.fillStyle = P.ink;
-    ctx.fillText(labelHead, hx + 19, hy - 5);
-    ctx.font = '400 9.6px "Geist Mono", monospace';
-    ctx.fillStyle = P.okBright;
-    ctx.fillText(labelSub, hx + 19, hy + 9);
-    ctx.restore();
-
-    // Subtle deflected forged-agent spark bouncing off underside of Trust Horizon
-    drawBeam(
-      ctx,
-      { x: cx + 72, y: wallY + 20 },
-      { x: cx + 72, y: wallY + 10 },
-      { x: cx + 72, y: wallY + 6 },
-      { x: cx + 72, y: wallY + 2 },
-      P,
-      { tone: 'coral', width: 1.5, alpha: 0.72, pulse: REDUCED ? 0.65 : (t * 0.7) % 1 }
-    );
-    drawBeam(ctx, { x: cx + 72, y: wallY + 2 }, { x: cx + 60, y: wallY + 8 }, { x: cx + 52, y: wallY + 12 }, { x: cx + 48, y: wallY + 14 }, P, { tone: 'coral', width: 1.0, alpha: 0.6, glow: false });
-    drawBeam(ctx, { x: cx + 72, y: wallY + 2 }, { x: cx + 84, y: wallY + 8 }, { x: cx + 92, y: wallY + 12 }, { x: cx + 96, y: wallY + 14 }, P, { tone: 'coral', width: 1.0, alpha: 0.6, glow: false });
-
-    // Refractive crimson Trust Horizon separating Human Sanctuary from Agent Cards
-    drawTrustHorizon(ctx, 16, w - 16, wallY, P, 'agents barred from answering', 'coral');
-
-    // Two Sculpted Translucent Cards below the horizon (ample padding, zero clipping!)
-    const pad = 16;
-    const gap = 12;
-    const cardW = (w - pad * 2 - gap) * 0.5;
-    const cardH = Math.min(72, h - wallY - 26);
-    const cardY = wallY + 20;
-
-    // Left Card: human decide
-    drawGlassPlate(ctx, pad, cardY, cardW, cardH, 12, P, { tone: 'cyan', tint: true });
-    ctx.save();
-    ctx.textAlign = 'left';
-    ctx.font = '600 10.4px "Geist Mono", monospace';
-    ctx.fillStyle = P.cyanBright;
-    ctx.fillText('human decide', pad + 12, cardY + 20);
-    ctx.font = '500 11.6px Geist, system-ui, sans-serif';
-    ctx.fillStyle = P.ink;
-    ctx.fillText(fitText(ctx, '“Mill A or Mill B?”', cardW - 24), pad + 12, cardY + 39);
-    ctx.font = '400 9.6px Geist, system-ui, sans-serif';
-    ctx.fillStyle = P.ink3;
-    ctx.fillText(fitText(ctx, '1-tap guidance · never permission', cardW - 24), pad + 12, cardY + 56);
-    ctx.restore();
-
-    // Right Card: human authorize
-    const rx = pad + cardW + gap;
-    drawGlassPlate(ctx, rx, cardY, cardW, cardH, 12, P, { tone: 'ok', tint: true, active: true });
-    ctx.save();
-    ctx.textAlign = 'left';
-    ctx.font = '600 10.4px "Geist Mono", monospace';
-    ctx.fillStyle = P.okBright;
-    ctx.fillText('human authorize', rx + 12, cardY + 20);
-    ctx.font = '500 11.6px Geist, system-ui, sans-serif';
-    ctx.fillStyle = P.ink;
-    ctx.fillText(fitText(ctx, '“Run ./deploy.sh once”', cardW - 24), rx + 12, cardY + 39);
-    ctx.font = '400 9.6px Geist, system-ui, sans-serif';
+    ctx.fillText(leftLbl, padX + 16, barY + 32);
+    ctx.font = '400 11.5px ' + SANS;
     ctx.fillStyle = P.ink2;
-    ctx.fillText(fitText(ctx, 'Exact-once gate · or OS access', cardW - 24), rx + 12, cardY + 56);
+    ctx.fillText('Locked (-x) · 30m lease', padX + 16, barY + 52);
+    ctx.restore();
+
+    const rx = padX + segW + gap;
+    ctx.save();
+    ctx.fillStyle = P.blueTint;
+    ctx.fillRect(rx, barY, segW, barH);
+    ctx.strokeStyle = P.blueLine;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(rx + 0.5, barY + 0.5, segW - 1, barH - 1);
+    ctx.fillStyle = P.blue;
+    ctx.fillRect(rx, barY, segW, 2.5);
+
+    ctx.font = '600 14px ' + SANS;
+    ctx.fillStyle = P.ink;
+    ctx.fillText(rightLbl, rx + 16, barY + 32);
+    ctx.font = '500 11.5px ' + SANS;
+    ctx.fillStyle = P.blue;
+    ctx.fillText('Free · runs in parallel', rx + 16, barY + 52);
+    ctx.restore();
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = '400 11.2px ' + SANS;
+    ctx.fillStyle = P.ink3;
+    ctx.fillText('Siblings never block each other · Deadlock circles refused automatically', w * 0.5, h - 22);
     ctx.restore();
   }
 
-  /* ============================================================================
-     2. INDEX.HTML ACT 5 — FEDERATED SPACES OPTICAL TOPOLOGY (DESKTOP + MOBILE)
-     ============================================================================ */
+  /* 05 WATCH — Pure Flat 2D Swiss Chronometer */
+  function drawPrimitiveWatch(ctx, w, h, P, t, state) {
+    clearFlat(ctx, w, h, P);
+    const kind = (state && state.watchKind) || 'state';
+    const evLabel =
+      kind === 'claim' ? 'oven lease freed'
+      : kind === 'timer' ? '45m timer fires'
+      : '3rd quote lands';
+
+    const y = h * 0.58;
+    const x0 = w * 0.10;
+    const x1 = w * 0.27;
+    const xTrig = w * 0.67;
+    const x2 = w * 0.90;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x0, y);
+    ctx.lineTo(x2, y);
+    ctx.strokeStyle = P.ruleStrong;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    const ticks = 36;
+    for (let i = 0; i <= ticks; i++) {
+      const tx = x0 + ((x2 - x0) * i) / ticks;
+      const major = i % 9 === 0;
+      ctx.beginPath();
+      ctx.moveTo(tx, y + 10);
+      ctx.lineTo(tx, y + (major ? 18 : 14));
+      ctx.strokeStyle = major ? P.ruleStrong : P.rule;
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const heights1 = [10, 18, 24, 16, 22, 14, 19, 12, 8];
+    const bw1 = (x1 - x0 - 16) / heights1.length;
+    heights1.forEach((bh, i) => {
+      const bx = x0 + i * (bw1 + 2);
+      ctx.fillStyle = P.ink;
+      ctx.fillRect(bx, y - bh, Math.max(2, bw1), bh);
+    });
+
+    const heights2 = [14, 24, 28, 20, 26, 18, 22, 15, 19, 12];
+    const bw2 = (x2 - xTrig - 22) / heights2.length;
+    heights2.forEach((bh, i) => {
+      const bx = xTrig + 6 + i * (bw2 + 2);
+      ctx.fillStyle = P.blue;
+      ctx.fillRect(bx, y - bh, Math.max(2, bw2), bh);
+    });
+
+    const evY = h * 0.24;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(xTrig, evY + 8);
+    ctx.lineTo(xTrig, y);
+    ctx.strokeStyle = P.blue;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    flatDot(ctx, xTrig, y, 4, P.blue);
+
+    ctx.textAlign = 'center';
+    ctx.font = '600 12px ' + SANS;
+    ctx.fillStyle = P.blue;
+    ctx.fillText(evLabel, xTrig, evY);
+
+    ctx.font = '500 12px ' + SANS;
+    ctx.fillStyle = P.ink;
+    ctx.fillText('Turn 1', (x0 + x1) * 0.5, y - 34);
+    ctx.fillText('Turn 2', (xTrig + x2) * 0.5, y - 34);
+
+    ctx.font = '400 11.2px ' + SANS;
+    ctx.fillStyle = P.ink3;
+    ctx.fillText('asleep · $0 waiting · 0 PIDs', (x1 + xTrig) * 0.5, y - 14);
+
+    ctx.font = '400 11px ' + SANS;
+    ctx.fillStyle = P.ink3;
+    ctx.fillText('arm watch', (x0 + x1) * 0.5, y + 36);
+    ctx.fillStyle = P.blue;
+    ctx.fillText('fresh PID wakes', (xTrig + x2) * 0.5, y + 36);
+    ctx.restore();
+  }
+
+  /* 06 REQUEST — Pure Flat 2D Architectural Divide */
+  function drawPrimitiveRequest(ctx, w, h, P) {
+    clearFlat(ctx, w, h, P);
+    const padX = Math.max(26, w * 0.08);
+    const wallY = h * 0.45;
+
+    const markX = padX + 18;
+    const markY = h * 0.22;
+    ctx.save();
+    [15, 10, 5].forEach((r, i) => {
+      ctx.beginPath();
+      ctx.arc(markX, markY, r, 0, Math.PI * 2);
+      ctx.strokeStyle = i === 0 ? P.ruleStrong : P.blue;
+      ctx.lineWidth = i === 2 ? 1.5 : 1;
+      ctx.stroke();
+    });
+    flatDot(ctx, markX, markY, 2, P.blue);
+
+    ctx.textAlign = 'left';
+    ctx.font = '600 14px ' + SANS;
+    ctx.fillStyle = P.ink;
+    ctx.fillText('You · Only you can answer', markX + 30, markY - 2);
+    ctx.font = '400 11.5px ' + SANS;
+    ctx.fillStyle = P.ink2;
+    ctx.fillText('Web · Telegram · Slack · Ed25519', markX + 30, markY + 15);
+    ctx.restore();
+
+    drawLatoLabel(ctx, 'KERNEL BOUNDARY · AGENTS BARRED', padX, wallY - 8, {
+      size: 10.5,
+      color: P.red,
+      maxW: w - padX * 2,
+    });
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(padX, wallY);
+    ctx.lineTo(w - padX, wallY);
+    ctx.strokeStyle = P.red;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+
+    const colTop = wallY + 28;
+    const midX = w * 0.5;
+    const colW = midX - padX - 18;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(midX, colTop - 4);
+    ctx.lineTo(midX, h - 26);
+    ctx.strokeStyle = P.rule;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    drawLatoLabel(ctx, 'DECIDE', padX, colTop + 9, { size: 10, color: P.blue });
+    ctx.textAlign = 'left';
+    ctx.font = '500 14px ' + SANS;
+    ctx.fillStyle = P.ink;
+    ctx.fillText(fitText(ctx, '“Mill A or Mill B?”', colW), padX, colTop + 33);
+    ctx.font = '400 11.5px ' + SANS;
+    ctx.fillStyle = P.ink2;
+    ctx.fillText(fitText(ctx, 'Guidance · never grants permission', colW), padX, colTop + 54);
+
+    const rx = midX + 20;
+    drawLatoLabel(ctx, 'AUTHORIZE', rx, colTop + 9, { size: 10, color: P.ink2 });
+    ctx.font = '500 14px ' + SANS;
+    ctx.fillStyle = P.ink;
+    ctx.fillText(fitText(ctx, '“Run ./deploy.sh once”', colW), rx, colTop + 33);
+    ctx.font = '400 11.5px ' + SANS;
+    ctx.fillStyle = P.ink2;
+    ctx.fillText(fitText(ctx, 'Exact-once cryptographic gate', colW), rx, colTop + 54);
+
+    const hitX = w - padX - 36;
+    ctx.strokeStyle = P.red;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(hitX, colTop - 2);
+    ctx.lineTo(hitX, wallY + 4);
+    ctx.moveTo(hitX - 6, wallY + 4);
+    ctx.lineTo(hitX + 6, wallY + 4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ========================================================================
+     2. FEDERATED SPACES (index.html — Pure Flat 2D Swiss Architectural Schematic)
+     ======================================================================== */
   function initFederatedSpacesFigure(canvas) {
-    if (!canvas) return null;
-
     function drawDesktop(ctx, w, h, P, t) {
-      drawAtmosphere(ctx, w, h, P, { gx: w * 0.5, gy: h * 0.5, gr: w * 0.65, ringScales: [0.36, 0.58, 0.85] });
+      clearFlat(ctx, w, h, P);
+      const pad = 32;
+      const colW = Math.min(256, w * 0.28);
+      const lx = pad;
+      const rx = w - pad - colW;
+      const midL = lx + colW + 18;
+      const midR = rx - 18;
+      const midX = (midL + midR) * 0.5;
 
-      const padX = 24;
-      const domeW = Math.min(346, (w - padX * 2 - 210) * 0.5);
-      const leftX = padX;
-      const rightX = w - padX - domeW;
-      const domeY = 18;
-      const domeH = h - 36;
+      drawLatoLabel(ctx, 'YOUR HARDWARE · 2 PAIRED MACHINES', lx, 36, {
+        size: 10.5,
+        color: P.ink3,
+        maxW: colW,
+      });
 
-      // Soft Sovereign Atmospheric Auras (NO ugly dashed boxes!)
-      function drawSovereignAura(cx, cy, rw, rh, tone) {
-        const tc = toneColors(P, tone);
-        ctx.save();
-        const g = ctx.createRadialGradient(cx, cy, 12, cx, cy, Math.max(rw, rh) * 0.72);
-        g.addColorStop(0, tc.soft);
-        g.addColorStop(0.65, P.light ? 'rgba(255,255,255,0.22)' : 'rgba(6, 26, 38, 0.14)');
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.roundRect(cx - rw * 0.5, cy - rh * 0.5, rw, rh, 22);
-        ctx.fill();
-        ctx.strokeStyle = tc.main;
-        ctx.globalAlpha = P.light ? 0.24 : 0.22;
-        ctx.lineWidth = 0.9;
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      drawSovereignAura(leftX + domeW * 0.5, domeY + domeH * 0.5, domeW, domeH, 'cyan');
-      drawSovereignAura(rightX + domeW * 0.5, domeY + domeH * 0.5, domeW, domeH, 'iris');
-
-      // Left Sovereign Header
       ctx.save();
-      ctx.font = '500 9.4px "Geist Mono", monospace';
-      ctx.fillStyle = P.cyanBright;
-      ctx.fillText('YOU · 1 PERSON · 2 PAIRED MACHINES', leftX + 18, domeY + 24);
+      ctx.beginPath();
+      ctx.moveTo(lx, 46);
+      ctx.lineTo(lx + colW, 46);
+      ctx.strokeStyle = P.ruleStrong;
+      ctx.lineWidth = 1;
+      ctx.stroke();
 
-      // Right Sovereign Header
-      ctx.fillStyle = P.irisBright;
-      ctx.fillText('MAYA · SEPARATE SOVEREIGN KERNEL', rightX + 18, domeY + 24);
-      ctx.restore();
+      const y1 = 76;
+      ctx.fillStyle = P.blue;
+      ctx.fillRect(lx, y1 - 8, 2.5, 42);
+      ctx.font = '600 14.5px ' + SANS;
+      ctx.fillStyle = P.ink;
+      ctx.fillText('Your MacBook', lx + 14, y1 + 6);
+      ctx.font = '400 11.5px ' + SANS;
+      ctx.fillStyle = P.ink2;
+      ctx.fillText('Claude & Codex · hosts #release', lx + 14, y1 + 25);
 
-      // Left Machine 1: MacBook (Space Host)
-      const cardPad = 14;
-      const cw = domeW - cardPad * 2;
-      const macY = domeY + 40;
-      const macH = 92;
-      const gpuY = macY + macH + 34;
-      const gpuH = 90;
+      const tTop = y1 + 44;
+      const tBot = 190;
+      ctx.beginPath();
+      ctx.moveTo(lx + 1, tTop);
+      ctx.lineTo(lx + 1, tBot);
+      ctx.strokeStyle = P.blue;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.font = '500 11px ' + SANS;
+      ctx.fillStyle = P.blue;
+      ctx.fillText('Paired directly · TLS 1.3', lx + 14, (tTop + tBot) * 0.5 + 4);
 
-      // Vertical pairing fiber between MacBook & GPU Box
-      drawBeam(
-        ctx,
-        { x: leftX + 54, y: macY + macH },
-        { x: leftX + 54, y: macY + macH + 17 },
-        { x: leftX + 54, y: gpuY - 17 },
-        { x: leftX + 54, y: gpuY },
-        P,
-        { tone: 'cyan', width: 1.6, pulse: REDUCED ? 0.5 : (t * 0.55) % 1 }
-      );
-      ctx.save();
-      ctx.font = '500 9.6px "Geist Mono", monospace';
-      ctx.fillStyle = P.cyanBright;
-      ctx.fillText('mercury pair · direct TLS 1.3', leftX + 68, macY + macH + 20);
-      ctx.restore();
+      const y2 = 206;
+      ctx.fillStyle = P.blue;
+      ctx.fillRect(lx, y2 - 8, 2.5, 42);
+      ctx.font = '600 14.5px ' + SANS;
+      ctx.fillStyle = P.ink;
+      ctx.fillText('Your Linux GPU Box', lx + 14, y2 + 6);
+      ctx.font = '400 11.5px ' + SANS;
+      ctx.fillStyle = P.ink2;
+      ctx.fillText('OpenCode · local GPUs & disk', lx + 14, y2 + 25);
 
-      // Braided Open-Internet E2EE Light Corridor (Center — NO clunky center box!)
-      const bridgeL = leftX + domeW + 4;
-      const bridgeR = rightX - 4;
-      const bridgeMid = (bridgeL + bridgeR) * 0.5;
-      const bridgeY = h * 0.50;
+      const arcY = 152;
+      flatCurve(ctx, [midL, arcY - 22], [midX, arcY - 44], [midX, arcY - 44], [midR, arcY - 14], P.blue, {
+        width: 1.4,
+        tick: (t * 0.34) % 1,
+        tickColor: P.blue,
+      });
+      arrowHead(ctx, midR + 2, arcY - 14, 0.14, 5.5, P.blue);
 
-      // Upper primary beam: Direct TLS 1.3
-      drawBeam(
-        ctx,
-        { x: bridgeL, y: bridgeY - 22 },
-        { x: bridgeMid, y: bridgeY - 46 },
-        { x: bridgeMid, y: bridgeY - 46 },
-        { x: bridgeR, y: bridgeY - 22 },
-        P,
-        { tone: 'cyan', width: 2.0, pulse: REDUCED ? 0.42 : (t * 0.44) % 1 }
-      );
-      // Lower return / blind courier arc
-      drawBeam(
-        ctx,
-        { x: bridgeR, y: bridgeY + 22 },
-        { x: bridgeMid, y: bridgeY + 46 },
-        { x: bridgeMid, y: bridgeY + 46 },
-        { x: bridgeL, y: bridgeY + 22 },
-        P,
-        { tone: 'iris', width: 1.5, alpha: 0.85, pulse: REDUCED ? 0.68 : (t * 0.36 + 0.5) % 1 }
-      );
+      flatCurve(ctx, [midR, arcY + 14], [midX, arcY + 42], [midX, arcY + 42], [midL, arcY + 22], P.ruleStrong, {
+        width: 1.15,
+        dashed: true,
+        tick: (t * 0.34 + 0.5) % 1,
+        tickColor: P.ink2,
+      });
+      arrowHead(ctx, midL - 2, arcY + 22, Math.PI - 0.14, 5, P.ink2);
 
-      // Center floating typographic callouts (pure open air!)
-      drawMicroPill(ctx, bridgeMid, bridgeY - 62, 'zero central cloud', P, 'cyan', true);
-      ctx.save();
       ctx.textAlign = 'center';
-      ctx.font = '550 13px Geist, system-ui, sans-serif';
+      ctx.font = '600 13px ' + SANS;
       ctx.fillStyle = P.ink;
-      ctx.fillText('Signed E2EE Envelopes', bridgeMid, bridgeY - 6);
-      ctx.font = '400 10px "Geist Mono", monospace';
-      ctx.fillStyle = P.cyanBright;
-      ctx.fillText('Direct TLS 1.3 + blind courier', bridgeMid, bridgeY + 11);
-      ctx.font = '400 9.6px "Geist Mono", monospace';
+      ctx.fillText('Signed E2EE Envelopes', midX, arcY - 1);
+      ctx.font = '400 11px ' + SANS;
       ctx.fillStyle = P.ink3;
-      ctx.fillText('#channels · claims · state', bridgeMid, bridgeY + 58);
-      ctx.fillText('$0 watches · SHA-256 files', bridgeMid, bridgeY + 73);
-      ctx.restore();
+      ctx.fillText('Zero central cloud · Direct TLS 1.3', midX, arcY + 16);
 
-      // Draw MacBook Glass Plate
-      drawGlassPlate(ctx, leftX + cardPad, macY, cw, macH, 13, P, { kind: 'core' });
-      drawOrb(ctx, leftX + cardPad + 20, macY + 26, 6.5, P, 'cyan', t);
-      ctx.save();
-      ctx.font = '560 12.2px Geist, system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.beginPath();
+      ctx.moveTo(rx, 46);
+      ctx.lineTo(rx + colW, 46);
+      ctx.strokeStyle = P.ruleStrong;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const ym = 126;
       ctx.fillStyle = P.ink;
-      ctx.fillText('Your MacBook', leftX + cardPad + 36, macY + 30);
-      drawMicroPill(ctx, leftX + cardPad + cw - 56, macY + 25, 'HOSTS #release', P, 'cyan', false);
-      ctx.font = '400 10px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink2;
-      ctx.fillText(fitText(ctx, 'Claude & Codex · authoritative SQLite', cw - 28), leftX + cardPad + 14, macY + 54);
-      ctx.font = '400 10px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink3;
-      ctx.fillText(fitText(ctx, 'Files, logins & approvals stay here · Personal private', cw - 28), leftX + cardPad + 14, macY + 74);
-      ctx.restore();
-
-      // Draw Linux GPU Box Glass Plate
-      drawGlassPlate(ctx, leftX + cardPad, gpuY, cw, gpuH, 13, P, { kind: 'plate' });
-      drawOrb(ctx, leftX + cardPad + 20, gpuY + 26, 6.5, P, 'cyan', t + 1.4);
-      ctx.save();
-      ctx.font = '560 12.2px Geist, system-ui, sans-serif';
+      ctx.fillRect(rx, ym - 8, 2.5, 62);
+      ctx.font = '600 14.5px ' + SANS;
       ctx.fillStyle = P.ink;
-      ctx.fillText('Your Linux GPU Box', leftX + cardPad + 36, gpuY + 30);
-      ctx.font = '400 10px "Geist Mono", monospace';
+      ctx.fillText('Maya’s Workstation', rx + 14, ym + 6);
+      ctx.font = '400 11.5px ' + SANS;
       ctx.fillStyle = P.ink2;
-      ctx.fillText(fitText(ctx, 'OpenCode (--on gpu-box) · all your Spaces', cw - 28), leftX + cardPad + 14, gpuY + 53);
-      ctx.font = '400 10px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink3;
-      ctx.fillText(fitText(ctx, 'Local 8× GPUs & disk · approved on Mac or connected apps', cw - 28), leftX + cardPad + 14, gpuY + 72);
+      ctx.fillText('Antigravity & Claude · joined #release', rx + 14, ym + 25);
+      ctx.font = '500 11.5px ' + SANS;
+      ctx.fillStyle = P.blue;
+      ctx.fillText('Only Maya approves Maya’s agents', rx + 14, ym + 46);
       ctx.restore();
 
-      // Right Machine 1: Maya's Workstation
-      const mayaY = domeY + 40;
-      const mayaH = 124;
-      drawGlassPlate(ctx, rightX + cardPad, mayaY, cw, mayaH, 13, P, { kind: 'plate', tone: 'iris', tint: true });
-      drawOrb(ctx, rightX + cardPad + 20, mayaY + 28, 7.2, P, 'iris', t + 0.8);
-      ctx.save();
-      ctx.font = '560 12.2px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink;
-      ctx.fillText('Maya’s Workstation', rightX + cardPad + 36, mayaY + 32);
-      ctx.font = '400 10px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink2;
-      ctx.fillText(fitText(ctx, 'Antigravity & Claude · joined #release', cw - 28), rightX + cardPad + 14, mayaY + 56);
-      ctx.font = '400 10px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink3;
-      ctx.fillText(fitText(ctx, 'Maya’s repo, logins & sandboxes stay on her disk', cw - 28), rightX + cardPad + 14, mayaY + 76);
-
-      // Highlighted sovereignty line
-      ctx.font = '550 10.4px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.irisBright;
-      ctx.fillText('Only Maya can approve Maya’s agents', rightX + cardPad + 14, mayaY + 102);
-      ctx.restore();
-
-      // Right Machine 2: Symmetric peer federation plate
-      const symY = mayaY + mayaH + 14;
-      const symH = 78;
-      drawGlassPlate(ctx, rightX + cardPad, symY, cw, symH, 13, P, { kind: 'plate' });
-      ctx.save();
-      ctx.font = '560 11.6px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink;
-      ctx.fillText('Symmetric peer federation', rightX + cardPad + 14, symY + 28);
-      ctx.font = '400 10.4px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink2;
-      ctx.fillText(fitText(ctx, 'Maya hosts #design on her core & invites you back.', cw - 28), rightX + cardPad + 14, symY + 50);
-      ctx.restore();
+      drawLatoLabel(ctx, 'MAYA’S HARDWARE · SEPARATE KERNEL', rx, 36, {
+        size: 10.5,
+        color: P.ink3,
+        maxW: colW,
+      });
     }
 
-    function drawMobile(ctx, w, h, P, t) {
-      drawAtmosphere(ctx, w, h, P, { gx: w * 0.5, gy: h * 0.5, gr: h * 0.65 });
-      const pad = 14;
+    function drawMobile(ctx, w, h, P) {
+      clearFlat(ctx, w, h, P);
+      const pad = 20;
       const cw = w - pad * 2;
+      drawLatoLabel(ctx, 'YOUR PAIRED HARDWARE', pad, 28, { size: 10, color: P.ink3 });
 
-      // Top: You
       ctx.save();
-      ctx.font = '500 9.2px "Geist Mono", monospace';
-      ctx.fillStyle = P.cyanBright;
-      ctx.fillText('YOU · 1 PERSON · 2 PAIRED MACHINES', pad + 4, 24);
-      ctx.restore();
-
-      drawGlassPlate(ctx, pad, 34, cw, 74, 12, P, { kind: 'core' });
-      drawOrb(ctx, pad + 18, 56, 6, P, 'cyan', t);
-      ctx.save();
-      ctx.font = '560 12px Geist, system-ui, sans-serif';
+      ctx.fillStyle = P.blue;
+      ctx.fillRect(pad, 38, 2.5, 72);
+      ctx.font = '600 13.5px ' + SANS;
       ctx.fillStyle = P.ink;
-      ctx.fillText('Your MacBook · Hosts #release', pad + 32, 60);
-      ctx.font = '400 9.8px "Geist Mono", monospace';
+      ctx.fillText('Your MacBook  +  Linux GPU Box', pad + 12, 54);
+      ctx.font = '400 11.2px ' + SANS;
       ctx.fillStyle = P.ink2;
-      ctx.fillText(fitText(ctx, 'Claude & Codex · files & logins stay here', cw - 26), pad + 14, 86);
+      ctx.fillText(fitText(ctx, 'Claude, Codex, OpenCode · paired TLS 1.3', cw - 14), pad + 12, 72);
+      ctx.font = '500 11px ' + SANS;
+      ctx.fillStyle = P.blue;
+      ctx.fillText('Files, logins & approvals stay local', pad + 12, 92);
+
+      const midY = 148;
+      ctx.beginPath();
+      ctx.moveTo(pad, midY);
+      ctx.lineTo(w - pad, midY);
+      ctx.strokeStyle = P.blue;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
       ctx.restore();
 
-      drawGlassPlate(ctx, pad, 118, cw, 68, 12, P, { kind: 'plate' });
-      drawOrb(ctx, pad + 18, 140, 6, P, 'cyan', t + 1);
+      drawLatoLabel(ctx, 'SIGNED E2EE ENVELOPES · ZERO CENTRAL CLOUD', pad, midY - 9, {
+        size: 9.8,
+        color: P.blue,
+        maxW: cw,
+      });
+      drawLatoLabel(ctx, 'MAYA’S HARDWARE', pad, 184, { size: 10, color: P.ink3 });
+
       ctx.save();
-      ctx.font = '560 12px Geist, system-ui, sans-serif';
       ctx.fillStyle = P.ink;
-      ctx.fillText('Your Linux GPU Box (mercury pair)', pad + 32, 144);
-      ctx.font = '400 9.8px "Geist Mono", monospace';
+      ctx.fillRect(pad, 194, 2.5, 58);
+      ctx.font = '600 13.5px ' + SANS;
+      ctx.fillStyle = P.ink;
+      ctx.fillText('Maya’s Workstation', pad + 12, 210);
+      ctx.font = '400 11.2px ' + SANS;
       ctx.fillStyle = P.ink2;
-      ctx.fillText(fitText(ctx, 'OpenCode (--on gpu-box) · direct TLS 1.3', cw - 26), pad + 14, 168);
-      ctx.restore();
-
-      // Center vertical glowing E2EE corridor
-      drawBeam(
-        ctx,
-        { x: w * 0.5, y: 186 },
-        { x: w * 0.5, y: 230 },
-        { x: w * 0.5, y: 260 },
-        { x: w * 0.5, y: 300 },
-        P,
-        { tone: 'cyan', width: 2.0, pulse: REDUCED ? 0.5 : (t * 0.5) % 1 }
-      );
-      drawMicroPill(ctx, w * 0.5, 224, 'zero central cloud · E2EE', P, 'cyan', true);
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.font = '550 11.4px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink;
-      ctx.fillText('Signed Envelopes · TLS 1.3 + Blind Courier', w * 0.5, 250);
-      ctx.font = '400 9.6px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink3;
-      ctx.fillText('#channels · claims · state · $0 watches', w * 0.5, 268);
-      ctx.restore();
-
-      // Bottom: Maya
-      ctx.save();
-      ctx.font = '500 9.2px "Geist Mono", monospace';
-      ctx.fillStyle = P.irisBright;
-      ctx.fillText('MAYA · SEPARATE SOVEREIGN KERNEL', pad + 4, 314);
-      ctx.restore();
-
-      drawGlassPlate(ctx, pad, 324, cw, 98, 12, P, { kind: 'plate', tone: 'iris', tint: true });
-      drawOrb(ctx, pad + 18, 348, 6.5, P, 'iris', t + 0.6);
-      ctx.save();
-      ctx.font = '560 12px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink;
-      ctx.fillText('Maya’s Workstation · mercury-core', pad + 32, 352);
-      ctx.font = '400 9.8px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink2;
-      ctx.fillText(fitText(ctx, 'Maya’s repo, logins & sandboxes stay local', cw - 26), pad + 14, 376);
-      ctx.font = '550 10.2px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.irisBright;
-      ctx.fillText('Only Maya approves her agents · hosts #design', pad + 14, 400);
+      ctx.fillText('Antigravity & Claude · separate sovereign kernel', pad + 12, 228);
+      ctx.font = '500 11px ' + SANS;
+      ctx.fillStyle = P.blue;
+      ctx.fillText('Only Maya approves Maya’s agents', pad + 12, 246);
       ctx.restore();
     }
 
     return mountCanvas(
       canvas,
-      (ctx, w, h, P, t) => {
-        if (w < 680) drawMobile(ctx, w, h, P, t);
-        else drawDesktop(ctx, w, h, P, t);
-      },
-      { height: (w) => (w < 680 ? 438 : 316), animate: true }
+      (ctx, w, h, P, t) => (w < 680 ? drawMobile(ctx, w, h, P) : drawDesktop(ctx, w, h, P, t)),
+      { height: (w) => (w < 680 ? 278 : 284), animate: true }
     );
   }
 
-  /* ============================================================================
-     3. ARCHITECTURE.HTML FIGURE 1 — 4-STRATUM OPTICAL GLASS STACK
-     ============================================================================ */
-  function initArchStackFigure(canvas, capEl) {
-    if (!canvas) return null;
-    let hoveredLayer = -1;
+  /* ========================================================================
+     3. ARCHITECTURE FIG 1 — Pure Flat 2D Apple-Silicon / Swiss System Cutaway
+        Shows the actual OS anatomy: 4 modular userland programs -> public SDK bus
+        -> agent userland -> mercury-core microkernel (housing all 6 primitives)
+        -> hard surgical crimson OS Trust Boundary -> 4 sandboxed stock runtimes.
+     ======================================================================== */
+  function initArchStackFigure(canvas, captionEl) {
+    let hovered = -1;
+    let rowBounds = [];
+    const DEFAULT_CAP =
+      'Hover any layer · Trust boundary enforces Linux bwrap + Landlock + seccomp · macOS Seatbelt';
 
-    const LAYER_HINTS = [
-      'Programs layer: 100% replaceable mercury-os clients — zero private mercury.* imports, PID-bound RAM grants.',
-      'Userland layer: 10-noun CLI, 21 MCP tools, shared PTY supervisors (1h idle → 0 PIDs), and E2EE Spaces sync.',
-      'Microkernel layer: single-writer STRICT SQLite WAL (66 µs p50), kernel peer credentials, LINEAGE barred from question.answer.',
-      'OS Sandbox Vault: unmodified stock vendor CLIs confined inside Linux bwrap + Landlock + seccomp or macOS Seatbelt.',
+    const STRATA = [
+      {
+        tag: 'PROGRAMS',
+        cap: 'Replaceable Programs — every UI attaches over the same public 54-method mercury-os SDK with PID-bound grants.',
+      },
+      {
+        tag: 'USERLAND',
+        cap: 'Agent Userland — 10 CLI nouns, 21 MCP tools, and idle sleep supervisors that drop processes to 0 PIDs / $0 after 1 hour.',
+      },
+      {
+        tag: 'KERNEL',
+        cap: 'mercury-core Microkernel — stdlib-only single-writer 66 µs STRICT SQLite WAL housing all 6 primitives and OS kernel peer auth.',
+      },
+      {
+        tag: 'BOUNDARY',
+        cap: 'OS Sandbox & Trust Boundary — Linux bwrap + Landlock + seccomp and macOS Seatbelt isolate SSH keys, logins, and block self-approval.',
+      },
+      {
+        tag: 'RUNTIMES',
+        cap: 'Confined Runtimes — unmodified stock Claude Code, Codex, OpenCode, and Antigravity CLIs run inside isolated OS Process Envelopes.',
+      },
     ];
-    const DEFAULT_CAP = capEl ? capEl.textContent : '';
 
-    let layerRects = [];
+    function drawDesktop(ctx, w, h, P, t) {
+      clearFlat(ctx, w, h, P);
+      const padL = 24;
+      const railW = 92;
+      const x0 = padL + railW;
+      const padR = 24;
+      const bw = w - x0 - padR;
+
+      // Vertical rhythm across 5 strata
+      const yProg = 22,  hProg = 54;
+      const yBus  = 90;               // SDK Bus hairline
+      const yUser = 104, hUser = 44;
+      const yCore = 166, hCore = 84;  // Hero Microkernel block
+      const yWall = 266, hWall = 36;  // Surgical Crimson Trust Wall
+      const yRun  = 318, hRun  = 56;  // 4 Confined Runtime Envelopes
+
+      rowBounds = [
+        { y0: yProg - 6, y1: yBus + 6 },
+        { y0: yUser - 6, y1: yUser + hUser + 8 },
+        { y0: yCore - 6, y1: yCore + hCore + 8 },
+        { y0: yWall - 4, y1: yWall + hWall + 4 },
+        { y0: yRun - 6,  y1: yRun + hRun + 10 },
+      ];
+
+      const dimFor = (idx) => (hovered >= 0 && hovered !== idx ? 0.42 : 1);
+
+      // Left architectural margin rail (Lato 350 all caps)
+      const railCenters = [
+        yProg + hProg * 0.5 + 3,
+        yUser + hUser * 0.5 + 3,
+        yCore + hCore * 0.5 + 3,
+        yWall + hWall * 0.5 + 3,
+        yRun + hRun * 0.5 + 3,
+      ];
+      STRATA.forEach((s, i) => {
+        ctx.save();
+        ctx.globalAlpha = dimFor(i);
+        const col = i === 3 ? P.red : (i === 2 || hovered === i ? P.blue : P.ink3);
+        drawLatoLabel(ctx, s.tag, padL, railCenters[i], { size: 9.8, color: col, maxW: railW - 14 });
+        ctx.restore();
+      });
+
+      // Vertical guide rule separating margin index from schematic
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x0 - 12, 16);
+      ctx.lineTo(x0 - 12, h - 16);
+      ctx.strokeStyle = P.rule;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      /* --- STRATUM 0: 4 REPLACEABLE USERLAND PROGRAMS + SDK BUS --- */
+      const progs = [
+        { title: 'Terminal',         sub: 'mercury-top' },
+        { title: 'Web View',         sub: 'mercury-web' },
+        { title: 'Connected Apps',   sub: 'Telegram · Slack' },
+        { title: 'Voice & Custom',   sub: 'Your own apps' },
+      ];
+      const pGap = 10;
+      const pW = (bw - pGap * 3) / 4;
+
+      ctx.save();
+      ctx.globalAlpha = dimFor(0);
+      // Horizontal SDK bus line
+      ctx.beginPath();
+      ctx.moveTo(x0 + pW * 0.5, yBus);
+      ctx.lineTo(x0 + bw - pW * 0.5, yBus);
+      ctx.strokeStyle = hovered === 0 ? P.blue : P.ruleStrong;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      progs.forEach((p, i) => {
+        const px = x0 + i * (pW + pGap);
+        const mid = px + pW * 0.5;
+        // Rectilinear crisp flat module plate
+        ctx.fillStyle = hovered === 0 ? P.surface : P.surface2;
+        ctx.fillRect(px, yProg, pW, hProg);
+        ctx.strokeStyle = hovered === 0 ? P.blueLine : P.ruleStrong;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px + 0.5, yProg + 0.5, pW - 1, hProg - 1);
+        ctx.fillStyle = hovered === 0 ? P.blue : P.ink3;
+        ctx.fillRect(px, yProg, pW, 2);
+
+        ctx.textAlign = 'left';
+        ctx.font = '500 12.5px ' + SANS;
+        ctx.fillStyle = P.ink;
+        ctx.fillText(fitText(ctx, p.title, pW - 20), px + 11, yProg + 24);
+        ctx.font = '400 10.8px ' + SANS;
+        ctx.fillStyle = P.ink2;
+        ctx.fillText(fitText(ctx, p.sub, pW - 20), px + 11, yProg + 41);
+
+        // Drop vertical plug hairline into SDK bus
+        ctx.beginPath();
+        ctx.moveTo(mid, yProg + hProg);
+        ctx.lineTo(mid, yBus);
+        ctx.strokeStyle = hovered === 0 ? P.blue : P.ruleStrong;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        flatDot(ctx, mid, yBus, 2.2, hovered === 0 ? P.blue : P.ink3);
+      });
+
+      // Twin bus feeds down cleanly into the center of BOTH Userland modules
+      const uGap = 10;
+      const uW = (bw - uGap) / 2;
+      [x0 + uW * 0.5, x0 + uW + uGap + uW * 0.5].forEach((fx) => {
+        ctx.beginPath();
+        ctx.moveTo(fx, yBus);
+        ctx.lineTo(fx, yUser);
+        ctx.strokeStyle = P.blue;
+        ctx.lineWidth = 1.35;
+        ctx.stroke();
+        flatDot(ctx, fx, yBus, 2.2, P.blue);
+        flatDot(ctx, fx, yUser, 2.2, P.blue);
+      });
+      ctx.restore();
+
+      /* --- STRATUM 1: AGENT USERLAND (2 Functional Blocks) --- */
+      const userBlocks = [
+        { title: 'Public SDK & Agent Surface', sub: '54 SDK ops · 10 CLI nouns · 21 MCP tools' },
+        { title: 'Durable Sleep Supervisors',  sub: '1h idle → 0 PIDs · $0 waiting · instant wake' },
+      ];
+      ctx.save();
+      ctx.globalAlpha = dimFor(1);
+      userBlocks.forEach((u, i) => {
+        const ux = x0 + i * (uW + uGap);
+        ctx.fillStyle = hovered === 1 ? P.blueTint : P.surface;
+        ctx.fillRect(ux, yUser, uW, hUser);
+        ctx.strokeStyle = hovered === 1 ? P.blue : P.ruleStrong;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(ux + 0.5, yUser + 0.5, uW - 1, hUser - 1);
+
+        ctx.textAlign = 'left';
+        ctx.font = '500 12.2px ' + SANS;
+        ctx.fillStyle = P.ink;
+        ctx.fillText(fitText(ctx, u.title, uW - 22), ux + 12, yUser + 19);
+        ctx.font = '400 10.6px ' + SANS;
+        ctx.fillStyle = P.ink2;
+        ctx.fillText(fitText(ctx, u.sub, uW - 22), ux + 12, yUser + 35);
+
+        // Active conduit down to microkernel
+        const cx = ux + uW * 0.5;
+        flatCurve(ctx, [cx, yUser + hUser], [cx, yCore - 6], [cx, yCore - 6], [cx, yCore], P.blue, {
+          width: 1.4,
+          tick: (t * 0.55 + i * 0.4) % 1,
+          tickColor: P.blue,
+        });
+      });
+      ctx.restore();
+
+      /* --- STRATUM 2: HERO MERCURY-CORE MICROKERNEL (With 6 Primitive Die Cells) --- */
+      ctx.save();
+      ctx.globalAlpha = dimFor(2);
+      ctx.fillStyle = hovered === 2 ? P.blueTint2 : P.blueTint;
+      ctx.fillRect(x0, yCore, bw, hCore);
+      ctx.strokeStyle = P.blue;
+      ctx.lineWidth = hovered === 2 ? 1.6 : 1.3;
+      ctx.strokeRect(x0 + 0.5, yCore + 0.5, bw - 1, hCore - 1);
+      ctx.fillStyle = P.blue;
+      ctx.fillRect(x0, yCore, bw, 3);
+
+      // Microkernel top bar
+      ctx.textAlign = 'left';
+      ctx.font = '600 13.5px ' + SANS;
+      ctx.fillStyle = P.ink;
+      ctx.fillText('mercury-core Microkernel', x0 + 14, yCore + 24);
+      ctx.textAlign = 'right';
+      ctx.font = '400 11px ' + SANS;
+      ctx.fillStyle = P.blue;
+      ctx.fillText('66 µs STRICT SQLite WAL  ·  OS Kernel Peer Auth', x0 + bw - 14, yCore + 24);
+
+      // 6 crisp rectilinear primitive die cells embedded inside the kernel
+      const prims = ['Scope', 'Message', 'Record', 'Claim', 'Watch', 'Request'];
+      const prPad = 14;
+      const prGap = 7;
+      const prW = (bw - prPad * 2 - prGap * 5) / 6;
+      const prY = yCore + 38;
+      const prH = 32;
+      prims.forEach((name, idx) => {
+        const px = x0 + prPad + idx * (prW + prGap);
+        ctx.fillStyle = P.surface2;
+        ctx.fillRect(px, prY, prW, prH);
+        ctx.strokeStyle = P.blueLine;
+        ctx.lineWidth = 0.9;
+        ctx.strokeRect(px + 0.5, prY + 0.5, prW - 1, prH - 1);
+        ctx.textAlign = 'center';
+        ctx.font = '500 11.4px ' + SANS;
+        ctx.fillStyle = P.ink;
+        ctx.fillText(name, px + prW * 0.5, prY + 20);
+      });
+      ctx.restore();
+
+      /* --- STRATUM 3: SURGICAL CRIMSON OS SANDBOX & TRUST BOUNDARY --- */
+      ctx.save();
+      ctx.globalAlpha = dimFor(3);
+      ctx.fillStyle = P.redTint;
+      ctx.fillRect(x0, yWall, bw, hWall);
+      ctx.beginPath();
+      ctx.moveTo(x0, yWall);
+      ctx.lineTo(x0 + bw, yWall);
+      ctx.moveTo(x0, yWall + hWall);
+      ctx.lineTo(x0 + bw, yWall + hWall);
+      ctx.strokeStyle = P.red;
+      ctx.lineWidth = hovered === 3 ? 1.6 : 1.25;
+      ctx.stroke();
+
+      // Solid crimson left anchor
+      ctx.fillStyle = P.red;
+      ctx.fillRect(x0, yWall, 3, hWall);
+
+      drawLatoLabel(ctx, 'OS SANDBOX & TRUST BOUNDARY', x0 + 14, yWall + hWall * 0.5 + 3.5, {
+        size: 10.2,
+        color: P.red,
+      });
+
+      ctx.textAlign = 'right';
+      ctx.font = '400 11px ' + SANS;
+      ctx.fillStyle = P.ink2;
+      ctx.fillText('Linux bwrap + Landlock + seccomp  ·  macOS Seatbelt  ·  No self-approval', x0 + bw - 14, yWall + hWall * 0.5 + 3.5);
+      ctx.restore();
+
+      /* --- STRATUM 4: 4 CONFINED RUNTIME PROCESS ENVELOPES --- */
+      const runtimes = [
+        { name: 'Claude Code', sub: 'Stock CLI · Envelope' },
+        { name: 'Codex',       sub: 'Stock CLI · Envelope' },
+        { name: 'OpenCode',    sub: 'Stock CLI · Envelope' },
+        { name: 'Antigravity', sub: 'Stock ACP · Envelope' },
+      ];
+      const rGap = 10;
+      const rW = (bw - rGap * 3) / 4;
+
+      ctx.save();
+      ctx.globalAlpha = dimFor(4);
+      runtimes.forEach((rt, i) => {
+        const rx = x0 + i * (rW + rGap);
+        const mid = rx + rW * 0.5;
+
+        // Vertical verified socket conduit piercing ONLY the narrow aperture up to mercury-core
+        ctx.beginPath();
+        ctx.moveTo(mid, yCore + hCore);
+        ctx.lineTo(mid, yWall);
+        ctx.moveTo(mid, yWall + hWall);
+        ctx.lineTo(mid, yRun);
+        ctx.strokeStyle = hovered === 4 ? P.blue : P.ruleStrong;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Crisp aperture ticks where conduit meets trust wall
+        flatDot(ctx, mid, yCore + hCore, 2.2, P.blue);
+        flatDot(ctx, mid, yRun, 2.2, hovered === 4 ? P.blue : P.ink2);
+
+        // Process Envelope rectilinear chamber
+        ctx.fillStyle = hovered === 4 ? P.surface : P.surface2;
+        ctx.fillRect(rx, yRun, rW, hRun);
+        ctx.strokeStyle = hovered === 4 ? P.ink : P.ruleStrong;
+        ctx.lineWidth = 1.1;
+        ctx.strokeRect(rx + 0.5, yRun + 0.5, rW - 1, hRun - 1);
+        ctx.fillStyle = hovered === 4 ? P.ink : P.ruleStrong;
+        ctx.fillRect(rx, yRun + hRun - 2, rW, 2);
+
+        ctx.textAlign = 'left';
+        ctx.font = '500 12.5px ' + SANS;
+        ctx.fillStyle = P.ink;
+        ctx.fillText(fitText(ctx, rt.name, rW - 20), rx + 11, yRun + 24);
+        ctx.font = '400 10.6px ' + SANS;
+        ctx.fillStyle = P.ink3;
+        ctx.fillText(fitText(ctx, rt.sub, rW - 20), rx + 11, yRun + 42);
+      });
+      ctx.restore();
+    }
+
+    function drawMobile(ctx, w, h, P) {
+      clearFlat(ctx, w, h, P);
+      const pad = 16;
+      const cw = w - pad * 2;
+      let y = 16;
+      rowBounds = [];
+
+      // 1. Programs
+      drawLatoLabel(ctx, '01 · REPLACEABLE PROGRAMS', pad, y + 10, { size: 9.8, color: P.ink3 });
+      ctx.save();
+      ctx.fillStyle = P.surface;
+      ctx.fillRect(pad, y + 18, cw, 44);
+      ctx.strokeStyle = P.ruleStrong;
+      ctx.strokeRect(pad + 0.5, y + 18.5, cw - 1, 43);
+      ctx.font = '500 12.5px ' + SANS;
+      ctx.fillStyle = P.ink;
+      ctx.fillText('Terminal · Web · Telegram · Slack · Voice', pad + 12, y + 44, cw - 24);
+      ctx.restore();
+      rowBounds[0] = { y0: y, y1: y + 66 };
+      y += 74;
+
+      // 2. Userland
+      drawLatoLabel(ctx, '02 · AGENT USERLAND', pad, y + 10, { size: 9.8, color: P.ink3 });
+      ctx.save();
+      ctx.fillStyle = P.surface;
+      ctx.fillRect(pad, y + 18, cw, 42);
+      ctx.strokeStyle = P.ruleStrong;
+      ctx.strokeRect(pad + 0.5, y + 18.5, cw - 1, 41);
+      ctx.font = '400 12px ' + SANS;
+      ctx.fillStyle = P.ink2;
+      ctx.fillText('54 SDK ops · 10 CLI nouns · 21 MCP tools · $0 sleep', pad + 12, y + 43, cw - 24);
+      ctx.restore();
+      rowBounds[1] = { y0: y, y1: y + 64 };
+      y += 72;
+
+      // 3. Hero Kernel
+      drawLatoLabel(ctx, '03 · MERCURY-CORE MICROKERNEL', pad, y + 10, { size: 9.8, color: P.blue });
+      ctx.save();
+      ctx.fillStyle = P.blueTint;
+      ctx.fillRect(pad, y + 18, cw, 64);
+      ctx.strokeStyle = P.blue;
+      ctx.strokeRect(pad + 0.5, y + 18.5, cw - 1, 63);
+      ctx.fillStyle = P.blue;
+      ctx.fillRect(pad, y + 18, cw, 2.5);
+      ctx.font = '600 12.8px ' + SANS;
+      ctx.fillStyle = P.ink;
+      ctx.fillText('Scope · Message · Record · Claim · Watch · Request', pad + 12, y + 43, cw - 24);
+      ctx.font = '400 11px ' + SANS;
+      ctx.fillStyle = P.blue;
+      ctx.fillText('66 µs STRICT SQLite WAL · OS Kernel Peer Auth', pad + 12, y + 64, cw - 24);
+      ctx.restore();
+      rowBounds[2] = { y0: y, y1: y + 86 };
+      y += 94;
+
+      // 4. Trust Wall
+      ctx.save();
+      ctx.fillStyle = P.redTint;
+      ctx.fillRect(pad, y, cw, 34);
+      ctx.strokeStyle = P.red;
+      ctx.strokeRect(pad + 0.5, y + 0.5, cw - 1, 33);
+      ctx.restore();
+      drawLatoLabel(ctx, 'OS SANDBOX & TRUST BOUNDARY', pad + 12, y + 21, { size: 9.6, color: P.red, maxW: cw - 24 });
+      rowBounds[3] = { y0: y, y1: y + 38 };
+      y += 46;
+
+      // 5. Runtimes
+      drawLatoLabel(ctx, '04 · CONFINED RUNTIMES', pad, y + 10, { size: 9.8, color: P.ink3 });
+      ctx.save();
+      ctx.fillStyle = P.surface;
+      ctx.fillRect(pad, y + 18, cw, 44);
+      ctx.strokeStyle = P.ruleStrong;
+      ctx.strokeRect(pad + 0.5, y + 18.5, cw - 1, 43);
+      ctx.font = '500 12.5px ' + SANS;
+      ctx.fillStyle = P.ink;
+      ctx.fillText('Claude Code · Codex · OpenCode · Antigravity', pad + 12, y + 44, cw - 24);
+      ctx.restore();
+      rowBounds[4] = { y0: y, y1: y + 66 };
+    }
 
     const handle = mountCanvas(
       canvas,
-      (ctx, w, h, P, t) => {
-        const narrow = w < 640;
-        drawAtmosphere(ctx, w, h, P, { gx: w * 0.56, gy: h * 0.56, gr: w * 0.72 });
-
-        const padX = narrow ? 14 : 24;
-        const labelW = narrow ? 0 : 126;
-        const sx = padX + labelW;
-        const sw = w - sx - padX;
-
-        const y1 = narrow ? 20 : 22;
-        const h1 = narrow ? 62 : 56;
-        const y2 = y1 + h1 + 22;
-        const h2 = narrow ? 62 : 56;
-        const y3 = y2 + h2 + 22;
-        const h3 = narrow ? 68 : 62;
-        const wallY = y3 + h3 + 22;
-        const y4 = wallY + 20;
-        const h4 = narrow ? 62 : 54;
-
-        layerRects = [
-          { y: y1, h: h1 },
-          { y: y2, h: h2 },
-          { y: y3, h: h3 },
-          { y: y4, h: h4 },
-        ];
-
-        // Vertical luminous optical conduits between strata (NOT dashed lines!)
-        const conduits12 = [0.16, 0.39, 0.62, 0.85];
-        conduits12.forEach((f, idx) => {
-          const x = sx + sw * f;
-          drawBeam(
-            ctx,
-            { x, y: y1 + h1 },
-            { x, y: y1 + h1 + 11 },
-            { x, y: y2 - 11 },
-            { x, y: y2 },
-            P,
-            { tone: 'cyan', width: hoveredLayer === 0 || hoveredLayer === 1 ? 1.8 : 1.15, alpha: 0.75, pulse: REDUCED ? undefined : (t * 0.42 + idx * 0.23) % 1 }
-          );
-        });
-        const conduits23 = [0.22, 0.5, 0.78];
-        conduits23.forEach((f, idx) => {
-          const x = sx + sw * f;
-          drawBeam(
-            ctx,
-            { x, y: y2 + h2 },
-            { x, y: y2 + h2 + 11 },
-            { x, y: y3 - 11 },
-            { x, y: y3 },
-            P,
-            { tone: 'cyan', width: hoveredLayer === 1 || hoveredLayer === 2 ? 1.8 : 1.25, alpha: 0.85, pulse: REDUCED ? undefined : (t * 0.48 + idx * 0.31) % 1 }
-          );
-        });
-        const conduits34 = [0.16, 0.39, 0.62, 0.85];
-        conduits34.forEach((f, idx) => {
-          const x = sx + sw * f;
-          drawBeam(
-            ctx,
-            { x, y: y3 + h3 },
-            { x, y: wallY },
-            { x, y: wallY },
-            { x, y: y4 },
-            P,
-            { tone: 'cyan', width: hoveredLayer === 2 || hoveredLayer === 3 ? 1.8 : 1.15, alpha: 0.72, pulse: REDUCED ? undefined : (t * 0.38 + idx * 0.27) % 1 }
-          );
-        });
-
-        // Left Stratum Titles (Desktop)
-        if (!narrow) {
-          const leftMeta = [
-            { y: y1 + h1 * 0.5, title: 'Programs', sub: 'public mercury-os' },
-            { y: y2 + h2 * 0.5, title: 'mercury', sub: 'userland & IPC' },
-            { y: y3 + h3 * 0.5, title: 'mercury-core', sub: 'microkernel' },
-            { y: y4 + h4 * 0.5, title: 'Runtimes', sub: 'OS sandbox vault' },
-          ];
-          leftMeta.forEach((m, i) => {
-            const hl = hoveredLayer === i;
-            ctx.save();
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.font = hl ? '600 12.2px Geist, system-ui, sans-serif' : '550 11.8px Geist, system-ui, sans-serif';
-            ctx.fillStyle = hl ? P.cyanBright : P.ink;
-            ctx.fillText(m.title, padX, m.y - 7);
-            ctx.font = '400 9.6px "Geist Mono", monospace';
-            ctx.fillStyle = P.ink3;
-            ctx.fillText(m.sub, padX, m.y + 8);
-            ctx.restore();
-          });
-        }
-
-        // STRATUM 1: Replaceable Programs (single sculpted glass sheet with 4 divided zones)
-        drawGlassPlate(ctx, sx, y1, sw, h1, 14, P, {
-          kind: 'plate',
-          active: hoveredLayer === 0,
-          tone: 'cyan',
-        });
-        const pCols = narrow
-          ? [
-              ['mercury-web', '0 private imports'],
-              ['Terminal · Apps', 'shared PTY · grants'],
-            ]
-          : [
-              ['mercury-web', '0 private imports'],
-              ['Your Terminal', 'shared PTY attach'],
-              ['Telegram & Slack', 'connected-app cards'],
-              ['inbox · top · voice', 'PID-bound OS grants'],
-            ];
-        const pw = sw / pCols.length;
-        pCols.forEach((col, i) => {
-          const cx = sx + pw * (i + 0.5);
-          if (i > 0) {
-            ctx.beginPath();
-            ctx.moveTo(sx + pw * i, y1 + 12);
-            ctx.lineTo(sx + pw * i, y1 + h1 - 12);
-            ctx.strokeStyle = P.hair;
-            ctx.lineWidth = 0.85;
-            ctx.stroke();
-          }
-          ctx.save();
-          ctx.textAlign = 'center';
-          ctx.font = '550 11.8px Geist, system-ui, sans-serif';
-          ctx.fillStyle = P.ink;
-          ctx.fillText(fitText(ctx, col[0], pw - 16), cx, y1 + h1 * 0.40);
-          ctx.font = '400 9.5px "Geist Mono", monospace';
-          ctx.fillStyle = P.ink3;
-          ctx.fillText(fitText(ctx, col[1], pw - 16), cx, y1 + h1 * 0.70);
-          ctx.restore();
-        });
-
-        // STRATUM 2: Userland & IPC (3 seamless precision zones)
-        drawGlassPlate(ctx, sx, y2, sw, h2, 14, P, {
-          kind: 'plate',
-          active: hoveredLayer === 1,
-          tone: 'cyan',
-        });
-        const uCols = narrow
-          ? [
-              ['CLI & MCP', '10 nouns · 21 tools'],
-              ['ACP Host & Spaces', '0-PID sleep · E2EE'],
-            ]
-          : [
-              ['CLI & MCP Surface', '10 nouns · 21 tools · guide'],
-              ['Supervisors & ACP Host', 'shared PTY · 1h → 0 PIDs'],
-              ['Spaces & Vault Gateway', 'SPAKE2 · Ed25519 · USD caps'],
-            ];
-        const uw = sw / uCols.length;
-        uCols.forEach((col, i) => {
-          const cx = sx + uw * (i + 0.5);
-          if (i > 0) {
-            ctx.beginPath();
-            ctx.moveTo(sx + uw * i, y2 + 12);
-            ctx.lineTo(sx + uw * i, y2 + h2 - 12);
-            ctx.strokeStyle = P.hair;
-            ctx.lineWidth = 0.85;
-            ctx.stroke();
-          }
-          ctx.save();
-          ctx.textAlign = 'center';
-          ctx.font = '550 11.8px Geist, system-ui, sans-serif';
-          ctx.fillStyle = P.ink;
-          ctx.fillText(fitText(ctx, col[0], uw - 18), cx, y2 + h2 * 0.40);
-          ctx.font = '400 9.5px "Geist Mono", monospace';
-          ctx.fillStyle = P.ink3;
-          ctx.fillText(fitText(ctx, col[1], uw - 18), cx, y2 + h2 * 0.70);
-          ctx.restore();
-        });
-
-        // STRATUM 3: Focal Heart — mercury-core Microkernel Slab
-        drawGlassPlate(ctx, sx, y3, sw, h3, 15, P, {
-          kind: 'core',
-          active: hoveredLayer === 2,
-          tone: 'cyan',
-          halo: true,
-        });
-        ctx.save();
-        ctx.textAlign = 'center';
-        ctx.font = '600 12.6px Geist, system-ui, sans-serif';
-        ctx.fillStyle = P.ink;
-        ctx.fillText(
-          fitText(ctx, narrow
-            ? 'mercury-core · Six Kernel Primitives & Grants'
-            : 'mercury-core · Kernel Primitives (Scope · Message · Record · Claim · Watch · Request · Grants)', sw - 28),
-          sx + sw * 0.5,
-          y3 + h3 * 0.39
-        );
-        ctx.font = '500 9.9px "Geist Mono", monospace';
-        ctx.fillStyle = P.cyanBright;
-        ctx.fillText(
-          fitText(ctx, narrow
-            ? 'SO_PEERPIDFD · 66 µs WAL · LINEAGE barred'
-            : 'SO_PEERPIDFD & Mach audit_token · STRICT SQLite WAL (66 µs p50) · LINEAGE barred from answers', sw - 28),
-          sx + sw * 0.5,
-          y3 + h3 * 0.71
-        );
-        ctx.restore();
-
-        // REFRACTIVE TRUST HORIZON (replaces dashed sandbox rectangle!)
-        drawTrustHorizon(ctx, sx, sx + sw, wallY, P, 'trust boundary · os peer auth & sandbox', 'coral');
-
-        // STRATUM 4: Recessed OS-Confined Stock Runtimes Vault
-        drawGlassPlate(ctx, sx, y4, sw, h4, 14, P, {
-          kind: 'vault',
-          active: hoveredLayer === 3,
-          tone: 'coral',
-        });
-        const runtimes = narrow
-          ? ['Claude · Codex', 'Antigravity · OpenCode']
-          : ['Claude Code', 'Codex', 'Antigravity & OpenCode', 'ACP Registry CLIs'];
-        const rw = sw / runtimes.length;
-        runtimes.forEach((rt, i) => {
-          const cx = sx + rw * (i + 0.5);
-          if (i > 0) {
-            ctx.beginPath();
-            ctx.moveTo(sx + rw * i, y4 + 12);
-            ctx.lineTo(sx + rw * i, y4 + h4 - 12);
-            ctx.strokeStyle = P.hair;
-            ctx.lineWidth = 0.85;
-            ctx.stroke();
-          }
-          ctx.save();
-          ctx.font = '500 11.2px Geist, system-ui, sans-serif';
-          const fitted = fitText(ctx, rt, rw - (narrow ? 16 : 32));
-          const tw = ctx.measureText(fitted).width;
-          if (!narrow) {
-            drawOrb(ctx, cx - tw * 0.5 - 10, y4 + h4 * 0.5, 4.0, P, 'cyan', t + i * 0.6);
-          }
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = P.ink;
-          ctx.fillText(fitted, cx + (narrow ? 0 : 7), y4 + h4 * 0.5);
-          ctx.restore();
-        });
-      },
-      { height: (w) => (w < 640 ? 378 : 344), animate: true }
+      (ctx, w, h, P, t) => (w < 680 ? drawMobile(ctx, w, h, P) : drawDesktop(ctx, w, h, P, t)),
+      { height: (w) => (w < 680 ? 372 : 396), animate: true }
     );
 
-    canvas.addEventListener('pointermove', (e) => {
-      const r = canvas.getBoundingClientRect();
-      const my = e.clientY - r.top;
-      let hit = -1;
-      for (let i = 0; i < layerRects.length; i++) {
-        if (my >= layerRects[i].y && my <= layerRects[i].y + layerRects[i].h) {
-          hit = i;
-          break;
+    if (canvas) {
+      canvas.addEventListener('mousemove', (e) => {
+        const r = canvas.getBoundingClientRect();
+        const my = e.clientY - r.top;
+        let hit = -1;
+        rowBounds.forEach((b, i) => {
+          if (b && my >= b.y0 && my <= b.y1) hit = i;
+        });
+        if (hit !== hovered) {
+          hovered = hit;
+          canvas.style.cursor = hit >= 0 ? 'pointer' : 'default';
+          if (captionEl) captionEl.textContent = hit >= 0 ? STRATA[hit].cap : DEFAULT_CAP;
+          if (handle) handle.drawNow();
         }
-      }
-      if (hit !== hoveredLayer) {
-        hoveredLayer = hit;
-        canvas.style.cursor = hit >= 0 ? 'pointer' : 'default';
-        if (capEl) capEl.textContent = hit >= 0 ? LAYER_HINTS[hit] : DEFAULT_CAP;
-        if (handle) handle.drawNow();
-      }
-    });
-    canvas.addEventListener('pointerleave', () => {
-      if (hoveredLayer !== -1) {
-        hoveredLayer = -1;
-        if (capEl) capEl.textContent = DEFAULT_CAP;
-        if (handle) handle.drawNow();
-      }
-    });
-
+      });
+      canvas.addEventListener('mouseleave', () => {
+        if (hovered !== -1) {
+          hovered = -1;
+          canvas.style.cursor = 'default';
+          if (captionEl) captionEl.textContent = DEFAULT_CAP;
+          if (handle) handle.drawNow();
+        }
+      });
+    }
     return handle;
   }
 
-  /* ============================================================================
-     4. ARCHITECTURE.HTML FIGURE 2 — HIERARCHICAL CLAIMS & BFS DEADLOCK REFUSAL
-     ============================================================================ */
+  /* ========================================================================
+     4. ARCHITECTURE FIG 2 — Flat 2D Directory Caliper + Deadlock Ring
+     ======================================================================== */
   function initArchClaimsFigure(canvas) {
-    if (!canvas) return null;
+    function drawCaliper(ctx, ox, oy, pw, ph, P) {
+      drawLatoLabel(ctx, 'A · CONTAINMENT & ANTI-STARVATION', ox + 22, oy + 26, {
+        size: 10.2,
+        color: P.ink3,
+        maxW: pw - 44,
+      });
 
-    function drawTreePanel(ctx, ox, oy, pw, ph, P, t) {
       ctx.save();
-      ctx.font = '500 9.4px "Geist Mono", monospace';
-      ctx.fillStyle = P.cyanBright;
-      ctx.fillText('A · SEGMENT CONTAINMENT & ANTI-STARVATION FIFO', ox, oy + 12);
-      ctx.restore();
+      const pad = 22;
+      const totalW = pw - pad * 2;
+      const barY = oy + ph * 0.56;
+      const barH = 60;
+      const gap = 6;
+      const srcW = totalW * 0.67;
+      const legW = totalW - srcW - gap;
+      const segW = (srcW - gap) / 2;
 
-      const root = { x: ox + pw * 0.52, y: oy + 44 };
-      const src = { x: ox + pw * 0.32, y: oy + 102 };
-      const leg = { x: ox + pw * 0.80, y: oy + 102 };
-      const auth = { x: ox + pw * 0.18, y: oy + 168 };
-      const ui = { x: ox + pw * 0.54, y: oy + 168 };
-
-      // Smooth optical tree filaments
-      drawBeam(ctx, root, { x: root.x, y: root.y + 26 }, { x: src.x, y: src.y - 26 }, src, P, { tone: 'amber', width: 1.4, alpha: 0.75 });
-      drawBeam(ctx, root, { x: root.x, y: root.y + 26 }, { x: leg.x, y: leg.y - 26 }, leg, P, { tone: 'cyan', width: 1.25, alpha: 0.6 });
-      drawBeam(ctx, src, { x: src.x, y: src.y + 28 }, { x: auth.x, y: auth.y - 28 }, auth, P, { tone: 'amber', width: 1.8, pulse: REDUCED ? 0.55 : (t * 0.42) % 1 });
-      drawBeam(ctx, src, { x: src.x, y: src.y + 28 }, { x: ui.x, y: ui.y - 28 }, ui, P, { tone: 'amber', width: 1.35, alpha: 0.7 });
-
-      // Nodes
-      // 1. repo root
-      drawMicroPill(ctx, root.x, root.y, 'repo root (-p .)', P, null, false);
-
-      // 2. src/ (Queued #1)
-      ctx.save();
+      const brY = barY - 30;
+      ctx.strokeStyle = P.ruleStrong;
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.arc(src.x, src.y, 15, 0, Math.PI * 2);
-      ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = P.amber;
-      ctx.lineWidth = 1.25;
+      ctx.moveTo(ox + pad + 0.5, barY - 8);
+      ctx.lineTo(ox + pad + 0.5, brY);
+      ctx.lineTo(ox + pad + srcW - 0.5, brY);
+      ctx.lineTo(ox + pad + srcW - 0.5, barY - 8);
       ctx.stroke();
-      ctx.setLineDash([]);
+
+      ctx.textAlign = 'center';
+      ctx.font = '500 11.2px ' + SANS;
+      ctx.fillStyle = P.ink2;
+      ctx.fillText('src/  ·  Queued #1 (Parent B)', ox + pad + srcW * 0.5, brY - 8);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = P.slateTint;
+      ctx.fillRect(ox + pad, barY, segW, barH);
+      ctx.strokeStyle = P.ruleStrong;
+      ctx.strokeRect(ox + pad + 0.5, barY + 0.5, segW - 1, barH - 1);
+      ctx.fillStyle = P.ink;
+      ctx.fillRect(ox + pad, barY, segW, 2.5);
+      ctx.font = '600 12.2px ' + SANS;
+      ctx.fillStyle = P.ink;
+      ctx.fillText('src/auth/', ox + pad + 10, barY + 25);
+      ctx.font = '400 10.5px ' + SANS;
+      ctx.fillStyle = P.ink2;
+      ctx.fillText('Held (-x) · A', ox + pad + 10, barY + 43);
+
+      const x2 = ox + pad + segW + gap;
+      ctx.fillStyle = P.bg;
+      ctx.fillRect(x2, barY, segW, barH);
+      ctx.strokeStyle = P.rule;
+      ctx.strokeRect(x2 + 0.5, barY + 0.5, segW - 1, barH - 1);
+      ctx.font = '500 12.2px ' + SANS;
+      ctx.fillStyle = P.ink2;
+      ctx.fillText('src/ui/', x2 + 10, barY + 25);
+      ctx.font = '400 10.5px ' + SANS;
+      ctx.fillStyle = P.ink3;
+      ctx.fillText('Waits #2 behind B', x2 + 10, barY + 43);
+
+      const x3 = ox + pad + srcW + gap;
+      ctx.fillStyle = P.blueTint;
+      ctx.fillRect(x3, barY, legW, barH);
+      ctx.strokeStyle = P.blueLine;
+      ctx.strokeRect(x3 + 0.5, barY + 0.5, legW - 1, barH - 1);
+      ctx.fillStyle = P.blue;
+      ctx.fillRect(x3, barY, legW, 2.5);
+      ctx.font = '600 11.8px ' + SANS;
+      ctx.fillStyle = P.ink;
+      ctx.fillText(fitText(ctx, 'src-legacy/', legW - 14), x3 + 9, barY + 25);
+      ctx.font = '500 10.5px ' + SANS;
+      ctx.fillStyle = P.blue;
+      ctx.fillText(fitText(ctx, 'Free · parallel', legW - 14), x3 + 9, barY + 43);
       ctx.restore();
-      drawOrb(ctx, src.x, src.y, 7.2, P, 'amber', t);
+    }
+
+    function drawDeadlock(ctx, ox, oy, pw, ph, P, t) {
+      drawLatoLabel(ctx, 'B · TRANSACTIONAL DEADLOCK REFUSAL', ox + 22, oy + 26, {
+        size: 10.2,
+        color: P.ink3,
+        maxW: pw - 44,
+      });
+
       ctx.save();
+      const cx = ox + pw * 0.5;
+      const cy = oy + ph * 0.54;
+      const rx = Math.min(pw * 0.24, 72);
+      const ry = 38;
+      const bX = cx - rx;
+      const rX = cx + rx;
+
+      flatCurve(ctx, [bX + 6, cy - 8], [cx - 26, cy - ry - 10], [cx + 26, cy - ry - 10], [rX - 6, cy - 8], P.ink2, {
+        width: 1.3,
+        tick: (t * 0.35) % 1,
+        tickColor: P.ink,
+      });
+      arrowHead(ctx, rX - 5, cy - 9, 0.45, 5, P.ink2);
+      ctx.textAlign = 'center';
+      ctx.font = '400 11px ' + SANS;
+      ctx.fillStyle = P.ink2;
+      ctx.fillText('waits for mixer', cx, cy - ry - 10);
+
+      flatCurve(ctx, [rX - 6, cy + 8], [cx + 28, cy + ry + 4], [cx + 16, cy + ry + 2], [cx + 7, cy + ry], P.red, {
+        width: 1.4,
+      });
+      ctx.strokeStyle = P.red;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + ry - 8);
+      ctx.lineTo(cx, cy + ry + 8);
+      ctx.stroke();
+
+      ctx.font = '500 11px ' + SANS;
+      ctx.fillStyle = P.red;
+      ctx.fillText('Circle refused atomically', cx, cy + ry + 26);
+
+      flatDot(ctx, bX, cy, 5, P.ink, P.ruleStrong);
+      flatDot(ctx, rX, cy, 5, P.red, P.redLine);
+
       ctx.textAlign = 'right';
-      ctx.font = '600 11px "Geist Mono", monospace';
+      ctx.font = '600 12.5px ' + SANS;
       ctx.fillStyle = P.ink;
-      ctx.fillText('src/', src.x - 20, src.y - 2);
-      ctx.font = '500 9.4px "Geist Mono", monospace';
-      ctx.fillStyle = P.amberBright;
-      ctx.fillText('QUEUED #1 · B', src.x - 20, src.y + 12);
-      ctx.restore();
-
-      // 3. src-legacy/ (Free disjoint)
-      drawOrb(ctx, leg.x, leg.y, 8, P, 'cyan', t + 0.9);
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.font = '600 10.6px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink;
-      ctx.fillText('src-legacy/', leg.x, leg.y + 22);
-      ctx.font = '500 9.2px "Geist Mono", monospace';
-      ctx.fillStyle = P.cyanBright;
-      ctx.fillText('FREE · disjoint', leg.x, leg.y + 35);
-      ctx.restore();
-
-      // 4. src/auth/ (Held -x with exclusion shield)
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(auth.x, auth.y, 19, 0, Math.PI * 2);
-      ctx.fillStyle = P.amberSoft;
-      ctx.fill();
-      ctx.strokeStyle = P.amber;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.restore();
-      drawOrb(ctx, auth.x, auth.y, 8.5, P, 'amber', t + 0.3);
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.font = '600 10.8px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink;
-      ctx.fillText('src/auth/', auth.x, auth.y + 30);
-      ctx.font = '500 9.2px "Geist Mono", monospace';
-      ctx.fillStyle = P.amberBright;
-      ctx.fillText('HELD (-x) · A', auth.x, auth.y + 43);
-      ctx.restore();
-
-      // 5. src/ui/ (Free path, queued #2 behind parent B for anti-starvation!)
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(ui.x, ui.y, 16, 0, Math.PI * 2);
-      ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = P.amber;
-      ctx.lineWidth = 1.25;
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-      drawOrb(ctx, ui.x, ui.y, 7.2, P, 'amber', t + 1.4);
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.font = '600 10.6px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink;
-      ctx.fillText('src/ui/ (free!)', ui.x, ui.y + 30);
-      ctx.font = '500 9.2px "Geist Mono", monospace';
-      ctx.fillStyle = P.amberBright;
-      ctx.fillText('QUEUED #2 · behind B', ui.x, ui.y + 43);
-      ctx.restore();
-    }
-
-    function drawDeadlockPanel(ctx, ox, oy, pw, ph, P, t) {
-      ctx.save();
-      ctx.font = '500 9.4px "Geist Mono", monospace';
-      ctx.fillStyle = P.cyanBright;
-      ctx.fillText('B · TRANSACTIONAL BFS DEADLOCK REFUSAL', ox, oy + 12);
-      ctx.restore();
-
-      const cy = oy + 114;
-      const bx = ox + pw * 0.21;
-      const rx = ox + pw * 0.79;
-      const mx = (bx + rx) * 0.5;
-
-      // Upper valid wait arc: Baker -> Rolls (waits for mixer)
-      drawBeam(
-        ctx,
-        { x: bx + 12, y: cy - 14 },
-        { x: bx + pw * 0.16, y: cy - 64 },
-        { x: rx - pw * 0.16, y: cy - 64 },
-        { x: rx - 12, y: cy - 14 },
-        P,
-        { tone: 'amber', width: 1.75, pulse: REDUCED ? 0.52 : (t * 0.45) % 1 }
-      );
-      drawMicroPill(ctx, mx, cy - 58, 'waits for mixer', P, 'amber', false);
-
-      // Lower cycle-closing request: Rolls -> hits central BFS Deflection Shield!
-      const shieldX = mx + 6;
-      const shieldY = cy + 44;
-      drawBeam(
-        ctx,
-        { x: rx - 12, y: cy + 14 },
-        { x: rx - pw * 0.10, y: cy + 44 },
-        { x: shieldX + 24, y: shieldY },
-        { x: shieldX + 10, y: shieldY },
-        P,
-        { tone: 'coral', width: 2.0, pulse: REDUCED ? 0.7 : (t * 0.65) % 1 }
-      );
-      // Faint blocked shadow continuation toward Baker
-      drawBeam(
-        ctx,
-        { x: shieldX - 10, y: shieldY },
-        { x: bx + pw * 0.14, y: cy + 44 },
-        { x: bx + pw * 0.08, y: cy + 32 },
-        { x: bx + 14, y: cy + 14 },
-        P,
-        { tone: 'coral', dimmed: true }
-      );
-
-      // Sculpted coral diamond BFS cycle shield
-      ctx.save();
-      ctx.translate(shieldX, shieldY);
-      ctx.rotate(Math.PI / 4);
-      ctx.beginPath();
-      ctx.roundRect(-8, -8, 16, 16, 3);
-      ctx.fillStyle = P.coralSoft;
-      ctx.fill();
-      ctx.strokeStyle = P.coralBright;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.restore();
-
-      drawMicroPill(ctx, mx, cy + 72, '× REFUSED · circle detected', P, 'coral', false);
-
-      // Baker Orb
-      drawOrb(ctx, bx, cy, 12, P, 'amber', t);
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.font = '600 12.2px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink;
-      ctx.fillText('Baker', bx, cy + 28);
-      ctx.font = '400 9.4px "Geist Mono", monospace';
-      ctx.fillStyle = P.amberBright;
-      ctx.fillText('holds oven', bx, cy + 42);
+      ctx.fillText('Baker', bX - 14, cy - 1);
+      ctx.font = '400 10.5px ' + SANS;
       ctx.fillStyle = P.ink3;
-      ctx.fillText('le-8a1f…', bx, cy + 55);
-      ctx.restore();
+      ctx.fillText('holds oven', bX - 14, cy + 13);
 
-      // Rolls Orb
-      drawOrb(ctx, rx, cy, 12, P, 'coral', t + 0.7);
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.font = '600 12.2px Geist, system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.font = '600 12.5px ' + SANS;
       ctx.fillStyle = P.ink;
-      ctx.fillText('Rolls (caller)', rx, cy + 28);
-      ctx.font = '400 9.4px "Geist Mono", monospace';
-      ctx.fillStyle = P.coralBright;
-      ctx.fillText('holds mixer', rx, cy + 42);
+      ctx.fillText('Rolls', rX + 14, cy - 1);
+      ctx.font = '400 10.5px ' + SANS;
       ctx.fillStyle = P.ink3;
-      ctx.fillText('le-3c09…', rx, cy + 55);
-      ctx.restore();
-    }
-
-    function drawStateRail(ctx, x, y, w, P) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(x, y - 14);
-      ctx.lineTo(x + w, y - 14);
-      ctx.strokeStyle = P.hair;
-      ctx.lineWidth = 0.85;
-      ctx.stroke();
-
-      const steps = [
-        { dot: 'cyan',  label: 'FREE' },
-        { dot: 'amber', label: 'HELD (30m def, ≤12h)' },
-        { dot: 'amber', label: 'QUEUED (exit 2)' },
-        { dot: 'ok',    label: 'RESERVED (120s confirm)' },
-      ];
-      ctx.font = '500 9.8px "Geist Mono", monospace';
-      ctx.textBaseline = 'middle';
-      const narrow = w < 620;
-      if (narrow) {
-        ctx.textAlign = 'center';
-        ctx.fillStyle = P.ink2;
-        ctx.fillText('FREE → HELD (30m def, ≤12h)', x + w * 0.5, y - 1);
-        ctx.fillStyle = P.ink3;
-        ctx.fillText('QUEUED (exit 2) → RESERVED (120s) → HELD', x + w * 0.5, y + 14);
-      } else {
-        let curX = x + 4;
-        steps.forEach((st, i) => {
-          const tc = toneColors(P, st.dot);
-          ctx.beginPath();
-          ctx.arc(curX + 4, y + 5, 3.6, 0, Math.PI * 2);
-          ctx.fillStyle = tc.main;
-          ctx.fill();
-          ctx.textAlign = 'left';
-          ctx.fillStyle = P.ink2;
-          ctx.fillText(st.label, curX + 13, y + 5.5);
-          curX += 13 + ctx.measureText(st.label).width + 14;
-          if (i < steps.length - 1) {
-            ctx.fillStyle = P.ink3;
-            ctx.fillText(i === 1 ? '·' : '→', curX - 6, y + 5.5);
-            curX += 12;
-          }
-        });
-        ctx.textAlign = 'right';
-        ctx.fillStyle = P.ink3;
-        ctx.fillText('--no-wait (exit 1) · --watch', x + w, y + 5.5);
-      }
+      ctx.fillText('holds mixer', rX + 14, cy + 13);
       ctx.restore();
     }
 
     return mountCanvas(
       canvas,
       (ctx, w, h, P, t) => {
-        const stacked = w < 680;
-        drawAtmosphere(ctx, w, h, P, { gx: w * 0.5, gy: h * 0.45, gr: w * 0.72, orbitalRings: false });
+        clearFlat(ctx, w, h, P);
+        const stacked = w < 660;
+        const railH = stacked ? 44 : 34;
+        const bodyH = h - railH;
 
-        if (!stacked) {
-          const pad = 22;
-          const mid = w * 0.52;
-          drawTreePanel(ctx, pad, 16, mid - pad - 18, 224, P, t);
-
+        if (stacked) {
+          drawCaliper(ctx, 0, 0, w, bodyH * 0.5, P);
           ctx.beginPath();
-          ctx.moveTo(mid, 20);
-          ctx.lineTo(mid, 232);
-          ctx.strokeStyle = P.hair;
-          ctx.lineWidth = 0.85;
+          ctx.moveTo(20, bodyH * 0.5);
+          ctx.lineTo(w - 20, bodyH * 0.5);
+          ctx.strokeStyle = P.rule;
           ctx.stroke();
-
-          drawDeadlockPanel(ctx, mid + 22, 16, w - mid - pad - 22, 224, P, t);
-          drawStateRail(ctx, pad, h - 22, w - pad * 2, P);
+          drawDeadlock(ctx, 0, bodyH * 0.5, w, bodyH * 0.5, P, t);
         } else {
-          const pad = 16;
-          drawTreePanel(ctx, pad, 14, w - pad * 2, 220, P, t);
+          const splitX = w * 0.54;
+          drawCaliper(ctx, 0, 0, splitX, bodyH, P);
           ctx.beginPath();
-          ctx.moveTo(pad, 244);
-          ctx.lineTo(w - pad, 244);
-          ctx.strokeStyle = P.hair;
-          ctx.lineWidth = 0.85;
+          ctx.moveTo(splitX, 20);
+          ctx.lineTo(splitX, bodyH - 10);
+          ctx.strokeStyle = P.rule;
           ctx.stroke();
-          drawDeadlockPanel(ctx, pad, 258, w - pad * 2, 210, P, t);
-          drawStateRail(ctx, pad, h - 26, w - pad * 2, P);
+          drawDeadlock(ctx, splitX, 0, w - splitX, bodyH, P, t);
         }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(20, bodyH);
+        ctx.lineTo(w - 20, bodyH);
+        ctx.strokeStyle = P.rule;
+        ctx.stroke();
+        ctx.font = '400 11px ' + SANS;
+        ctx.fillStyle = P.ink3;
+        ctx.textAlign = 'center';
+        if (stacked) {
+          ctx.fillText('Free → Held (30m, ≤12h)', w * 0.5, bodyH + 17);
+          ctx.fillText('Queued (exit 2) → Reserved (120s)', w * 0.5, bodyH + 34);
+        } else {
+          ctx.fillText('Free  →  Held (30m default, ≤12h)  →  Queued (exit 2)  →  Reserved (120s confirm)', w * 0.5, bodyH + 21);
+        }
+        ctx.restore();
       },
-      { height: (w) => (w < 680 ? 532 : 278), animate: true }
+      { height: (w) => (w < 660 ? 500 : 284), animate: true }
     );
   }
 
-  /* ============================================================================
-     5. ARCHITECTURE.HTML FIGURE 3 — 3-PROCESS PRIVILEGE SEPARATION AIRLOCK
-     ============================================================================ */
+  /* ========================================================================
+     5. ARCHITECTURE FIG 3 — Flat 2D Architectural Vault Floorplan
+     ======================================================================== */
   function initArchSpacesFigure(canvas) {
-    if (!canvas) return null;
+    function drawChamber(ctx, x, y, w, h, P, side, opts) {
+      const leftVault = side === 'left';
+      const airW = w * 0.44;
+      const vltW = w - airW;
+      const vx = leftVault ? x : x + airW;
+      const wallX = leftVault ? x + vltW : x + airW;
+      const ax = leftVault ? x + vltW : x;
+
+      ctx.save();
+      ctx.fillStyle = leftVault ? P.blueTint : P.slateTint;
+      ctx.fillRect(vx, y, vltW, h);
+      ctx.fillStyle = P.bg;
+      ctx.fillRect(ax, y, airW, h);
+
+      ctx.strokeStyle = P.ruleStrong;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+
+      ctx.fillStyle = P.ink;
+      ctx.fillRect(wallX - 1.5, y, 3, h);
+      ctx.fillStyle = P.blue;
+      ctx.fillRect(wallX - 1.5, y + h * 0.5 - 5, 3, 10);
+
+      ctx.textAlign = 'left';
+      ctx.font = '600 12.5px ' + SANS;
+      ctx.fillStyle = P.ink;
+      ctx.fillText(fitText(ctx, opts.vTitle, vltW - 22), vx + 14, y + 32);
+      ctx.font = '400 10.8px ' + SANS;
+      ctx.fillStyle = P.ink2;
+      ctx.fillText(fitText(ctx, opts.vSub1, vltW - 22), vx + 14, y + 54);
+      ctx.font = '500 10.6px ' + SANS;
+      ctx.fillStyle = leftVault ? P.blue : P.ink3;
+      ctx.fillText(fitText(ctx, opts.vSub2, vltW - 22), vx + 14, y + 74);
+
+      ctx.font = '600 12px ' + SANS;
+      ctx.fillStyle = P.ink;
+      ctx.fillText('Transport', ax + 14, y + 32);
+      ctx.font = '500 10.6px ' + SANS;
+      ctx.fillStyle = P.ink3;
+      ctx.fillText('0 signing keys', ax + 14, y + 50);
+      ctx.font = '400 10.5px ' + SANS;
+      ctx.fillStyle = P.ink2;
+      ctx.fillText(fitText(ctx, opts.aSub, airW - 22), ax + 14, y + 74);
+
+      ctx.textAlign = 'center';
+      ctx.font = '400 10.2px ' + SANS;
+      ctx.fillStyle = P.ink3;
+      ctx.fillText('OS UID wall', wallX, y + h + 16);
+      ctx.restore();
+    }
 
     function drawDesktop(ctx, w, h, P, t) {
-      drawAtmosphere(ctx, w, h, P, { gx: w * 0.5, gy: h * 0.5, gr: w * 0.72 });
-
+      clearFlat(ctx, w, h, P);
       const pad = 22;
-      const boxW = Math.min(312, (w - pad * 2 - 196) * 0.5);
-      const lx = pad;
-      const rx = w - pad - boxW;
-      const topY = 22;
-      const boxH = h - 44;
+      const gap = Math.min(168, w * 0.22);
+      const chW = (w - pad * 2 - gap) / 2;
+      const chY = 46;
+      const chH = 98;
 
-      // Left Sovereign Enclosure (subtle glass frame — zero dashed borders!)
-      drawGlassPlate(ctx, lx, topY, boxW, boxH, 16, P, { kind: 'vault' });
-      ctx.save();
-      ctx.font = '500 9.2px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink3;
-      ctx.fillText('MEMBER MACHINE · SOVEREIGN KERNEL', lx + 16, topY + 22);
-      ctx.restore();
+      drawLatoLabel(ctx, 'MEMBER MACHINE · SOVEREIGN KERNEL', pad, 30, { size: 10, color: P.ink3, maxW: chW });
+      drawLatoLabel(ctx, 'SPACE HOST · SINGLE WAL JUDGE', pad + chW + gap, 30, { size: 10, color: P.ink3, maxW: chW });
 
-      // Right Sovereign Enclosure
-      drawGlassPlate(ctx, rx, topY, boxW, boxH, 16, P, { kind: 'vault', tone: 'cyan' });
-      ctx.save();
-      ctx.font = '500 9.2px "Geist Mono", monospace';
-      ctx.fillStyle = P.cyanBright;
-      ctx.fillText('SPACE HOST MACHINE · SINGLE JUDGE', rx + 16, topY + 22);
-      ctx.restore();
+      drawChamber(ctx, pad, chY, chW, chH, P, 'left', {
+        vTitle: 'mercury-core',
+        vSub1: 'Ed25519 signing keys',
+        vSub2: '7d SQLite outbox',
+        aSub: 'Seals outer packet',
+      });
 
-      const innerW = boxW - 24;
-      const c1Y = topY + 34;
-      const cH = 58;
-      const c2Y = c1Y + cH + 34;
+      drawChamber(ctx, pad + chW + gap, chY, chW, chH, P, 'right', {
+        vTitle: 'Host core',
+        vSub1: 'Verifies signer & ops',
+        vSub2: '66 µs STRICT WAL',
+        aSub: 'Unseals & submits',
+      });
 
-      // Left internal UID privilege bulkhead + optical transfer
-      drawBeam(
-        ctx,
-        { x: lx + boxW * 0.5, y: c1Y + cH },
-        { x: lx + boxW * 0.5, y: c1Y + cH + 17 },
-        { x: lx + boxW * 0.5, y: c2Y - 17 },
-        { x: lx + boxW * 0.5, y: c2Y },
-        P,
-        { tone: 'cyan', width: 1.5, pulse: REDUCED ? 0.5 : (t * 0.55) % 1 }
-      );
-      drawMicroPill(ctx, lx + boxW * 0.5, c1Y + cH + 17, 'separate service UID', P, null, false);
+      const xL = pad + chW + 2;
+      const xR = pad + chW + gap - 2;
+      const midX = w * 0.5;
+      const midY = chY + chH * 0.5;
 
-      // Left Top: Local mercury-core (Vaulted Key Core)
-      drawGlassPlate(ctx, lx + 12, c1Y, innerW, cH, 11, P, { kind: 'core' });
-      drawOrb(ctx, lx + 28, c1Y + 22, 5.5, P, 'cyan', t);
-      ctx.save();
-      ctx.font = '560 11.4px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink;
-      ctx.fillText('Local mercury-core (signs)', lx + 42, c1Y + 26);
-      ctx.font = '400 9.4px "Geist Mono", monospace';
-      ctx.fillStyle = P.cyanBright;
-      ctx.fillText(fitText(ctx, 'Pairwise signing key · 7d SQLite outbox', innerW - 24), lx + 24, c1Y + 45);
-      ctx.restore();
+      flatCurve(ctx, [xL, midY - 6], [midX, midY - 24], [midX, midY - 24], [xR - 4, midY - 6], P.blue, {
+        width: 1.4,
+        tick: (t * 0.42) % 1,
+        tickColor: P.blue,
+      });
+      arrowHead(ctx, xR - 1, midY - 6, 0.14, 5, P.blue);
 
-      // Left Bottom: Transport Worker (0 signing keys)
-      drawGlassPlate(ctx, lx + 12, c2Y, innerW, cH, 11, P, { kind: 'plate' });
-      ctx.save();
-      ctx.font = '560 11.2px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink;
-      ctx.fillText('Transport Worker (airlock)', lx + 24, c2Y + 24);
-      ctx.font = '400 9.4px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink2;
-      ctx.fillText(fitText(ctx, 'Packet-sealing key ONLY · 0 signing keys', innerW - 24), lx + 24, c2Y + 44);
-      ctx.restore();
+      flatCurve(ctx, [xL, midY + 12], [midX, midY + 28], [midX, midY + 28], [xR - 4, midY + 12], P.ruleStrong, {
+        width: 1.1,
+        dashed: true,
+        tick: (t * 0.30 + 0.4) % 1,
+        tickColor: P.ink2,
+      });
 
-      // Center Racing Open-Internet Light Corridor (routed cleanly below center typography!)
-      const midL = lx + boxW;
-      const midR = rx;
-      const midX = (midL + midR) * 0.5;
-      const cyL = c2Y + cH * 0.5;
-      const cyR = c1Y + cH * 0.5;
+      drawLatoLabel(ctx, 'OPEN INTERNET', midX, 30, { size: 10, color: P.ink3, align: 'center', maxW: gap - 8 });
 
-      // Primary blazing beam: Direct TLS 1.3 P2P (sweeps cleanly in middle-lower corridor)
-      drawBeam(
-        ctx,
-        { x: midL, y: cyL - 10 },
-        { x: midL + (midR - midL) * 0.36, y: cyL - 10 },
-        { x: midR - (midR - midL) * 0.36, y: cyR + 28 },
-        { x: midR, y: cyR + 8 },
-        P,
-        { tone: 'cyan', width: 2.1, pulse: REDUCED ? 0.55 : (t * 0.52) % 1 }
-      );
-      // Secondary racing arc: Blind Courier (sweeps gently beneath)
-      drawBeam(
-        ctx,
-        { x: midL, y: cyL + 10 },
-        { x: midX - 10, y: cyL + 30 },
-        { x: midX + 26, y: cyL + 12 },
-        { x: midR, y: cyR + 24 },
-        P,
-        { tone: 'iris', width: 1.35, alpha: 0.78, pulse: REDUCED ? 0.35 : (t * 0.34 + 0.3) % 1 }
-      );
-
-      drawMicroPill(ctx, midX, topY + 20, 'open internet', P, 'cyan', true);
       ctx.save();
       ctx.textAlign = 'center';
-      ctx.font = '560 11.8px Geist, system-ui, sans-serif';
+      ctx.font = '500 11.2px ' + SANS;
       ctx.fillStyle = P.ink;
-      ctx.fillText('Direct TLS 1.3 P2P', midX, topY + 52);
-      ctx.font = '400 9.6px "Geist Mono", monospace';
-      ctx.fillStyle = P.cyanBright;
-      ctx.fillText('raced vs. blind courier', midX, topY + 69);
+      ctx.fillText('Direct TLS 1.3', midX, midY + 4);
+      ctx.font = '400 10.2px ' + SANS;
       ctx.fillStyle = P.ink3;
-      ctx.fillText('0 keys · 0 plaintext', midX, h - 22);
-      ctx.restore();
-
-      // Right internal UID bulkhead + optical transfer
-      drawBeam(
-        ctx,
-        { x: rx + boxW * 0.5, y: c1Y + cH },
-        { x: rx + boxW * 0.5, y: c1Y + cH + 17 },
-        { x: rx + boxW * 0.5, y: c2Y - 17 },
-        { x: rx + boxW * 0.5, y: c2Y },
-        P,
-        { tone: 'cyan', width: 1.5, pulse: REDUCED ? 0.65 : (t * 0.55 + 0.4) % 1 }
-      );
-      drawMicroPill(ctx, rx + boxW * 0.5, c1Y + cH + 17, 'local AF_UNIX socket', P, null, false);
-
-      // Right Top: Host Transport Worker (airlock)
-      drawGlassPlate(ctx, rx + 12, c1Y, innerW, cH, 11, P, { kind: 'plate' });
-      ctx.save();
-      ctx.font = '560 11.2px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink;
-      ctx.fillText('Transport Worker (0 keys)', rx + 24, c1Y + 24);
-      ctx.font = '400 9.4px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink2;
-      ctx.fillText(fitText(ctx, 'Unseals packet → submits to local core', innerW - 24), rx + 24, c1Y + 44);
-      ctx.restore();
-
-      // Right Bottom: Host mercury-core (Single Judge)
-      drawGlassPlate(ctx, rx + 12, c2Y, innerW, cH, 11, P, { kind: 'core' });
-      drawOrb(ctx, rx + 28, c2Y + 22, 5.5, P, 'ok', t + 0.8);
-      ctx.save();
-      ctx.font = '560 11.4px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink;
-      ctx.fillText('Host mercury-core (66 µs WAL)', rx + 42, c2Y + 26);
-      ctx.font = '400 9.4px "Geist Mono", monospace';
-      ctx.fillStyle = P.okBright;
-      ctx.fillText(fitText(ctx, 'Verifies signer key, membership & op table', innerW - 24), rx + 24, c2Y + 45);
+      ctx.fillText('raced vs. blind courier', midX, chY + chH + 16);
       ctx.restore();
     }
 
-    function drawMobile(ctx, w, h, P, t) {
-      drawAtmosphere(ctx, w, h, P, { gx: w * 0.5, gy: h * 0.5, gr: h * 0.65 });
-      const pad = 14;
+    function drawMobile(ctx, w, h, P) {
+      clearFlat(ctx, w, h, P);
+      const pad = 18;
       const cw = w - pad * 2;
-
-      const steps = [
-        { k: 'core',  tone: 'cyan', title: '1 · Member mercury-core', sub: 'Signs envelope · 7-day SQLite outbox' },
-        { k: 'plate', tone: null,   title: '2 · Member Transport (separate UID)', sub: 'Packet-sealing key ONLY · 0 signing keys' },
-        { k: 'wire',  tone: 'cyan', title: 'Direct TLS 1.3 P2P vs. Blind Courier', sub: '0 keys · 0 plaintext on the wire' },
-        { k: 'plate', tone: null,   title: '3 · Host Transport (0 signing keys)', sub: 'Unseals packet → local core socket' },
-        { k: 'core',  tone: 'ok',   title: '4 · Host mercury-core (66 µs WAL)', sub: 'Verifies signer key, membership & op table' },
+      const rows = [
+        { t: 'Local mercury-core', s: 'Holds Ed25519 signing keys · 7d SQLite outbox', bar: P.blue },
+        { t: 'Transport Airlock (0 keys)', s: 'Separate OS UID · outer packet sealing only', bar: P.ruleStrong },
+        { t: 'Host Transport (0 keys)', s: 'Unseals packet over local AF_UNIX socket', bar: P.ruleStrong },
+        { t: 'Host mercury-core', s: 'Single WAL judge · verifies signer key & ops', bar: P.ink },
       ];
       let y = 18;
-      steps.forEach((st, idx) => {
-        if (idx > 0) {
-          drawBeam(
-            ctx,
-            { x: w * 0.5, y: y - 16 },
-            { x: w * 0.5, y: y - 8 },
-            { x: w * 0.5, y: y - 8 },
-            { x: w * 0.5, y },
-            P,
-            { tone: 'cyan', width: 1.5, pulse: REDUCED ? undefined : (t * 0.5 + idx * 0.2) % 1 }
-          );
-        }
-        if (st.k === 'wire') {
-          drawMicroPill(ctx, w * 0.5, y + 12, 'open internet · E2EE', P, 'cyan', true);
+      rows.forEach((row, i) => {
+        ctx.save();
+        ctx.fillStyle = row.bar;
+        ctx.fillRect(pad, y, 2.5, 42);
+        ctx.font = '600 12.5px ' + SANS;
+        ctx.fillStyle = P.ink;
+        ctx.fillText(row.t, pad + 12, y + 16);
+        ctx.font = '400 10.8px ' + SANS;
+        ctx.fillStyle = P.ink2;
+        ctx.fillText(fitText(ctx, row.s, cw - 14), pad + 12, y + 34);
+        ctx.restore();
+        if (i === 1) {
           ctx.save();
-          ctx.textAlign = 'center';
-          ctx.font = '550 11px Geist, system-ui, sans-serif';
-          ctx.fillStyle = P.ink;
-          ctx.fillText(st.title, w * 0.5, y + 32);
-          ctx.font = '400 9.4px "Geist Mono", monospace';
-          ctx.fillStyle = P.ink3;
-          ctx.fillText(st.sub, w * 0.5, y + 46);
+          ctx.beginPath();
+          ctx.moveTo(pad, y + 60);
+          ctx.lineTo(w - pad, y + 60);
+          ctx.strokeStyle = P.blue;
+          ctx.stroke();
           ctx.restore();
-          y += 72;
-        } else {
-          drawGlassPlate(ctx, pad, y, cw, 56, 11, P, { kind: st.k });
-          ctx.save();
-          ctx.font = '560 11.4px Geist, system-ui, sans-serif';
-          ctx.fillStyle = P.ink;
-          ctx.fillText(st.title, pad + 14, y + 23);
-          ctx.font = '400 9.4px "Geist Mono", monospace';
-          ctx.fillStyle = st.tone === 'ok' ? P.okBright : st.tone === 'cyan' ? P.cyanBright : P.ink2;
-          ctx.fillText(fitText(ctx, st.sub, cw - 28), pad + 14, y + 42);
-          ctx.restore();
+          drawLatoLabel(ctx, 'OPEN INTERNET · TLS 1.3 · 0 KEYS · 0 PLAINTEXT', pad, y + 53, {
+            size: 9.6,
+            color: P.blue,
+            maxW: cw,
+          });
           y += 74;
+        } else {
+          y += 56;
         }
       });
     }
 
     return mountCanvas(
       canvas,
-      (ctx, w, h, P, t) => {
-        if (w < 680) drawMobile(ctx, w, h, P, t);
-        else drawDesktop(ctx, w, h, P, t);
-      },
-      { height: (w) => (w < 680 ? 392 : 246), animate: true }
+      (ctx, w, h, P, t) => (w < 680 ? drawMobile(ctx, w, h, P) : drawDesktop(ctx, w, h, P, t)),
+      { height: (w) => (w < 680 ? 286 : 192), animate: true }
     );
   }
 
-  /* ============================================================================
-     6. BUILDERS.HTML ACT 3 — LIVE INTERACTIVE KERNEL TRACE STAGE
-     ============================================================================ */
+  /* ========================================================================
+     6. BUILDERS KERNEL TRACES — Pure Flat 2D 3-Track Swiss Sequence Plot
+     ======================================================================== */
   function initBuildersKernelFigure(canvas, getTrace) {
-    if (!canvas) return null;
-
     function drawDesktop(ctx, w, h, P, t, trace) {
-      drawAtmosphere(ctx, w, h, P, { gx: w * 0.5, gy: h * 0.5, gr: w * 0.68 });
+      clearFlat(ctx, w, h, P);
+      const labelX = 24;
+      const trackL = 176;
+      const trackR = w - 30;
+      const span = trackR - trackL;
+      const ys = [68, 152, 236];
+      const tracks = [
+        { name: 'Your Program',   sub: 'mercury-os SDK' },
+        { name: 'mercury-core',   sub: '66 µs SQLite WAL' },
+        { name: 'Confined Agent', sub: 'OS-sandboxed runtime' },
+      ];
 
-      const pad = 22;
-      const innerW = w - pad * 2;
-      const gap = 16;
+      tracks.forEach((tr, i) => {
+        const y = ys[i];
+        const dim = trace === 'sigkill' && i === 2;
+        ctx.save();
+        ctx.globalAlpha = dim ? 0.42 : 1;
+        ctx.font = (i === 1 ? '600' : '500') + ' 12.5px ' + SANS;
+        ctx.fillStyle = i === 1 ? P.blue : P.ink;
+        ctx.fillText(tr.name, labelX, y - 3);
+        ctx.font = '400 10.6px ' + SANS;
+        ctx.fillStyle = P.ink3;
+        ctx.fillText(tr.sub, labelX, y + 13);
 
-      // Top row: Programs (65%) + Live Space (35%)
-      const topY = 18;
-      const topH = 64;
-      const progW = innerW * 0.65 - gap * 0.5;
-      const fleetX = pad + progW + gap;
-      const fleetW = innerW - progW - gap;
+        ctx.beginPath();
+        ctx.moveTo(trackL, y);
+        ctx.lineTo(trackR, y);
+        ctx.strokeStyle = i === 1 ? P.blueLine : P.rule;
+        ctx.lineWidth = i === 1 ? 1.4 : 1;
+        ctx.stroke();
+        ctx.restore();
+      });
 
-      // Center row: mercury-core
-      const coreY = topY + topH + 42;
-      const coreH = 62;
+      const px = (u) => trackL + span * u;
 
-      // Bottom row: Userland (48%) + Confined Runtimes (52%)
-      const wallY = coreY + coreH + 24;
-      const botY = wallY + 20;
-      const botH = 64;
-      const userW = innerW * 0.48 - gap * 0.5;
-      const runX = pad + userW + gap;
-      const runW = innerW - userW - gap;
-
-      const active = {
-        programs: trace === 'sigkill' || trace === 'refusal' || trace === 'pty',
-        fleet:    trace === 'pty',
-        core:     true,
-        userland: trace === 'sleep',
-        runtimes: trace === 'sleep' || trace === 'refusal' || trace === 'pty',
-      };
-
-      // Optical Conduits between Plates
-      const xProg = pad + progW * 0.5;
-      const xFleet = fleetX + fleetW * 0.5;
-      const xUser = pad + userW * 0.5;
-      const xRun = runX + runW * 0.5;
-
-      // 1. Programs <-> Core conduit
       if (trace === 'sigkill') {
-        // Left lane: write goes down -> commits, shatters with SIGKILL on return
-        const xKill = xProg - 42;
-        const xRec = xProg + 42;
-        drawBeam(ctx, { x: xKill, y: topY + topH }, { x: xKill, y: coreY - 21 }, { x: xKill, y: coreY - 21 }, { x: xKill, y: coreY }, P, {
-          tone: 'coral', width: 1.9, pulse: REDUCED ? 0.5 : (t * 0.6) % 1,
+        const xW = px(0.14);
+        const xCommit = px(0.32);
+        const xKill = px(0.46);
+        const xNew = px(0.64);
+        const xRec = px(0.86);
+
+        flatCurve(ctx, [xW, ys[0]], [xW + 24, ys[0]], [xCommit - 24, ys[1]], [xCommit, ys[1]], P.blue, {
+          width: 1.5, tick: (t * 0.44) % 1, tickColor: P.blue,
         });
-        drawMicroPill(ctx, xKill - 62, topY + topH + 21, 'kill -9 (137)', P, 'coral', false);
-        // Right lane: cold Node process recovers exact receipt!
-        drawBeam(ctx, { x: xRec, y: coreY }, { x: xRec, y: coreY - 21 }, { x: xRec, y: coreY - 21 }, { x: xRec, y: topY + topH }, P, {
-          tone: 'ok', width: 2.0, pulse: REDUCED ? 0.62 : (t * 0.55 + 0.45) % 1,
+        flatDot(ctx, xW, ys[0], 4.5, P.ink);
+        flatDot(ctx, xCommit, ys[1], 5, P.blue, P.blueLine);
+
+        ctx.save();
+        ctx.fillStyle = P.bg;
+        ctx.fillRect(xKill, ys[0] - 2, xNew - xKill - 6, 4);
+        ctx.beginPath();
+        ctx.moveTo(xKill, ys[0] - 22);
+        ctx.lineTo(xKill, ys[0] + 22);
+        ctx.strokeStyle = P.red;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.font = '600 11.5px ' + SANS;
+        ctx.fillStyle = P.red;
+        ctx.fillText('SIGKILL (exit 137)', xKill, ys[0] - 30);
+        ctx.restore();
+
+        flatCurve(ctx, [xCommit, ys[1]], [xNew, ys[1]], [xNew, ys[1]], [xRec, ys[1]], P.blue, { width: 2.2 });
+        flatCurve(ctx, [xNew, ys[0]], [xNew + 24, ys[0]], [xRec - 34, ys[1]], [xRec, ys[1]], P.blue, {
+          width: 1.4, tick: (t * 0.44 + 0.45) % 1, tickColor: P.blue,
         });
-        drawMicroPill(ctx, xRec + 76, topY + topH + 21, 'receipt: applied', P, 'ok', false);
+        flatDot(ctx, xNew, ys[0], 4.5, P.blue);
+        flatDot(ctx, xRec, ys[1], 5, P.blue);
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.font = '400 11px ' + SANS;
+        ctx.fillStyle = P.ink2;
+        ctx.fillText('App A · keyed write', xW, ys[0] - 16);
+        ctx.fillText('WAL commit', xCommit, ys[1] + 22);
+        ctx.fillText('Fresh App B', xNew, ys[0] + 22);
+        ctx.font = '600 11.4px ' + SANS;
+        ctx.fillStyle = P.blue;
+        ctx.fillText('receipt: applied · 0 duplicates', xRec, ys[0] - 16);
+        ctx.restore();
+
+      } else if (trace === 'sleep') {
+        const xDone = px(0.20);
+        const xWake = px(0.74);
+
+        [8, 14, 18, 12, 16, 10].forEach((bh, i) => {
+          ctx.fillStyle = P.ink;
+          ctx.fillRect(trackL + 4 + i * ((xDone - trackL - 12) / 6), ys[2] - bh, 4, bh);
+        });
+        [12, 20, 22, 16, 20, 14, 18].forEach((bh, i) => {
+          ctx.fillStyle = P.blue;
+          ctx.fillRect(xWake + 8 + i * ((trackR - xWake - 14) / 7), ys[2] - bh, 4, bh);
+        });
+
+        flatCurve(ctx, [xDone, ys[2]], [xDone + 20, ys[1]], [xWake - 20, ys[1]], [xWake, ys[1]], P.blue, {
+          width: 1.4, tick: (t * 0.35) % 1, tickColor: P.blue,
+        });
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(xWake, ys[1]);
+        ctx.lineTo(xWake, ys[2] - 6);
+        ctx.strokeStyle = P.blue;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        arrowHead(ctx, xWake, ys[2] - 5, Math.PI * 0.5, 5.5, P.blue);
+
+        flatDot(ctx, xDone, ys[2], 4, P.ink);
+        flatDot(ctx, xWake, ys[1], 4.5, P.blue);
+        flatDot(ctx, xWake, ys[2], 4.5, P.blue);
+
+        ctx.textAlign = 'center';
+        ctx.font = '500 11.4px ' + SANS;
+        ctx.fillStyle = P.blue;
+        ctx.fillText('Watch armed in SQLite', (xDone + xWake) * 0.5, ys[1] - 14);
+        ctx.font = '400 11.2px ' + SANS;
+        ctx.fillStyle = P.ink2;
+        ctx.fillText('1h idle → 0 PIDs · 0 MB RAM · $0 waiting', (xDone + xWake) * 0.5, ys[2] - 14);
+        ctx.fillStyle = P.blue;
+        ctx.fillText('fresh PID spawns', (xWake + trackR) * 0.5, ys[2] + 24);
+        ctx.restore();
+
       } else if (trace === 'refusal') {
-        drawBeam(ctx, { x: xProg, y: topY + topH }, { x: xProg, y: coreY - 21 }, { x: xProg, y: coreY - 21 }, { x: xProg, y: coreY }, P, {
-          tone: 'ok', width: 1.9, pulse: REDUCED ? 0.55 : (t * 0.48) % 1,
+        const xRogue = px(0.32);
+        const xHuman = px(0.72);
+
+        flatCurve(ctx, [xRogue - 46, ys[2]], [xRogue - 18, ys[2]], [xRogue - 14, ys[1] + 24], [xRogue, ys[1] + 8], P.red, {
+          width: 1.4, tick: (t * 0.44) % 1, tickColor: P.red,
         });
-        drawMicroPill(ctx, xProg + 92, topY + topH + 21, 'Ed25519 human OK', P, 'ok', false);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(xRogue - 16, ys[1] + 6);
+        ctx.lineTo(xRogue + 16, ys[1] + 6);
+        ctx.strokeStyle = P.red;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        flatDot(ctx, xRogue - 46, ys[2], 4.5, P.red);
+
+        ctx.textAlign = 'center';
+        ctx.font = '600 11.4px ' + SANS;
+        ctx.fillStyle = P.red;
+        ctx.fillText('Agent lineage barred · refused', xRogue, ys[1] - 14);
+
+        ctx.beginPath();
+        ctx.moveTo(xHuman, ys[0] + 6);
+        ctx.lineTo(xHuman, ys[1] - 6);
+        ctx.strokeStyle = P.blue;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        arrowHead(ctx, xHuman, ys[1] - 5, Math.PI * 0.5, 5.5, P.blue);
+        flatDot(ctx, xHuman, ys[0], 5, P.blue, P.blueLine);
+        flatDot(ctx, xHuman, ys[1], 5, P.blue);
+
+        ctx.font = '600 11.4px ' + SANS;
+        ctx.fillStyle = P.blue;
+        ctx.fillText('Ed25519 tap · approved', xHuman, ys[1] + 24);
+        ctx.restore();
+
       } else {
-        drawBeam(ctx, { x: xProg, y: topY + topH }, { x: xProg, y: coreY - 17 }, { x: xProg, y: coreY - 17 }, { x: xProg, y: coreY }, P, {
-          tone: 'cyan', width: active.programs ? 1.9 : 1.0, dimmed: !active.programs,
-          pulse: active.programs ? (REDUCED ? 0.55 : (t * 0.52) % 1) : undefined,
+        const xTerm = px(0.24);
+        const xCustom = px(0.56);
+        const xJoin = px(0.76);
+
+        flatCurve(ctx, [xTerm, ys[0]], [xTerm + 24, ys[0] + 22], [xJoin - 56, ys[1]], [xJoin, ys[1]], P.blue, {
+          width: 1.4, tick: (t * 0.42) % 1, tickColor: P.blue,
         });
-      }
-
-      // 2. Live Space <-> Core conduit
-      drawBeam(ctx, { x: xFleet, y: topY + topH }, { x: xFleet, y: coreY - 17 }, { x: xFleet, y: coreY - 17 }, { x: xFleet, y: coreY }, P, {
-        tone: 'cyan', width: active.fleet ? 1.9 : 1.0, dimmed: !active.fleet,
-        pulse: active.fleet ? (REDUCED ? 0.42 : (t * 0.52 + 0.25) % 1) : undefined,
-      });
-      if (trace === 'pty') {
-        // Luminous emerald sync arc bridging the two top buses cleanly!
-        drawBeam(
-          ctx,
-          { x: xProg, y: topY + topH + 21 },
-          { x: (xProg + xFleet) * 0.5, y: topY + topH + 21 },
-          { x: (xProg + xFleet) * 0.5, y: topY + topH + 21 },
-          { x: xFleet, y: topY + topH + 21 },
-          P,
-          { tone: 'ok', width: 1.5, pulse: REDUCED ? 0.5 : (t * 0.65) % 1 }
-        );
-        drawMicroPill(ctx, (xProg + xFleet) * 0.5, topY + topH + 21, '<5 ms cancel sync', P, 'ok', false);
-      }
-
-      // 3. Core <-> Userland conduit
-      drawBeam(ctx, { x: xUser, y: botY }, { x: xUser, y: coreY + coreH + 20 }, { x: xUser, y: coreY + coreH + 20 }, { x: xUser, y: coreY + coreH }, P, {
-        tone: 'cyan', width: active.userland ? 1.9 : 1.0, dimmed: !active.userland,
-        pulse: active.userland ? (REDUCED ? 0.52 : (t * 0.5) % 1) : undefined,
-      });
-
-      // 4. Core <-> Sandboxed Runtimes conduit
-      if (trace === 'refusal') {
-        // Forged call fires upward from Runtime -> deflects off Trust Horizon!
-        drawBeam(ctx, { x: xRun, y: botY }, { x: xRun, y: wallY + 12 }, { x: xRun, y: wallY + 8 }, { x: xRun, y: wallY + 2 }, P, {
-          tone: 'coral', width: 2.2, pulse: REDUCED ? 0.65 : (t * 0.72) % 1,
+        flatCurve(ctx, [xCustom, ys[0]], [xCustom + 24, ys[0] + 22], [xJoin - 20, ys[1]], [xJoin, ys[1]], P.ink2, {
+          width: 1.4, tick: (t * 0.42 + 0.35) % 1, tickColor: P.ink,
         });
-        // Deflection sparks
-        drawBeam(ctx, { x: xRun, y: wallY + 2 }, { x: xRun - 16, y: wallY + 10 }, { x: xRun - 28, y: wallY + 16 }, { x: xRun - 34, y: wallY + 18 }, P, { tone: 'coral', width: 1.2, glow: false });
-        drawBeam(ctx, { x: xRun, y: wallY + 2 }, { x: xRun + 16, y: wallY + 10 }, { x: xRun + 28, y: wallY + 16 }, { x: xRun + 34, y: wallY + 18 }, P, { tone: 'coral', width: 1.2, glow: false });
-      } else {
-        drawBeam(ctx, { x: xRun, y: coreY + coreH }, { x: xRun, y: wallY }, { x: xRun, y: wallY }, { x: xRun, y: botY }, P, {
-          tone: 'cyan', width: active.runtimes ? 1.9 : 1.0, dimmed: !active.runtimes,
-          pulse: active.runtimes ? (REDUCED ? 0.62 : (t * 0.52 + 0.35) % 1) : undefined,
-        });
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(xJoin, ys[1] + 5);
+        ctx.lineTo(xJoin, ys[2] - 6);
+        ctx.strokeStyle = P.blue;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        arrowHead(ctx, xJoin, ys[2] - 5, Math.PI * 0.5, 5.5, P.blue);
+
+        flatDot(ctx, xTerm, ys[0], 4.5, P.blue);
+        flatDot(ctx, xCustom, ys[0], 4.5, P.ink);
+        flatDot(ctx, xJoin, ys[1], 5, P.blue);
+        flatDot(ctx, xJoin, ys[2], 5, P.ink, P.ruleStrong);
+
+        ctx.textAlign = 'center';
+        ctx.font = '500 11.5px ' + SANS;
+        ctx.fillStyle = P.blue;
+        ctx.fillText('Your Terminal PTY', xTerm, ys[0] - 16);
+        ctx.fillStyle = P.ink;
+        ctx.fillText('Your Custom App', xCustom, ys[0] - 16);
+        ctx.font = '400 11.2px ' + SANS;
+        ctx.fillStyle = P.ink2;
+        ctx.fillText('Single shared live Space · 0 lock contention', xJoin, ys[2] + 24);
+        ctx.restore();
       }
-
-      // Draw Top-Left Plate: Replaceable Programs
-      drawGlassPlate(ctx, pad, topY, progW, topH, 13, P, {
-        kind: 'plate',
-        active: active.programs,
-        tone: trace === 'sigkill' ? 'ok' : 'cyan',
-        dim: active.programs ? 1 : 0.62,
-      });
-      ctx.save();
-      ctx.font = '560 12.2px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink;
-      ctx.fillText(fitText(ctx, 'Replaceable Programs (Your App · Prompt UI · web · voice · top · inbox)', progW - 28), pad + 16, topY + 26);
-      ctx.font = '400 10px "Geist Mono", monospace';
-      ctx.fillStyle = active.programs ? P.cyanBright : P.ink3;
-      ctx.fillText(fitText(ctx, 'mercury-os v0.53 (54 ops) · PID-bound RAM grant · 0 private mercury.* imports', progW - 28), pad + 16, topY + 46);
-      ctx.restore();
-
-      // Draw Top-Right Plate: Live Space on Attach
-      drawGlassPlate(ctx, fleetX, topY, fleetW, topH, 13, P, {
-        kind: 'plate',
-        active: active.fleet,
-        tone: 'cyan',
-        dim: active.fleet ? 1 : 0.62,
-      });
-      ctx.save();
-      ctx.font = '500 9.4px "Geist Mono", monospace';
-      ctx.fillStyle = active.fleet ? P.cyanBright : P.ink3;
-      ctx.fillText('LIVE SPACE ON ATTACH', fleetX + 16, topY + 24);
-      ctx.font = '400 10.4px "Geist Mono", monospace';
-      ctx.fillStyle = P.ink;
-      ctx.fillText(fitText(ctx, 'Terminal · Cursor · @gpu-box · Telegram', fleetW - 28), fleetX + 16, topY + 45);
-      ctx.restore();
-
-      // Draw Center Focal Spine: mercury-core Microkernel
-      drawGlassPlate(ctx, pad, coreY, innerW, coreH, 15, P, {
-        kind: 'core',
-        active: true,
-        tone: 'cyan',
-        halo: true,
-      });
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.font = '600 12.6px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink;
-      ctx.fillText(fitText(ctx, 'mercury-core · Stdlib Microkernel · Declarative Syscall Table · 66 µs STRICT SQLite WAL', innerW - 28), w * 0.5, coreY + 25);
-      ctx.font = '500 10px "Geist Mono", monospace';
-      ctx.fillStyle = P.cyanBright;
-      ctx.fillText(fitText(ctx, 'SO_PEERPIDFD & Mach audit_token · Ed25519 device digests · LINEAGE barred from question.answer', innerW - 28), w * 0.5, coreY + 45);
-      ctx.restore();
-
-      // Refractive Trust Horizon right above Confined Runtimes
-      drawTrustHorizon(
-        ctx,
-        runX,
-        runX + runW,
-        wallY,
-        P,
-        trace === 'refusal' ? '× LINEAGE barred · question.answer refused' : 'OS sandbox & peer auth',
-        trace === 'refusal' ? 'coral' : 'cyan'
-      );
-
-      // Draw Bottom-Left Plate: Agent Userland
-      drawGlassPlate(ctx, pad, botY, userW, botH, 13, P, {
-        kind: 'plate',
-        active: active.userland,
-        tone: 'cyan',
-        dim: active.userland ? 1 : 0.62,
-      });
-      ctx.save();
-      ctx.font = '560 12px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink;
-      ctx.fillText(fitText(ctx, 'Agent Userland (10-Noun CLI · 21 MCP · $0 Processes)', userW - 28), pad + 16, botY + 26);
-      ctx.font = '400 10px "Geist Mono", monospace';
-      ctx.fillStyle = active.userland ? P.cyanBright : P.ink2;
-      ctx.fillText(fitText(ctx, 'send · claim -x · CAS state · $0 watch · cold spawn', userW - 28), pad + 16, botY + 46);
-      ctx.restore();
-
-      // Draw Bottom-Right Recessed Vault: OS-Confined Runtimes
-      drawGlassPlate(ctx, runX, botY, runW, botH, 13, P, {
-        kind: 'vault',
-        active: active.runtimes,
-        tone: trace === 'refusal' ? 'coral' : 'cyan',
-        dim: active.runtimes ? 1 : 0.68,
-      });
-      // Living orb indicator inside runtimes vault (shows 0-PID sleep vs live PID!)
-      const orbStyle = trace === 'sleep' ? 'sleep' : trace === 'refusal' ? 'coral' : 'cyan';
-      drawOrb(ctx, runX + runW - 26, botY + botH * 0.5, 8, P, orbStyle, t);
-      ctx.save();
-      ctx.font = '560 12px Geist, system-ui, sans-serif';
-      ctx.fillStyle = P.ink;
-      ctx.fillText(
-        fitText(ctx, trace === 'sleep' ? 'Stock Runtimes · 0 PIDs → Fresh PID Wake' : 'OS-Sandboxed Stock Runtimes & Native Sockets', runW - 56),
-        runX + 16,
-        botY + 26
-      );
-      ctx.font = '400 10px "Geist Mono", monospace';
-      ctx.fillStyle = trace === 'refusal' ? P.coralBright : P.ink2;
-      ctx.fillText(fitText(ctx, 'Claude · Codex · Antigravity · OpenCode · any ACP runtime', runW - 56), runX + 16, botY + 46);
-      ctx.restore();
     }
 
     function drawMobile(ctx, w, h, P, t, trace) {
-      drawAtmosphere(ctx, w, h, P, { gx: w * 0.5, gy: h * 0.5, gr: h * 0.65 });
-      const pad = 12;
-      const cw = w - pad * 2;
-      const nodes = [
-        { key: 'programs', kind: 'plate', title: 'Replaceable Programs (mercury-os)', sub: 'Your app · web · voice · top · inbox', on: trace !== 'sleep' },
-        { key: 'fleet',    kind: 'plate', title: 'Live Space on Attach',              sub: 'Terminal · Cursor · @gpu-box · Telegram', on: trace === 'pty' },
-        { key: 'core',     kind: 'core',  title: 'mercury-core · Stdlib Microkernel', sub: '66 µs STRICT WAL · kernel peer auth', on: true },
-        { key: 'userland', kind: 'plate', title: 'Agent Userland (CLI · MCP · $0)',   sub: 'send · claim -x · CAS state · $0 watch', on: trace === 'sleep' },
-        { key: 'runtimes', kind: 'vault', title: 'OS-Sandboxed Stock Runtimes',       sub: 'Claude · Codex · Antigravity · ACP', on: trace !== 'sigkill' },
-      ];
-      let y = 14;
-      nodes.forEach((n, i) => {
-        if (i > 0) {
-          const lit = n.on || nodes[i - 1].on;
-          drawBeam(
-            ctx,
-            { x: w * 0.5, y: y - 16 },
-            { x: w * 0.5, y: y - 8 },
-            { x: w * 0.5, y: y - 8 },
-            { x: w * 0.5, y },
-            P,
-            {
-              tone: trace === 'refusal' && n.key === 'runtimes' ? 'coral' : trace === 'sigkill' && i === 2 ? 'ok' : 'cyan',
-              width: lit ? 1.6 : 0.9,
-              dimmed: !lit,
-              pulse: lit && !REDUCED ? (t * 0.5 + i * 0.2) % 1 : undefined,
-            }
-          );
-        }
-        drawGlassPlate(ctx, pad, y, cw, 56, 11, P, {
-          kind: n.kind,
-          active: n.on && n.key !== 'core',
-          tone: trace === 'refusal' && n.key === 'runtimes' ? 'coral' : 'cyan',
-          dim: n.on ? 1 : 0.62,
-        });
+      clearFlat(ctx, w, h, P);
+      const labelX = 14;
+      const trackL = 76;
+      const trackR = w - 16;
+      const span = trackR - trackL;
+      const ys = [56, 126, 196];
+      const tracks = ['Your App', 'Kernel', 'Agent'];
+
+      tracks.forEach((name, i) => {
+        const y = ys[i];
+        const dim = trace === 'sigkill' && i === 2;
         ctx.save();
-        ctx.font = '560 11.4px Geist, system-ui, sans-serif';
-        ctx.fillStyle = P.ink;
-        ctx.fillText(fitText(ctx, n.title, cw - 24), pad + 12, y + 23);
-        ctx.font = '400 9.4px "Geist Mono", monospace';
-        ctx.fillStyle = n.kind === 'core' ? P.cyanBright : P.ink2;
-        ctx.fillText(fitText(ctx, n.sub, cw - 24), pad + 12, y + 42);
+        ctx.globalAlpha = dim ? 0.42 : 1;
+        ctx.font = (i === 1 ? '600' : '500') + ' 11.4px ' + SANS;
+        ctx.fillStyle = i === 1 ? P.blue : P.ink;
+        ctx.fillText(name, labelX, y + 4);
+        ctx.beginPath();
+        ctx.moveTo(trackL, y);
+        ctx.lineTo(trackR, y);
+        ctx.strokeStyle = i === 1 ? P.blueLine : P.rule;
+        ctx.lineWidth = i === 1 ? 1.4 : 1;
+        ctx.stroke();
         ctx.restore();
-        y += 72;
       });
+
+      const px = (u) => trackL + span * u;
+      if (trace === 'sigkill') {
+        const xW = px(0.12), xC = px(0.32), xK = px(0.48), xN = px(0.66), xR = px(0.88);
+        flatCurve(ctx, [xW, ys[0]], [xW + 14, ys[0]], [xC - 14, ys[1]], [xC, ys[1]], P.blue, { width: 1.4, tick: (t * 0.44) % 1, tickColor: P.blue });
+        flatDot(ctx, xW, ys[0], 4, P.ink);
+        flatDot(ctx, xC, ys[1], 4.5, P.blue);
+        ctx.save();
+        ctx.fillStyle = P.bg;
+        ctx.fillRect(xK, ys[0] - 2, xN - xK - 4, 4);
+        ctx.beginPath();
+        ctx.moveTo(xK, ys[0] - 16);
+        ctx.lineTo(xK, ys[0] + 16);
+        ctx.strokeStyle = P.red;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.font = '600 10.2px ' + SANS;
+        ctx.fillStyle = P.red;
+        ctx.fillText('kill -9', xK, ys[0] - 22);
+        ctx.restore();
+        flatCurve(ctx, [xC, ys[1]], [xN, ys[1]], [xN, ys[1]], [xR, ys[1]], P.blue, { width: 2 });
+        flatCurve(ctx, [xN, ys[0]], [xN + 14, ys[0]], [xR - 18, ys[1]], [xR, ys[1]], P.blue, { width: 1.4, tick: (t * 0.44 + 0.45) % 1, tickColor: P.blue });
+        flatDot(ctx, xN, ys[0], 4, P.blue);
+        flatDot(ctx, xR, ys[1], 4.5, P.blue);
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.font = '600 10.2px ' + SANS;
+        ctx.fillStyle = P.blue;
+        ctx.fillText('0 duplicates', xR - 10, ys[0] - 14);
+        ctx.restore();
+      } else if (trace === 'sleep') {
+        const xD = px(0.20), xW = px(0.76);
+        [7, 12, 15, 10].forEach((bh, i) => {
+          ctx.fillStyle = P.ink;
+          ctx.fillRect(trackL + 3 + i * ((xD - trackL - 8) / 4), ys[2] - bh, 3.5, bh);
+        });
+        [10, 16, 18, 13, 15].forEach((bh, i) => {
+          ctx.fillStyle = P.blue;
+          ctx.fillRect(xW + 5 + i * ((trackR - xW - 10) / 5), ys[2] - bh, 3.5, bh);
+        });
+        flatCurve(ctx, [xD, ys[2]], [xD + 12, ys[1]], [xW - 12, ys[1]], [xW, ys[1]], P.blue, { width: 1.3, tick: (t * 0.35) % 1, tickColor: P.blue });
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(xW, ys[1]);
+        ctx.lineTo(xW, ys[2] - 5);
+        ctx.strokeStyle = P.blue;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        arrowHead(ctx, xW, ys[2] - 4, Math.PI * 0.5, 5, P.blue);
+        ctx.textAlign = 'center';
+        ctx.font = '500 10.2px ' + SANS;
+        ctx.fillStyle = P.ink2;
+        ctx.fillText('0 PIDs · 0 MB · $0', (xD + xW) * 0.5, ys[2] - 12);
+        ctx.restore();
+      } else if (trace === 'refusal') {
+        const xRg = px(0.32), xHm = px(0.74);
+        flatCurve(ctx, [xRg - 28, ys[2]], [xRg - 10, ys[2]], [xRg - 8, ys[1] + 20], [xRg, ys[1] + 7], P.red, { width: 1.4, tick: (t * 0.44) % 1, tickColor: P.red });
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(xRg - 12, ys[1] + 6);
+        ctx.lineTo(xRg + 12, ys[1] + 6);
+        ctx.strokeStyle = P.red;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        flatDot(ctx, xRg - 28, ys[2], 4, P.red);
+        ctx.textAlign = 'center';
+        ctx.font = '600 10.2px ' + SANS;
+        ctx.fillStyle = P.red;
+        ctx.fillText('Blocked', xRg, ys[1] - 12);
+        ctx.beginPath();
+        ctx.moveTo(xHm, ys[0] + 5);
+        ctx.lineTo(xHm, ys[1] - 5);
+        ctx.strokeStyle = P.blue;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        arrowHead(ctx, xHm, ys[1] - 4, Math.PI * 0.5, 5, P.blue);
+        flatDot(ctx, xHm, ys[0], 4.5, P.blue);
+        flatDot(ctx, xHm, ys[1], 4.5, P.blue);
+        ctx.fillStyle = P.blue;
+        ctx.fillText('Your tap', xHm, ys[0] - 14);
+        ctx.restore();
+      } else {
+        const xT = px(0.22), xA = px(0.54), xJ = px(0.78);
+        flatCurve(ctx, [xT, ys[0]], [xT + 14, ys[0] + 18], [xJ - 36, ys[1]], [xJ, ys[1]], P.blue, { width: 1.4, tick: (t * 0.42) % 1, tickColor: P.blue });
+        flatCurve(ctx, [xA, ys[0]], [xA + 14, ys[0] + 18], [xJ - 14, ys[1]], [xJ, ys[1]], P.ink2, { width: 1.4, tick: (t * 0.42 + 0.35) % 1, tickColor: P.ink });
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(xJ, ys[1] + 4);
+        ctx.lineTo(xJ, ys[2] - 5);
+        ctx.strokeStyle = P.blue;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        arrowHead(ctx, xJ, ys[2] - 4, Math.PI * 0.5, 5, P.blue);
+        flatDot(ctx, xT, ys[0], 4, P.blue);
+        flatDot(ctx, xA, ys[0], 4, P.ink);
+        flatDot(ctx, xJ, ys[1], 4.5, P.blue);
+        flatDot(ctx, xJ, ys[2], 4.5, P.ink);
+        ctx.textAlign = 'center';
+        ctx.font = '500 10.2px ' + SANS;
+        ctx.fillStyle = P.blue;
+        ctx.fillText('Terminal', xT, ys[0] - 13);
+        ctx.fillStyle = P.ink;
+        ctx.fillText('Your App', xA, ys[0] - 13);
+        ctx.restore();
+      }
     }
 
     return mountCanvas(
@@ -2700,7 +2063,676 @@
         if (w < 680) drawMobile(ctx, w, h, P, t, trace);
         else drawDesktop(ctx, w, h, P, t, trace);
       },
-      { height: (w) => (w < 680 ? 372 : 316), animate: true }
+      { height: (w) => (w < 680 ? 236 : 284), animate: true }
+    );
+  }
+
+  /* ========================================================================
+     7. BUILDERS 4-LENS BEFORE / AFTER X-RAY FIGURE
+        Pure Flat 2D Swiss Architectural Graphics — Matches Architecture Fig 1 & Origin Fig 1:
+        - Zero circled-X stickers, zero boxes-inside-boxes, zero 12-line spaghetti, zero dashed clutter
+        - Crisp solid hairlines, OS bulkheads, Figure-1 activity ticks, Lato 350 all-caps labels.
+     ======================================================================== */
+  function initBuildersUpgradeFigure(canvas, getState) {
+    function drawBox(ctx, x, y, w, h, opts, P) {
+      const o = opts || {};
+      ctx.save();
+      if (o.fill) {
+        ctx.fillStyle = o.fill;
+        ctx.fillRect(x, y, w, h);
+      }
+      if (o.stroke !== 'none') {
+        ctx.strokeStyle = o.stroke || P.ruleStrong;
+        ctx.lineWidth = o.lineW || 1;
+        ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      }
+      if (o.topBar) {
+        ctx.fillStyle = o.topBar;
+        ctx.fillRect(x, y, w, 2);
+      }
+      if (o.leftBar) {
+        ctx.fillStyle = o.leftBar;
+        ctx.fillRect(x, y, 2.5, h);
+      }
+      if (o.title) {
+        ctx.textAlign = o.align || 'center';
+        const tx = o.align === 'left' ? x + 11 : x + w * 0.5;
+        ctx.font = (o.weight || '600') + ' ' + (o.size || 11.8) + 'px ' + SANS;
+        ctx.fillStyle = o.titleColor || P.ink;
+        const ty = o.sub ? y + h * 0.5 - 3 : y + h * 0.5 + 4;
+        ctx.fillText(fitText(ctx, o.title, w - 18), tx, ty);
+        if (o.sub) {
+          ctx.font = '400 ' + (o.subSize || 10.5) + 'px ' + SANS;
+          ctx.fillStyle = o.subColor || P.ink2;
+          ctx.fillText(fitText(ctx, o.sub, w - 18), tx, y + h * 0.5 + 13);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawLensSide(ctx, side, lens, x0, y0, cw, ch, P, t) {
+      const capY = y0 + ch - 4;
+
+      /* ---------------- LENS 01: BREAK APP SILOS ---------------- */
+      if (lens === 'ipc') {
+        if (side === 'before') {
+          const sGap = 16;
+          const sW = (cw - sGap * 2) / 3;
+          const sY = y0 + 26;
+          const sH = 104;
+          const silos = [
+            ['App A', 'Private daemon'],
+            ['Terminal', 'Standalone CLI'],
+            ['IDE', 'Separate silo'],
+          ];
+
+          silos.forEach((tb, i) => {
+            const sx = x0 + i * (sW + sGap);
+            drawBox(ctx, sx, sY, sW, sH, {
+              fill: P.surface2, stroke: P.ruleStrong, topBar: P.ink3,
+              title: tb[0], sub: tb[1], subColor: P.ink3,
+            }, P);
+
+            // Clean surgical-crimson isolation hairlines ONLY (zero circled X stickers!)
+            if (i < 2) {
+              const bx = sx + sW + sGap * 0.5;
+              ctx.save();
+              ctx.beginPath();
+              ctx.moveTo(bx, sY + 18);
+              ctx.lineTo(bx, sY + sH - 18);
+              ctx.strokeStyle = P.red;
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+              ctx.restore();
+            }
+          });
+
+          // Crisp borderless editorial summary under 2px crimson rule (zero red box!)
+          const rY = y0 + 162;
+          ctx.save();
+          ctx.fillStyle = P.red;
+          ctx.fillRect(x0, rY, cw, 2);
+          ctx.textAlign = 'left';
+          ctx.font = '500 11.4px ' + SANS;
+          ctx.fillStyle = P.red;
+          ctx.fillText(fitText(ctx, 'Closed per-app daemons · zero cross-tool visibility', cw), x0, rY + 22);
+          ctx.font = '400 10.8px ' + SANS;
+          ctx.fillStyle = P.ink3;
+          ctx.fillText(fitText(ctx, 'Each app rebuilds its own mini-OS with separate rules', cw), x0, rY + 40);
+          ctx.restore();
+
+        } else {
+          const pGap = 8;
+          const pW = (cw - pGap * 2) / 3;
+          const seats = [
+            { t: 'Your App', hi: true },
+            { t: cw < 420 ? 'Terminal' : 'Terminal & IDE', hi: false },
+            { t: cw < 420 ? 'Telegram' : 'Telegram / Slack', hi: false },
+          ];
+          const busY = y0 + 52;
+          const busH = 34;
+
+          seats.forEach((st, i) => {
+            const sx = x0 + i * (pW + pGap);
+            drawBox(ctx, sx, y0 + 4, pW, 32, {
+              fill: st.hi ? P.blueTint : P.surface2,
+              stroke: st.hi ? P.blue : P.ruleStrong,
+              topBar: st.hi ? P.blue : P.ruleStrong,
+              title: st.t,
+              size: 11.2,
+              weight: st.hi ? '600' : '500',
+            }, P);
+            const cx = sx + pW * 0.5;
+            flatCurve(ctx, [cx, y0 + 36], [cx, busY - 6], [cx, busY - 6], [cx, busY], st.hi ? P.blue : P.ruleStrong, {
+              width: st.hi ? 1.5 : 1.1,
+              tick: st.hi ? (t * 0.5) % 1 : undefined,
+              tickColor: P.blue,
+            });
+            flatDot(ctx, cx, busY, 2.2, st.hi ? P.blue : P.ink3);
+          });
+
+          drawBox(ctx, x0, busY, cw, busH, {
+            fill: P.blueTint, stroke: P.blue, lineW: 1.35, topBar: P.blue,
+            title: 'Mercury OS · 1 shared local socket', size: 11.8,
+          }, P);
+
+          // Open-air peer coordination arcs (ZERO giant wrapper box-inside-box!)
+          const xs = [x0 + cw * 0.16, x0 + cw * 0.50, x0 + cw * 0.84];
+          const ny = y0 + 132;
+          const names = ['Claude (/api)', 'Codex (/ui)', 'OpenCode (/db)'];
+
+          xs.forEach((px) => {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(px, busY + busH);
+            ctx.lineTo(px, ny - 24);
+            ctx.strokeStyle = P.rule;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+          });
+
+          flatCurve(ctx, [xs[0] + 9, ny], [(xs[0] + xs[1]) * 0.5, ny - 14], [(xs[0] + xs[1]) * 0.5, ny - 14], [xs[1] - 11, ny], P.blue, {
+            width: 1.45, tick: (t * 0.45) % 1, tickColor: P.blue,
+          });
+          arrowHead(ctx, xs[1] - 8, ny, 0, 5, P.blue);
+
+          flatCurve(ctx, [xs[1] + 9, ny], [(xs[1] + xs[2]) * 0.5, ny - 14], [(xs[1] + xs[2]) * 0.5, ny - 14], [xs[2] - 11, ny], P.blue, {
+            width: 1.45, tick: (t * 0.45 + 0.35) % 1, tickColor: P.blue,
+          });
+          arrowHead(ctx, xs[2] - 8, ny, 0, 5, P.blue);
+
+          names.forEach((nm, i) => {
+            flatDot(ctx, xs[i], ny, 4.5, P.blue, P.blueLine);
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.font = '600 11px ' + SANS;
+            ctx.fillStyle = P.ink;
+            ctx.fillText(nm, xs[i], ny - 12);
+            ctx.restore();
+          });
+
+          // Clean 2-segment horizontal FIFO lock caliper directly on the canvas
+          const lbY = y0 + 162;
+          const halfW = (cw - 8) * 0.5;
+          drawBox(ctx, x0, lbY, halfW, 30, {
+            fill: P.blueTint, stroke: P.blueLine, topBar: P.blue,
+            title: ':5432 locked · Claude', titleColor: P.ink, size: 10.8, weight: '500',
+          }, P);
+          drawBox(ctx, x0 + halfW + 8, lbY, halfW, 30, {
+            fill: P.surface2, stroke: P.ruleStrong,
+            title: cw < 390 ? '#1 FIFO · OpenCode' : '#1 FIFO queued · OpenCode', titleColor: P.ink2, size: 10.8, weight: '400',
+          }, P);
+
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.font = '400 11px ' + SANS;
+          ctx.fillStyle = P.blue;
+          ctx.fillText(fitText(ctx, 'Every tool shares one live Space, pipes & FIFO locks', cw), x0 + cw * 0.5, capY);
+          ctx.restore();
+        }
+      }
+
+      /* ---------------- LENS 02: ZERO-VM OS SANDBOXES ---------------- */
+      else if (lens === 'safety') {
+        if (side === 'before') {
+          // Clean orthogonal breach diagram (ZERO tangled red curves!)
+          const lW = cw * 0.37;
+          const rX = x0 + cw * 0.52;
+          const rW = cw - (rX - x0);
+          const agY = y0 + 52;
+          const agH = 88;
+          drawBox(ctx, x0, agY, lW, agH, {
+            fill: P.surface2, stroke: P.redLine, leftBar: P.red,
+            title: 'Local Agent', sub: 'runs as your uid', subColor: P.red, size: 12,
+          }, P);
+
+          const targets = [
+            { y: y0 + 20,  t: '~/.ssh & .env' },
+            { y: y0 + 76,  t: 'Browser & cloud auth' },
+            { y: y0 + 132, t: 'Localhost sockets' },
+          ];
+          const spineX = x0 + lW + (rX - (x0 + lW)) * 0.45;
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(x0 + lW, agY + agH * 0.5);
+          ctx.lineTo(spineX, agY + agH * 0.5);
+          ctx.moveTo(spineX, targets[0].y + 19);
+          ctx.lineTo(spineX, targets[2].y + 19);
+          ctx.strokeStyle = P.red;
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+          ctx.restore();
+
+          targets.forEach((tg) => {
+            const ty = tg.y + 19;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(spineX, ty);
+            ctx.lineTo(rX - 5, ty);
+            ctx.strokeStyle = P.red;
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+            ctx.restore();
+            arrowHead(ctx, rX - 2, ty, 0, 5, P.red);
+            drawBox(ctx, rX, tg.y, rW, 38, {
+              fill: P.surface2, stroke: P.ruleStrong, leftBar: P.red,
+              title: tg.t, titleColor: P.ink, size: 11.2, weight: '500', align: 'left',
+            }, P);
+          });
+
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.font = '400 11px ' + SANS;
+          ctx.fillStyle = P.ink2;
+          ctx.fillText(fitText(ctx, 'Userland daemons share your uid — or require Docker/VMs', cw), x0 + cw * 0.5, capY);
+          ctx.restore();
+
+        } else {
+          // Clean Architectural Elevation + Solid 3px OS Bulkhead (mirrors Request + Arch Fig 3!)
+          const topY = y0 + 20;
+          const tapX = x0 + 14;
+          // Minimal concentric ring mark + You · 1-Tap Approve
+          ctx.save();
+          [11, 7, 3].forEach((r, i) => {
+            ctx.beginPath();
+            ctx.arc(tapX, topY, r, 0, Math.PI * 2);
+            ctx.strokeStyle = i === 0 ? P.ruleStrong : P.blue;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          });
+          ctx.textAlign = 'left';
+          ctx.font = '600 12.2px ' + SANS;
+          ctx.fillStyle = P.ink;
+          ctx.fillText('You · 1-Tap Approve', x0 + 34, topY + 4);
+          ctx.textAlign = 'right';
+          ctx.font = '400 10.4px ' + SANS;
+          ctx.fillStyle = P.blue;
+          ctx.fillText(cw < 380 ? 'Ed25519 · Tap UI' : 'Ed25519 · Telegram / Slack / UI', x0 + cw, topY + 4);
+          ctx.restore();
+
+          // Full-width crisp surgical-crimson Kernel Gate firewall bar with clean human keyhole around tapX
+          const gateY = y0 + 54;
+          drawLatoLabel(ctx, 'KERNEL GATE  ·  AGENTS BARRED', tapX + 20, gateY - 7, { size: 9.4, color: P.red, maxW: cw - 34 });
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(x0, gateY);
+          ctx.lineTo(tapX - 8, gateY);
+          ctx.moveTo(tapX + 8, gateY);
+          ctx.lineTo(x0 + cw, gateY);
+          ctx.strokeStyle = P.red;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+
+          // Twin-chamber OS Sandbox Bulkhead directly underneath
+          const chY = y0 + 78;
+          const chH = 112;
+          const leftW = cw * 0.56;
+          const rightW = cw - leftW;
+          const wallX = x0 + leftW;
+
+          ctx.save();
+          // Left chamber: Confined OS Sandbox
+          ctx.fillStyle = P.blueTint;
+          ctx.fillRect(x0, chY, leftW, chH);
+          // Right chamber: Protected Host
+          ctx.fillStyle = P.surface2;
+          ctx.fillRect(wallX, chY, rightW, chH);
+          ctx.strokeStyle = P.ruleStrong;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x0 + 0.5, chY + 0.5, cw - 1, chH - 1);
+
+          // Solid 3px vertical OS Sandbox Bulkhead Wall
+          ctx.fillStyle = P.ink;
+          ctx.fillRect(wallX - 1.5, chY, 3, chH);
+
+          // Approved human tap descending cleanly from concentric mark through the gate keyhole
+          flatCurve(ctx, [tapX, topY + 12], [tapX, gateY], [tapX, gateY + 10], [tapX, chY + 26], P.blue, {
+            width: 1.5, tick: (t * 0.44) % 1, tickColor: P.blue,
+          });
+          arrowHead(ctx, tapX, chY + 29, Math.PI * 0.5, 5, P.blue);
+
+          // Confined Agent inside left chamber + blocked stop-bars at BOTH Gate and Bulkhead
+          const agX = x0 + leftW * 0.54;
+          const agY = chY + 50;
+          flatDot(ctx, agX, agY, 4.8, P.ink, P.ruleStrong);
+          ctx.textAlign = 'center';
+          ctx.font = '600 11.8px ' + SANS;
+          ctx.fillStyle = P.ink;
+          ctx.fillText('Confined Agent', agX, agY + 22);
+          ctx.font = '400 10.2px ' + SANS;
+          ctx.fillStyle = P.blue;
+          ctx.fillText(fitText(ctx, 'bwrap · Landlock · Seatbelt', leftW - 18), agX, agY + 38);
+
+          // Red stop-bar upward at Kernel Gate (cannot self-approve)
+          ctx.strokeStyle = P.red;
+          ctx.lineWidth = 1.35;
+          ctx.beginPath();
+          ctx.moveTo(agX, agY - 9);
+          ctx.lineTo(agX, gateY + 4);
+          ctx.moveTo(agX - 7, gateY + 4);
+          ctx.lineTo(agX + 7, gateY + 4);
+          // Red stop-bar rightward at OS Bulkhead (cannot touch host files/LAN)
+          ctx.moveTo(agX + 10, agY);
+          ctx.lineTo(wallX - 6, agY);
+          ctx.moveTo(wallX - 6, agY - 7);
+          ctx.lineTo(wallX - 6, agY + 7);
+          ctx.stroke();
+
+          // Protected Host items cleanly in right chamber
+          ctx.textAlign = 'left';
+          ctx.font = '500 11.4px ' + SANS;
+          ctx.fillStyle = P.ink;
+          ctx.fillText(fitText(ctx, '~/.ssh & .env', rightW - 22), wallX + 13, chY + 46);
+          ctx.fillText(fitText(ctx, 'Local network', rightW - 22), wallX + 13, chY + 70);
+          ctx.font = '400 10.2px ' + SANS;
+          ctx.fillStyle = P.ink3;
+          ctx.fillText(fitText(ctx, 'Unreachable by OS', rightW - 22), wallX + 13, chY + 94);
+          ctx.restore();
+
+          drawLatoLabel(ctx, 'PROTECTED HOST', wallX + 13, chY + 22, { size: 9, color: P.ink3, maxW: rightW - 22 });
+
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.font = '400 11px ' + SANS;
+          ctx.fillStyle = P.blue;
+          ctx.fillText(fitText(ctx, 'Native OS confinement & kernel caller ID · 0 Docker overhead', cw), x0 + cw * 0.5, capY);
+          ctx.restore();
+        }
+      }
+
+      /* ---------------- LENS 03: 0 MB IDLE SLEEP & CRASH RECEIPTS ---------------- */
+      else if (lens === 'lifecycle') {
+        const tL = x0 + 82;
+        const tR = x0 + cw - 4;
+        const span = Math.max(80, tR - tL);
+        const px = (u) => tL + span * u;
+
+        if (side === 'before') {
+          const yRam = y0 + 68;
+          const yRetry = y0 + 158;
+
+          ctx.save();
+          ctx.textAlign = 'left';
+          ctx.font = '600 11.2px ' + SANS;
+          ctx.fillStyle = P.ink;
+          ctx.fillText('20 Idle CLIs', x0, yRam - 4);
+          ctx.font = '400 10px ' + SANS;
+          ctx.fillStyle = P.ink3;
+          ctx.fillText('tmux / daemon', x0, yRam + 11);
+
+          // Continuous dense crimson RAM plateau bar (visual contrast vs 0-MB flatline!)
+          ctx.fillStyle = P.redTint;
+          ctx.fillRect(tL, yRam - 22, span, 30);
+          ctx.fillStyle = P.red;
+          ctx.fillRect(tL, yRam - 22, span, 2.5);
+          ctx.beginPath();
+          ctx.moveTo(tL, yRam + 8);
+          ctx.lineTo(tR, yRam + 8);
+          ctx.strokeStyle = P.ruleStrong;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.font = '500 11.2px ' + SANS;
+          ctx.fillStyle = P.red;
+          ctx.fillText('~6–8 GB idle RAM  ·  or 10× --resume replay burn', tL + span * 0.5, yRam - 3, span - 14);
+
+          // Bottom track: Crash retry -> duplicate runs
+          ctx.textAlign = 'left';
+          ctx.font = '600 11.2px ' + SANS;
+          ctx.fillStyle = P.ink;
+          ctx.fillText('On Crash', x0, yRetry - 2);
+          ctx.font = '400 10px ' + SANS;
+          ctx.fillStyle = P.ink3;
+          ctx.fillText('mid-dispatch', x0, yRetry + 13);
+
+          const xCrash = px(0.30);
+          ctx.beginPath();
+          ctx.moveTo(tL, yRetry);
+          ctx.lineTo(xCrash, yRetry);
+          ctx.strokeStyle = P.ink2;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(xCrash, yRetry - 16);
+          ctx.lineTo(xCrash, yRetry + 16);
+          ctx.strokeStyle = P.red;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          [yRetry - 7, yRetry + 7].forEach((yy) => {
+            ctx.beginPath();
+            ctx.moveTo(xCrash + 10, yy);
+            ctx.lineTo(tR - 6, yy);
+            ctx.strokeStyle = P.red;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            arrowHead(ctx, tR - 3, yy, 0, 4.8, P.red);
+          });
+
+          ctx.textAlign = 'center';
+          ctx.font = '500 10.6px ' + SANS;
+          ctx.fillStyle = P.red;
+          ctx.fillText('Blind retry → 2× duplicate turns', (xCrash + 10 + tR) * 0.5, yRetry - 15);
+
+          ctx.font = '400 11px ' + SANS;
+          ctx.fillStyle = P.ink2;
+          ctx.fillText(fitText(ctx, 'Idle workers hold gigabytes · CLI pipes lack crash receipts', cw), x0 + cw * 0.5, capY);
+          ctx.restore();
+
+        } else {
+          const yCore = y0 + 54;
+          const yAg = y0 + 162;
+          const compact = cw < 390;
+          const xSleep = px(compact ? 0.24 : 0.27);
+          const xWake = px(compact ? 0.77 : 0.75);
+
+          ctx.save();
+          ctx.textAlign = 'left';
+          ctx.font = '600 11.4px ' + SANS;
+          ctx.fillStyle = P.blue;
+          ctx.fillText('mercury-core', x0, yCore - 2);
+          ctx.font = '400 10px ' + SANS;
+          ctx.fillStyle = P.ink3;
+          ctx.fillText('WAL + receipts', x0, yCore + 13);
+
+          ctx.font = '600 11.4px ' + SANS;
+          ctx.fillStyle = P.ink;
+          ctx.fillText('20 Agents', x0, yAg - 2);
+          ctx.font = '400 10px ' + SANS;
+          ctx.fillStyle = P.ink3;
+          ctx.fillText('on demand', x0, yAg + 13);
+
+          // Mercury durable WAL spine
+          ctx.beginPath();
+          ctx.moveTo(tL, yCore);
+          ctx.lineTo(tR, yCore);
+          ctx.strokeStyle = P.blue;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          flatDot(ctx, px(0.16), yCore, 4, P.blue, P.blueLine);
+          ctx.font = '500 10.4px ' + SANS;
+          ctx.fillStyle = P.blue;
+          ctx.fillText(compact ? 'UUIDv4 receipt' : 'UUIDv4 receipt · 0 duplicates', tL, yCore - 14);
+
+          // Agent baseline + fine Swiss ruler ticks
+          ctx.beginPath();
+          ctx.moveTo(tL, yAg);
+          ctx.lineTo(tR, yAg);
+          ctx.strokeStyle = P.ruleStrong;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          const b1 = [12, 22, 28, 18, 24, 14];
+          const s1 = (xSleep - tL - 4) / b1.length;
+          b1.forEach((bh, i) => {
+            ctx.fillStyle = P.ink;
+            ctx.fillRect(tL + i * s1, yAg - bh, Math.max(2.5, s1 - 2.5), bh);
+          });
+
+          ctx.textAlign = 'center';
+          ctx.font = '600 ' + (compact ? '10.2px ' : '10.8px ') + SANS;
+          ctx.fillStyle = P.ink2;
+          ctx.fillText(compact ? '0 PIDs · 0 MB · $0' : '0 PIDs · 0 MB RAM · $0', (xSleep + xWake) * 0.5, yAg - 12);
+
+          // Vertical wake drop from mercury-core SQLite watch
+          ctx.beginPath();
+          ctx.moveTo(xWake, yCore + 4);
+          ctx.lineTo(xWake, yAg - 6);
+          ctx.strokeStyle = P.blue;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          arrowHead(ctx, xWake, yAg - 4, Math.PI * 0.5, 5, P.blue);
+          flatDot(ctx, xWake, yCore, 4, P.blue);
+          ctx.textAlign = 'right';
+          ctx.font = '500 10.4px ' + SANS;
+          ctx.fillStyle = P.blue;
+          ctx.fillText('SQLite watch', compact ? tR : xWake - 8, yCore - 14);
+
+          const b2 = [16, 26, 30, 22, 24];
+          const s2 = (tR - xWake - 6) / b2.length;
+          b2.forEach((bh, i) => {
+            ctx.fillStyle = P.blue;
+            ctx.fillRect(xWake + 6 + i * s2, yAg - bh, Math.max(2.5, s2 - 2.5), bh);
+          });
+
+          ctx.textAlign = 'center';
+          ctx.font = '400 11px ' + SANS;
+          ctx.fillStyle = P.blue;
+          ctx.fillText(fitText(ctx, 'Idle fleets drop to 0 MB RAM · watches wake fresh PIDs', cw), x0 + cw * 0.5, capY);
+          ctx.restore();
+        }
+      }
+
+      /* ---------------- LENS 04: EVERY AGENT & MACHINE ---------------- */
+      else {
+        if (side === 'before') {
+          // Clean 3-row architectural tax ledger (ZERO 12-line PowerPoint spaghetti!)
+          const rows = [
+            { k: 'PER-CLI ADAPTERS', title: 'Custom parsers per vendor CLI', sub: 'Claude stdout · Codex server · OpenCode · ACP drift' },
+            { k: 'REMOTE TUNNELS',   title: 'Bespoke SSH & remote daemons',  sub: 'Port forwarding · control masters · dropped connections' },
+            { k: 'SYNC & SECRETS',   title: 'Hosted relays & raw .env keys', sub: 'Custom cloud DBs · unbudgeted API keys exposed on disk' },
+          ];
+          let ry = y0 + 16;
+          rows.forEach((r, idx) => {
+            ctx.save();
+            ctx.fillStyle = P.red;
+            ctx.fillRect(x0, ry + 4, 2.5, 42);
+            if (idx > 0) {
+              ctx.beginPath();
+              ctx.moveTo(x0, ry - 6);
+              ctx.lineTo(x0 + cw, ry - 6);
+              ctx.strokeStyle = P.rule;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+            ctx.textAlign = 'left';
+            ctx.font = '600 11.8px ' + SANS;
+            ctx.fillStyle = P.ink;
+            ctx.fillText(fitText(ctx, r.title, cw - 18), x0 + 13, ry + 26);
+            ctx.font = '400 10.6px ' + SANS;
+            ctx.fillStyle = P.ink3;
+            ctx.fillText(fitText(ctx, r.sub, cw - 18), x0 + 13, ry + 44);
+            ctx.restore();
+            drawLatoLabel(ctx, r.k, x0 + 13, ry + 11, { size: 8.8, color: P.red, maxW: cw - 18 });
+            ry += 62;
+          });
+
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.font = '400 11px ' + SANS;
+          ctx.fillStyle = P.ink2;
+          ctx.fillText(fitText(ctx, 'Every app rebuilds N×M vendor shims, tunnels & cloud sync', cw), x0 + cw * 0.5, capY);
+          ctx.restore();
+
+        } else {
+          const compact = cw < 390;
+          const appW = cw * (compact ? 0.23 : 0.24);
+          const hubX = x0 + cw * (compact ? 0.37 : 0.39);
+          const hubW = cw * (compact ? 0.255 : 0.22);
+          const rX = x0 + cw * (compact ? 0.705 : 0.69);
+          const rW = cw - (rX - x0);
+          const midY = y0 + 100;
+
+          drawBox(ctx, x0, midY - 22, appW, 44, {
+            fill: P.blueTint, stroke: P.blue, topBar: P.blue, title: 'Your App', size: compact ? 10.4 : 11.4,
+          }, P);
+
+          flatCurve(ctx, [x0 + appW, midY], [hubX - 10, midY], [hubX - 10, midY], [hubX, midY], P.blue, {
+            width: 1.8, tick: (t * 0.48) % 1, tickColor: P.blue,
+          });
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.font = '500 ' + (compact ? '9.4px ' : '10px ') + SANS;
+          ctx.fillStyle = P.blue;
+          ctx.fillText('1 socket', (x0 + appW + hubX) * 0.5, midY - 9);
+          ctx.restore();
+
+          drawBox(ctx, hubX, midY - 28, hubW, 56, {
+            fill: P.blueTint, stroke: P.blue, lineW: 1.35, topBar: P.blue,
+            title: 'Mercury', sub: 'mercury-core', subColor: P.blue, size: compact ? 11 : 11.6, subSize: compact ? 9.2 : 9.8,
+          }, P);
+
+          const outs = [
+            { y: y0 + 16,  t: cw < 420 ? '46+ Agents' : '46+ ACP Agents', s: '0 adapters' },
+            { y: y0 + 79,  t: '@gpu-box',                                  s: 'Direct TLS 1.3' },
+            { y: y0 + 142, t: 'Teammates',                                 s: '0 cloud DB' },
+          ];
+          outs.forEach((o, i) => {
+            const oy = o.y + 21;
+            flatCurve(ctx, [hubX + hubW, midY], [hubX + hubW + 18, midY], [rX - 18, oy], [rX - 5, oy], P.blue, {
+              width: 1.4, tick: (t * 0.44 + i * 0.24) % 1, tickColor: P.blue,
+            });
+            arrowHead(ctx, rX - 2, oy, 0, 5, P.blue);
+            drawBox(ctx, rX, o.y, rW, 42, {
+              fill: P.surface2, stroke: P.blueLine, leftBar: P.blue,
+              title: o.t, sub: o.s, subColor: P.blue, size: 11.2, align: 'left',
+            }, P);
+          });
+
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.font = '400 11px ' + SANS;
+          ctx.fillStyle = P.blue;
+          ctx.fillText(fitText(ctx, 'One local socket reaches every CLI, GPU box & teammate', cw), x0 + cw * 0.5, capY);
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawDesktop(ctx, w, h, P, t, lens) {
+      clearFlat(ctx, w, h, P);
+      const pad = 28;
+      const gap = 46;
+      const colW = (w - pad * 2 - gap) * 0.5;
+      const xL = pad;
+      const xR = pad + colW + gap;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5, 18);
+      ctx.lineTo(w * 0.5, h - 18);
+      ctx.strokeStyle = P.rule;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      drawLatoLabel(ctx, 'TODAY · WITHOUT MERCURY', xL, 28, { size: 10, color: P.ink3, maxW: colW });
+      drawLatoLabel(ctx, 'WITH MERCURY UNDERNEATH', xR, 28, { size: 10, color: P.blue, maxW: colW });
+
+      drawLensSide(ctx, 'before', lens, xL, 40, colW, h - 52, P, t);
+      drawLensSide(ctx, 'after', lens, xR, 40, colW, h - 52, P, t);
+    }
+
+    function drawMobile(ctx, w, h, P, t, lens, mobileSide) {
+      clearFlat(ctx, w, h, P);
+      const pad = 16;
+      const colW = w - pad * 2;
+      const side = mobileSide === 'before' ? 'before' : 'after';
+      drawLatoLabel(
+        ctx,
+        side === 'after' ? 'WITH MERCURY UNDERNEATH' : 'TODAY · WITHOUT MERCURY',
+        pad,
+        24,
+        { size: 9.8, color: side === 'after' ? P.blue : P.red, maxW: colW }
+      );
+      drawLensSide(ctx, side, lens, pad, 34, colW, h - 46, P, t);
+    }
+
+    return mountCanvas(
+      canvas,
+      (ctx, w, h, P, t) => {
+        const st = (typeof getState === 'function' && getState()) || {};
+        const lens = st.lens || 'ipc';
+        const mobileSide = st.mobileSide || 'after';
+        if (w < 780) drawMobile(ctx, w, h, P, t, lens, mobileSide);
+        else drawDesktop(ctx, w, h, P, t, lens);
+      },
+      { height: (w) => (w < 780 ? 284 : 292), animate: true }
     );
   }
 
@@ -2718,9 +2750,9 @@
     initArchClaimsFigure,
     initArchSpacesFigure,
     initBuildersKernelFigure,
+    initBuildersUpgradeFigure,
   };
 
-  /* ---------- Auto-mount standalone optical figures on load ---------- */
   function autoMount() {
     const spacesEl = document.getElementById('mercury-spaces-canvas');
     if (spacesEl) initFederatedSpacesFigure(spacesEl);
@@ -2733,6 +2765,9 @@
 
     const archSpaces = document.getElementById('arch-spaces-canvas');
     if (archSpaces) initArchSpacesFigure(archSpaces);
+
+    const buildersUpgrade = document.getElementById('builders-upgrade-canvas');
+    if (buildersUpgrade && !buildersUpgrade.dataset.manual) initBuildersUpgradeFigure(buildersUpgrade);
   }
 
   if (document.readyState === 'loading') {
