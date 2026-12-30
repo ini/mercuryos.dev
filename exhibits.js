@@ -1130,13 +1130,13 @@
         const { r, c } = hoverMatrix;
         const val = HIRE_MATRIX[r][c];
         const msg = val > 0
-          ? `${HIRE_PROVIDERS[r].name} spawned ${HIRE_PROVIDERS[c].name}: ${val.toLocaleString()} times${r !== c ? ' (cross-vendor)' : ' (same provider)'}`
+          ? `${HIRE_PROVIDERS[r].name} spawned ${HIRE_PROVIDERS[c].name}: ${val.toLocaleString()} times${r !== c ? ' (cross-provider)' : ' (same provider)'}`
           : `${HIRE_PROVIDERS[r].name} → ${HIRE_PROVIDERS[c].name}: 0 recorded spawns`;
         ctx.fillStyle = P.ink;
         ctx.fillText(msg, 6, h - 10, w - 12);
       } else {
         ctx.fillStyle = P.ink3;
-        ctx.fillText('Colored cells = cross-vendor hires (1,176 total) · Hover or tap any cell', 6, h - 10, w - 12);
+        ctx.fillText('Colored cells = cross-provider hires (1,176 total) · Hover or tap any cell', 6, h - 10, w - 12);
       }
     }
 
@@ -1510,12 +1510,12 @@
               <p>642 separate agents decided on their own to spawn 4,440 helpers (44.9% of the entire fleet) to break work apart.</p>
             </div>
             <div>
-              <span class="nyt-fact-k">Cross-Vendor Hires</span>
+              <span class="nyt-fact-k">Cross-Provider Hires</span>
               <div class="nyt-big-num mono">1,176 hires</div>
               <p>Claude spawned Codex 462 times; Codex spawned Claude 343 times; even browser ChatGPT spawned local Claude 8 times.</p>
             </div>
             <div>
-              <span class="nyt-fact-k">Largest Multi-Vendor Tree</span>
+              <span class="nyt-fact-k">Largest Multi-Provider Tree</span>
               <div class="nyt-big-num mono">357 agents</div>
               <p>One coordinating Claude agent grew a 357-agent tree spanning OpenCode, Antigravity, Codex, and Claude.</p>
             </div>

@@ -538,7 +538,7 @@
 
     const start = performance.now();
     function loop(now) {
-      render((now - start) * 0.001);
+      render(Math.max(0, (now - start) * 0.001));
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);

@@ -1692,7 +1692,7 @@
     const startTime = performance.now();
     let frame;
     function tick(now) {
-      render((now - startTime) * 0.001);
+      render(Math.max(0, (now - startTime) * 0.001));
       frame = requestAnimationFrame(tick);
     }
     new IntersectionObserver(([entry]) => {

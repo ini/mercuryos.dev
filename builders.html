@@ -331,12 +331,22 @@
 
     /* Simulated Spatial Mini-Window Components inside Right Preview */
     .sim-win {
-      border-radius: 14px;
-      border: 1px solid var(--svg-wall-strong);
-      background: var(--svg-surface);
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      background: linear-gradient(165deg, rgba(16, 52, 70, 0.56) 0%, rgba(5, 22, 32, 0.78) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(235, 250, 255, 0.24),
+        0 18px 40px -16px rgba(0, 0, 0, 0.48);
       overflow: hidden;
       display: flex;
       flex-direction: column;
+    }
+    [data-mode="light"] .sim-win {
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.96) 0%, rgba(242, 249, 254, 0.88) 100%);
+      border-color: rgba(12, 56, 82, 0.14);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 14px 32px -12px rgba(6, 43, 64, 0.12);
     }
     .sim-win-head {
       padding: 9px 13px;
@@ -603,96 +613,9 @@
     }
 
     .wb-diagram-stage {
-      padding: 18px 20px 16px;
-      background: var(--stage-well);
+      padding: 0;
       border-bottom: var(--hair) solid var(--rule);
-    }
-    .wb-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-    /* Reset inherited --track so Geist Mono never overflows SVG boxes */
-    .wb-svg text {
-      font-family: var(--ui-font);
-      --track: normal;
-      letter-spacing: 0;
-    }
-    .wb-svg .svg-m {
-      font-family: var(--code-font);
-      --track: normal;
-      letter-spacing: 0;
-    }
-    .wb-svg .svg-k {
-      font-family: var(--label-font);
-      font-weight: 350;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-    .is-mobile-wb-svg { display: none; }
-    @media (max-width: 760px) {
-      .is-desktop-wb-svg { display: none; }
-      .is-mobile-wb-svg { display: block; }
-      .wb-diagram-stage { padding: 14px 12px; }
-    }
-
-    .wb-stratum {
-      transition: opacity 180ms var(--ease);
-    }
-    .wb-stratum .st-box {
-      transition: stroke 180ms var(--ease), fill 180ms var(--ease), stroke-width 180ms var(--ease);
-    }
-    .kernel-sheet[data-trace] .wb-stratum { opacity: 0.72; }
-    [data-mode="light"] .kernel-sheet[data-trace] .wb-stratum { opacity: 0.88; }
-
-    .kernel-sheet[data-trace="sleep"] .wb-stratum[data-node="core"],
-    .kernel-sheet[data-trace="sleep"] .wb-stratum[data-node="userland"],
-    .kernel-sheet[data-trace="sleep"] .wb-stratum[data-node="runtimes"],
-    .kernel-sheet[data-trace="sigkill"] .wb-stratum[data-node="programs"],
-    .kernel-sheet[data-trace="sigkill"] .wb-stratum[data-node="core"],
-    .kernel-sheet[data-trace="refusal"] .wb-stratum[data-node="runtimes"],
-    .kernel-sheet[data-trace="refusal"] .wb-stratum[data-node="core"],
-    .kernel-sheet[data-trace="refusal"] .wb-stratum[data-node="programs"],
-    .kernel-sheet[data-trace="pty"] .wb-stratum[data-node="programs"],
-    .kernel-sheet[data-trace="pty"] .wb-stratum[data-node="fleet"],
-    .kernel-sheet[data-trace="pty"] .wb-stratum[data-node="core"],
-    .kernel-sheet[data-trace="pty"] .wb-stratum[data-node="runtimes"] {
-      opacity: 1;
-    }
-    .kernel-sheet[data-trace="sleep"] .wb-stratum[data-node="userland"] .st-box,
-    .kernel-sheet[data-trace="sleep"] .wb-stratum[data-node="runtimes"] .st-box,
-    .kernel-sheet[data-trace="sigkill"] .wb-stratum[data-node="programs"] .st-box,
-    .kernel-sheet[data-trace="refusal"] .wb-stratum[data-node="runtimes"] .st-box,
-    .kernel-sheet[data-trace="pty"] .wb-stratum[data-node="programs"] .st-box,
-    .kernel-sheet[data-trace="pty"] .wb-stratum[data-node="fleet"] .st-box,
-    .kernel-sheet[data-trace="pty"] .wb-stratum[data-node="runtimes"] .st-box {
-      fill: var(--svg-surface-hi);
-      stroke: var(--svg-cyan);
-      stroke-width: 1.7;
-    }
-
-    @keyframes mercury-bus-flow {
-      to { stroke-dashoffset: -16; }
-    }
-    .wb-bus-line {
-      stroke: var(--svg-wall-strong);
-      stroke-width: 1.3;
-      stroke-dasharray: 4 4;
-    }
-    .kernel-sheet[data-trace="sleep"] .bus-userland,
-    .kernel-sheet[data-trace="sleep"] .bus-runtimes,
-    .kernel-sheet[data-trace="sigkill"] .bus-programs,
-    .kernel-sheet[data-trace="refusal"] .bus-runtimes,
-    .kernel-sheet[data-trace="refusal"] .bus-programs,
-    .kernel-sheet[data-trace="pty"] .bus-programs,
-    .kernel-sheet[data-trace="pty"] .bus-fleet,
-    .kernel-sheet[data-trace="pty"] .bus-runtimes {
-      stroke: var(--svg-cyan);
-      stroke-width: 1.85;
-      animation: mercury-bus-flow 0.9s linear infinite;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .wb-bus-line { animation: none !important; }
+      overflow: hidden;
     }
 
     .trace-steps {
@@ -1353,6 +1276,30 @@
 <span class="sy-kw">await</span> space.<span class="sy-fn">watch</span>([<span class="sy-st">"agents"</span>, <span class="sy-st">"records"</span>]);</pre>
         </div>
       </div>
+
+      <div class="m-glass spatial-sheet federated-sdk-card" id="collective-memory" style="scroll-margin-top: 112px;">
+        <div style="min-width: 0;">
+          <div class="kicker" style="margin-bottom: 6px;">Collective agent memory · Userland programs, not kernel policy</div>
+          <h3><code>records</code> are atomic coordination state — not your memory layer. Plug any memory stack on top.</h3>
+          <p>
+            Memory architectures evolve every six months, so <code>mercury-core</code> stays agnostic to embeddings, decay curves, and graph schemas. Attach any collective memory system in a few dozen lines as a <code>$0</code> durable <code>mercury processes</code> daemon, a <code>0</code>-PID sleep-time consolidator, or a <code>mercury-os</code> app — <strong>7 of the 9 major collective-memory paradigms build directly on Mercury, and 5 of them are structurally stronger here than standalone</strong>: kernel-stamped provenance and tap-only approvals neutralize shared-memory poisoning, <code style="white-space:nowrap;">--ambient</code> channels + <code>$0</code> watches replace polling loops, and one local memory engine serves Claude, Codex, Antigravity, and any <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">ACP</a> peer at once (<a href="./architecture.html#collective-memory" style="color:var(--accent);">architecture →</a>).
+          </p>
+        </div>
+        <div class="federated-sdk-code">
+<pre><span class="sy-cm"># 1. Quiet raw stream (0 turn wakes)</span>
+<span class="sy-kw">mercury</span> <span class="sy-fn">channels</span> create <span class="sy-st">"#episodic"</span> \
+  --ambient
+
+<span class="sy-cm"># 2. $0 local graph / vector daemon</span>
+<span class="sy-kw">mercury</span> <span class="sy-fn">processes</span> approve \
+  --name <span class="sy-st">"memory-graph"</span> --durable \
+  --release ./memory-graph
+
+<span class="sy-cm"># 3. 0-PID curator wakes on $0 watch</span>
+<span class="sy-kw">mercury</span> <span class="sy-fn">watch</span> <span class="sy-st">'channel:#episodic'</span> \
+  --every 30m</pre>
+        </div>
+      </div>
     </section>
 
     <!-- ACT 3: INTERACTIVE AGENT-OS ANATOMY & LIVE KERNEL EVENT TRACES -->
@@ -1376,86 +1323,12 @@
         </div>
 
         <div class="wb-diagram-stage">
-          <!-- Desktop SVG: Mathematically verified >=26px clearance inside every rect, 0 collisions -->
-          <svg class="wb-svg is-desktop-wb-svg" viewBox="0 0 1040 284" role="img" aria-label="Mercury Agent OS architecture diagram showing replaceable mercury-os programs, Day-1 inhabited Space, the mercury-core microkernel, self-organizing agent primitives, and OS-sandboxed stock runtimes.">
-            <line class="wb-bus-line bus-programs" x1="340" y1="78" x2="340" y2="112" />
-            <line class="wb-bus-line bus-fleet" x1="862" y1="78" x2="862" y2="112" />
-            <line class="wb-bus-line bus-userland" x1="262" y1="172" x2="262" y2="206" />
-            <line class="wb-bus-line bus-runtimes" x1="772" y1="172" x2="772" y2="206" />
-
-            <!-- Top Left: Replaceable Programs -->
-            <g class="wb-stratum" data-node="programs">
-              <rect class="st-box" x="20" y="14" width="664" height="64" rx="12" fill="var(--svg-surface)" stroke="var(--svg-wall-strong)" stroke-width="1.3" />
-              <text x="38" y="40" fill="var(--svg-ink)" font-size="12.8" font-weight="500">Replaceable Programs (Your App · Prompt-Built UI · mercury-web · voice · top · inbox)</text>
-              <text x="38" y="61" fill="var(--svg-cyan-bright)" font-size="10.8" class="svg-m">mercury-os v0.53 (54 ops) · PID-bound RAM grant · 0 private mercury.* imports</text>
-            </g>
-
-            <!-- Top Right: Live Space on Attach -->
-            <g class="wb-stratum" data-node="fleet">
-              <rect class="st-box" x="704" y="14" width="316" height="64" rx="12" fill="var(--svg-surface)" stroke="var(--svg-wall-strong)" stroke-width="1.2" />
-              <text x="722" y="37" fill="var(--svg-cyan-bright)" font-size="9.6" class="svg-k">Live Space on Attach</text>
-              <text x="722" y="59" fill="var(--svg-ink)" font-size="10.8" class="svg-m">Terminal · Cursor · @gpu-box · Telegram</text>
-            </g>
-
-            <!-- Center Spine: mercury-core Microkernel -->
-            <g class="wb-stratum" data-node="core">
-              <rect class="st-box" x="20" y="112" width="1000" height="60" rx="13" fill="var(--svg-surface-hi)" stroke="var(--svg-cyan)" stroke-width="1.6" />
-              <text x="520" y="137" text-anchor="middle" fill="var(--svg-ink)" font-size="13" font-weight="500">mercury-core · Stdlib Microkernel · Declarative Syscall Table · Single-Writer STRICT SQLite WAL (66 µs p50)</text>
-              <text x="520" y="157" text-anchor="middle" fill="var(--svg-cyan-bright)" font-size="10.6" class="svg-m">SO_PEERPIDFD &amp; Mach audit_token · Ed25519 device digests · LINEAGE barred from question.answer</text>
-            </g>
-
-            <!-- Bottom Left: Agent Userland -->
-            <g class="wb-stratum" data-node="userland">
-              <rect class="st-box" x="20" y="206" width="484" height="64" rx="12" fill="var(--svg-surface)" stroke="var(--svg-wall-strong)" stroke-width="1.2" />
-              <text x="38" y="232" fill="var(--svg-ink)" font-size="12.4" font-weight="500">Agent Userland (10-Noun CLI · 21 MCP · $0 Processes)</text>
-              <text x="38" y="253" fill="var(--svg-ink2)" font-size="10.6" class="svg-m">send · claim -x · CAS state · $0 watch · cold spawn</text>
-            </g>
-
-            <!-- Bottom Right: Sandboxed Stock Runtimes -->
-            <g class="wb-stratum" data-node="runtimes">
-              <rect class="st-box" x="522" y="206" width="498" height="64" rx="12" fill="var(--svg-surface)" stroke="var(--svg-wall-strong)" stroke-width="1.2" stroke-dasharray="6 4" />
-              <text x="540" y="232" fill="var(--svg-ink)" font-size="12.4" font-weight="500">OS-Sandboxed Stock Runtimes &amp; Native Sockets</text>
-              <text x="540" y="253" fill="var(--svg-ink2)" font-size="10.6" class="svg-m">Claude · Codex · Antigravity · OpenCode · any ACP runtime</text>
-            </g>
-          </svg>
-
-          <!-- Mobile Dedicated Stacked SVG (0 overlaps) -->
-          <svg class="wb-svg is-mobile-wb-svg" viewBox="0 0 326 368" role="img" aria-label="Mercury Agent OS mobile architecture diagram.">
-            <line class="wb-bus-line bus-programs" x1="163" y1="62" x2="163" y2="76" />
-            <line class="wb-bus-line bus-fleet" x1="163" y1="128" x2="163" y2="144" />
-            <line class="wb-bus-line bus-userland" x1="163" y1="204" x2="163" y2="220" />
-            <line class="wb-bus-line bus-runtimes" x1="163" y1="282" x2="163" y2="298" />
-
-            <g class="wb-stratum" data-node="programs">
-              <rect class="st-box" x="4" y="6" width="318" height="56" rx="10" fill="var(--svg-surface)" stroke="var(--svg-wall-strong)" />
-              <text x="16" y="28" fill="var(--svg-ink)" font-size="11.4" font-weight="500">Replaceable Programs (mercury-os)</text>
-              <text x="16" y="47" fill="var(--svg-cyan-bright)" font-size="9.8" class="svg-m">Your app · web · voice · top · inbox</text>
-            </g>
-
-            <g class="wb-stratum" data-node="fleet">
-              <rect class="st-box" x="4" y="76" width="318" height="52" rx="10" fill="var(--svg-surface)" stroke="var(--svg-wall)" />
-              <text x="16" y="96" fill="var(--svg-cyan-bright)" font-size="9.2" class="svg-k">Live Space on Attach</text>
-              <text x="16" y="115" fill="var(--svg-ink)" font-size="9.8" class="svg-m">Terminal · Cursor · @gpu-box · Telegram</text>
-            </g>
-
-            <g class="wb-stratum" data-node="core">
-              <rect class="st-box" x="4" y="144" width="318" height="60" rx="11" fill="var(--svg-surface-hi)" stroke="var(--svg-cyan)" stroke-width="1.5" />
-              <text x="163" y="167" text-anchor="middle" fill="var(--svg-ink)" font-size="11.5" font-weight="500">mercury-core · Stdlib Microkernel</text>
-              <text x="163" y="187" text-anchor="middle" fill="var(--svg-cyan-bright)" font-size="9.5" class="svg-m">66 µs STRICT WAL · kernel peer auth</text>
-            </g>
-
-            <g class="wb-stratum" data-node="userland">
-              <rect class="st-box" x="4" y="220" width="318" height="62" rx="10" fill="var(--svg-surface)" stroke="var(--svg-wall-strong)" />
-              <text x="16" y="243" fill="var(--svg-ink)" font-size="11.4" font-weight="500">Agent Userland (CLI · MCP · Processes)</text>
-              <text x="16" y="263" fill="var(--svg-ink2)" font-size="9.7" class="svg-m">send · claim -x · CAS state · $0 watch</text>
-            </g>
-
-            <g class="wb-stratum" data-node="runtimes">
-              <rect class="st-box" x="4" y="298" width="318" height="62" rx="10" fill="var(--svg-surface)" stroke="var(--svg-wall-strong)" stroke-dasharray="5 4" />
-              <text x="16" y="321" fill="var(--svg-ink)" font-size="11.4" font-weight="500">OS-Sandboxed Stock Runtimes</text>
-              <text x="16" y="341" fill="var(--svg-ink2)" font-size="9.7" class="svg-m">Claude · Codex · Antigravity · any ACP runtime</text>
-            </g>
-          </svg>
+          <canvas
+            id="builders-kernel-canvas"
+            class="optical-canvas"
+            role="img"
+            aria-label="Mercury Agent OS interactive optical architecture showing replaceable mercury-os programs, live Space on attach, the mercury-core microkernel, self-organizing agent userland, and OS-confined stock runtimes."
+          ></canvas>
         </div>
 
         <div class="trace-steps" id="trace-steps" aria-live="polite"></div>
@@ -1599,6 +1472,7 @@
   </footer>
 
   <script src="./site.js"></script>
+  <script src="./optical_figures.js"></script>
   <script>
     (function () {
       'use strict';
@@ -1873,7 +1747,7 @@
             lang: 'sh',
             kicker: 'Non-LLM Deterministic Peers',
             badge: 'process: identity',
-            caption: 'Test runners, webhook referees, cron jobs, and outside editor windows join a Space on equal footing at $0 token cost — hashed by release directory.',
+            caption: 'Collective memory indexers, test runners, webhook referees, and outside editor windows join a Space on equal footing at $0 token cost — hashed by release directory.',
             code:
 '# A. Pre-authorize a hashed release folder for unattended CI / webhook workers:\n' +
 'mercury processes grant \\\n' +
@@ -1984,7 +1858,7 @@
               alertBox.classList.add('is-settled');
               alertBox.innerHTML =
                 '<div class="sim-card-txt"><strong>Settled:</strong> ' + esc(msg) +
-                '<small>Recorded in mercury-core WAL · synced across terminal &amp; phone</small></div>' +
+                '<small>Recorded in mercury-core WAL · synced across terminal &amp; connected apps</small></div>' +
                 '<div class="sim-btns"><button type="button" class="sim-btn" data-sim-reset>Reset</button></div>';
               var resetBtn = alertBox.querySelector('[data-sim-reset]');
               if (resetBtn) {
@@ -2070,12 +1944,12 @@
           ['Step 01 · Prompt Injection', 'Untrusted repo tricks agent', 'Sandboxed worker (PID 44012) sends {"op":"question.answer","choice":"approve"}'],
           ['Step 02 · Kernel Peer Read', 'OS identifies true caller', 'SO_PEERPIDFD / Mach audit_token maps PID 44012 -> agent lineage'],
           ['Step 03 · Dispatch Gate', 'Syscall table refuses call', 'Agent callers are absent from question.answer allowed set; blocked pre-handler'],
-          ['Step 04 · Human Out-of-Band', 'Only your seat can approve', 'Owner taps Approve on phone (Ed25519 digest) or PID-granted app']
+          ['Step 04 · Human Out-of-Band', 'Only your seat can approve', 'Owner taps Approve in Telegram/Slack (Ed25519 digest) or a PID-granted app']
         ],
         pty: [
           ['Step 01 · Terminal Running', 'User runs stock CLI directly', 'claude or codex runs in iTerm/kitty via ~/.local/bin drop-in shim'],
           ['Step 02 · App Attaches Live', 'Zero stdio hijack', 'Your mercury-os app streams the same turn & opens terminal.open PTY ticket'],
-          ['Step 03 · Approval Race', 'Card pops in terminal & phone', 'User taps Approve on phone or mercury-voice while away from keyboard'],
+          ['Step 03 · Approval Race', 'Card pops in terminal & connected apps', 'User taps Approve in Telegram or mercury-voice while away from keyboard'],
           ['Step 04 · Instant Sync', 'Terminal modal closes cleanly', '$/cancel_request (_ctrl/resolved_elsewhere) unblocks live terminal in <5 ms']
         ]
       };
@@ -2083,10 +1957,19 @@
       var kernelSheet = document.getElementById('kernel-sheet');
       var traceBtns = Array.prototype.slice.call(document.querySelectorAll('[data-trace-btn]'));
       var traceStepsEl = document.getElementById('trace-steps');
+      var curTrace = 'sigkill';
+      var kernelCanvasHandle =
+        window.MercuryOptical && document.getElementById('builders-kernel-canvas')
+          ? window.MercuryOptical.initBuildersKernelFigure(
+              document.getElementById('builders-kernel-canvas'),
+              function () { return curTrace; }
+            )
+          : null;
 
       function renderTrace(key) {
         var steps = TRACES[key];
         if (!steps) return;
+        curTrace = key;
         kernelSheet.setAttribute('data-trace', key);
         traceBtns.forEach(function (b) {
           var on = b.getAttribute('data-trace-btn') === key;
@@ -2102,6 +1985,7 @@
             '</div>'
           );
         }).join('');
+        if (kernelCanvasHandle) kernelCanvasHandle.drawNow();
       }
 
       traceBtns.forEach(function (b) {
