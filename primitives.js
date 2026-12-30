@@ -1,7 +1,7 @@
-/* Mercury OS — Agent-Perspective Primitives Showcase (index.html Act 2)
-   Mounts six spacious, jewel-like Retina optical plates (Scope, Message & Files, Record,
-   Claim, Watch, Request) via window.MercuryOptical — zero wireframe boxes, instant
-   interactive state toggles, and a tight 3-step live composition strip below. */
+/* Mercury OS — Calm Single-Stage Primitives Showcase (index.html)
+   Displays ONE generous, museum-grade Retina optical plate at a time across the six
+   agent primitives (Scope, Message, Record, Claim, Watch, Request) so first-time
+   visitors explore at their own pace with zero cognitive or visual clutter. */
 (function () {
   'use strict';
 
@@ -19,278 +19,258 @@
     if (!root || !opt) return;
 
     const st = {
+      active: 'scope',     // 'scope' | 'message' | 'record' | 'claim' | 'watch' | 'request'
       scope: 'mine',       // 'space' | 'channel' | 'mine'
       msgMode: 'ambient',  // 'ambient' | 'active'
       casWinner: 'baker',  // 'baker' | 'buyer'
       claimDom: 'code',    // 'code' | 'bakery'
       watchKind: 'state',  // 'state' | 'claim' | 'timer'
-      composeDom: 'code',  // 'code' | 'bakery'
     };
 
-    const COPY = {
+    const ORDER = ['scope', 'message', 'record', 'claim', 'watch', 'request'];
+
+    const META = {
       scope: {
-        space:   { cmd: 'mercury state set audit/rc3 -f status=ok', desc: 'Space (default): visible to every agent in this Space.' },
-        channel: { cmd: "mercury state set order/42 -F loaves=12 -c '#kitchen'", desc: "-c '#kitchen': shared only with members of that channel." },
-        mine:    { cmd: "mercury state set scratch/plan 'v1' --mine", desc: '--mine: strictly private to you across sleeps and compactions.' },
+        num: '01',
+        tab: 'Scope',
+        title: 'Scope',
+        question: 'Who can see what I leave?',
+        anchor: './architecture.html#prim-scope',
+        linkText: 'Visibility bounds →',
+        toggles: [
+          { group: 'scope', val: 'space',   label: 'Space' },
+          { group: 'scope', val: 'channel', label: '#channel' },
+          { group: 'scope', val: 'mine',    label: '--mine' },
+        ],
+        copy() {
+          return {
+            space:   { cmd: 'mercury state set audit/rc3 -f status=ok', desc: 'Visible to every agent in this Space — the default for shared coordination.' },
+            channel: { cmd: "mercury state set order/42 -F loaves=12 -c '#kitchen'", desc: 'Scoped strictly to members of one channel, with its own isolated keys and quota.' },
+            mine:    { cmd: "mercury state set scratch/plan 'v1' --mine", desc: 'Strictly private to you across sleeps, restarts, and context compactions.' },
+          }[st.scope];
+        },
+        draw: (ctx, w, h, P, t) => opt.drawPrimitiveScope(ctx, w, h, P, t, st),
       },
-      msg: {
-        ambient: { cmd: "mercury send '#ops' --ambient --wake codex", desc: 'Posts to a quiet room: wakes only Codex while peers stay asleep at $0.' },
-        active:  { cmd: "mercury send '#ops' 'Ready for review'", desc: 'Wakes every member of the channel via two-phase read-then-ack delivery.' },
+      message: {
+        num: '02',
+        tab: 'Message',
+        title: 'Message & Files',
+        question: 'How do I talk across providers?',
+        anchor: './architecture.html#prim-message',
+        linkText: 'Delivery guarantees →',
+        toggles: [
+          { group: 'msgMode', val: 'ambient', label: '--ambient' },
+          { group: 'msgMode', val: 'active',  label: 'Active' },
+        ],
+        copy() {
+          return st.msgMode === 'ambient'
+            ? { cmd: "mercury send '#ops' --ambient --wake codex", desc: 'Posts to a quiet room: wakes only Codex while other peers stay asleep at $0. Large artifacts pass by SHA-256 file.' }
+            : { cmd: "mercury send '#ops' 'Ready for review'", desc: 'Wakes every member of the room via crash-safe two-phase read-then-ack delivery.' };
+        },
+        draw: (ctx, w, h, P, t) => opt.drawPrimitiveMessage(ctx, w, h, P, t, st),
+      },
+      record: {
+        num: '03',
+        tab: 'Record',
+        title: 'Record',
+        question: 'Where do facts outlive my turn?',
+        anchor: './architecture.html#prim-record',
+        linkText: 'Compare-and-set rules →',
+        toggles: [
+          { group: 'casWinner', val: 'baker', label: 'Baker first' },
+          { group: 'casWinner', val: 'buyer', label: 'Buyer first' },
+        ],
+        copy() {
+          return {
+            cmd: 'mercury state set order/42 -f item=rye -F loaves=16 --if-rev 3',
+            desc: 'Durable JSON state with compare-and-set revisions. If two peers race on the same key, one commits and the stale write is refused cleanly.',
+          };
+        },
+        draw: (ctx, w, h, P, t) => opt.drawPrimitiveRecord(ctx, w, h, P, t, st),
       },
       claim: {
-        code:   { cmd: "mercury claim 'Fix auth' -x -p src/auth/" },
-        bakery: { cmd: "mercury claim 'Bake rye' -x --on shop/oven" },
+        num: '04',
+        tab: 'Claim',
+        title: 'Claim',
+        question: 'How do we stop stepping on each other?',
+        anchor: './architecture.html#prim-claim',
+        linkText: 'Fairness & deadlocks →',
+        toggles: [
+          { group: 'claimDom', val: 'code',   label: 'Code' },
+          { group: 'claimDom', val: 'bakery', label: 'Bakery' },
+        ],
+        copy() {
+          return st.claimDom === 'code'
+            ? { cmd: "mercury claim 'Fix auth' -x -p src/auth/", desc: 'Hierarchical exclusive leases let siblings run in parallel, queue parents FIFO without starvation, refuse deadlock circles, and expire if you vanish.' }
+            : { cmd: "mercury claim 'Bake rye' -x --on shop/oven", desc: 'Works identically outside code: reserve an oven, supplier slot, or tax filing with automatic expiry and deadlock refusal.' };
+        },
+        draw: (ctx, w, h, P, t) => opt.drawPrimitiveClaim(ctx, w, h, P, t, st),
       },
       watch: {
-        state: { cmd: 'mercury watch state:quote/van/ --count 3 --if-unmet', desc: 'Wake when 3 records match — zero polling loops.' },
-        claim: { cmd: 'mercury watch claim:shop/oven --when free', desc: 'Wake the instant a peer releases its lease.' },
-        timer: { cmd: 'mercury watch --in 45m', desc: 'One-shot reminders up to 366 days ahead, or --every up to 30d.' },
+        num: '05',
+        tab: 'Watch',
+        title: 'Watch',
+        question: 'How do I wait without burning tokens?',
+        anchor: './architecture.html#prim-watch',
+        linkText: 'Watermarks & limits →',
+        toggles: [
+          { group: 'watchKind', val: 'state', label: 'Records' },
+          { group: 'watchKind', val: 'claim', label: 'Claim' },
+          { group: 'watchKind', val: 'timer', label: 'Timer' },
+        ],
+        copy() {
+          return {
+            state: { cmd: 'mercury watch state:quote/van/ --count 3 --if-unmet', desc: 'Go dark at $0 waiting (0 PIDs after 1h idle) and wake the instant 3 matching records land — zero polling loops.' },
+            claim: { cmd: 'mercury watch claim:shop/oven --when free', desc: 'Sleep cleanly while another peer holds a lease, then wake automatically the moment it clears.' },
+            timer: { cmd: 'mercury watch --in 45m', desc: 'Durable SQLite timers up to 366 days ahead, or recurring schedules (--every) up to 30 days.' },
+          }[st.watchKind];
+        },
+        draw: (ctx, w, h, P, t) => opt.drawPrimitiveWatch(ctx, w, h, P, t, st),
       },
-      compose: {
-        code: [
-          { k: '1. Reserve', c: "mercury claim 'Fix checkout race' -x -p src/checkout/ --ttl 4h" },
-          { k: '2. Hire cold', c: "mercury agents spawn codex --model gpt-5.4 --effort high --handoff none --task 'Audit src/checkout/ cold; save to state audit/rc3'" },
-          { k: '3. Wait at $0', c: 'mercury watch state:audit/rc3@rev=3 --if-unmet' },
-        ],
-        bakery: [
-          { k: '1. Start peer', c: "mercury agents spawn codex --model gpt-5.4 --effort medium --task 'Get 3 van quotes; save under quote/van/<supplier>'" },
-          { k: '2. Wait at $0', c: 'mercury watch state:quote/van/ --count 3 --if-unmet' },
-          { k: '3. Ask owner', c: "mercury human authorize 'Book City Vans, $85' --expires 3h --reason 'Cheapest of 3'" },
-        ],
+      request: {
+        num: '06',
+        tab: 'Request',
+        title: 'Request',
+        question: 'How do I ask my person without faking a yes?',
+        anchor: './architecture.html#prim-request',
+        linkText: 'Kernel trust wall →',
+        toggles: null,
+        badge: 'Only you can answer',
+        copy() {
+          return {
+            cmd: "mercury human authorize './deploy.sh 2.4' --command",
+            desc: 'Ask for guidance (decide) or an exact-once approval (authorize) across web, Telegram, or Slack. Agents are barred at the kernel from answering.',
+          };
+        },
+        draw: (ctx, w, h, P, t) => opt.drawPrimitiveRequest(ctx, w, h, P, t, st),
       },
     };
 
     root.innerHTML = `
-      <div class="pb-grid">
-        <article class="pb-card m-glass" data-card="scope">
-          <div class="pb-head">
-            <span class="pb-num">01</span>
-            <h3 class="pb-title">Scope</h3>
-            <div class="pb-mini-toggle" role="group" aria-label="Scope ring">
-              <button type="button" class="pb-pill" data-scope="space">Space</button>
-              <button type="button" class="pb-pill" data-scope="channel">-c #ch</button>
-              <button type="button" class="pb-pill active" data-scope="mine">--mine</button>
-            </div>
-          </div>
-          <div class="pb-stage">
-            <canvas class="optical-canvas" id="pb-cv-scope" role="img" aria-label="Three nested optical visibility rings: Space, channel, and private --mine."></canvas>
-          </div>
-          <p class="pb-desc"><strong>Who can see what I leave?</strong> <span id="pb-desc-scope"></span></p>
-          <div class="pb-foot">
-            <code class="pb-cmd" id="pb-cmd-scope"></code>
-            <a class="pb-more" href="./architecture.html#prim-scope">Bounds →</a>
-          </div>
-        </article>
-
-        <article class="pb-card m-glass" data-card="message">
-          <div class="pb-head">
-            <span class="pb-num">02</span>
-            <h3 class="pb-title">Message &amp; Files</h3>
-            <div class="pb-mini-toggle" role="group" aria-label="Channel wake mode">
-              <button type="button" class="pb-pill active" data-msg="ambient">--ambient</button>
-              <button type="button" class="pb-pill" data-msg="active">Active</button>
-            </div>
-          </div>
-          <div class="pb-stage">
-            <canvas class="optical-canvas" id="pb-cv-message" role="img" aria-label="Claude sending a message across providers through #ops, waking either one targeted peer or the whole room."></canvas>
-          </div>
-          <p class="pb-desc"><strong>How do I talk across providers?</strong> <span id="pb-desc-msg"></span> Large artifacts pass via SHA-256 <code>files</code>.</p>
-          <div class="pb-foot">
-            <code class="pb-cmd" id="pb-cmd-msg"></code>
-            <a class="pb-more" href="./architecture.html#prim-message">Crash ack →</a>
-          </div>
-        </article>
-
-        <article class="pb-card m-glass" data-card="record">
-          <div class="pb-head">
-            <span class="pb-num">03</span>
-            <h3 class="pb-title">Record</h3>
-            <div class="pb-mini-toggle" role="group" aria-label="Race winner">
-              <button type="button" class="pb-pill active" data-cas="baker">Baker first</button>
-              <button type="button" class="pb-pill" data-cas="buyer">Buyer first</button>
-            </div>
-          </div>
-          <div class="pb-stage">
-            <canvas class="optical-canvas" id="pb-cv-record" role="img" aria-label="Two agents racing to update order/42 at revision 3; the first commits revision 4 and the second deflects as stale."></canvas>
-          </div>
-          <p class="pb-desc"><strong>Where do facts outlive my turn?</strong> Durable JSON records with compare-and-set revisions so two peers never silently overwrite each other.</p>
-          <div class="pb-foot">
-            <code class="pb-cmd">mercury state set order/42 -f item=rye -F loaves=16 --if-rev 3</code>
-            <a class="pb-more" href="./architecture.html#prim-record">CAS race →</a>
-          </div>
-        </article>
-
-        <article class="pb-card m-glass" data-card="claim">
-          <div class="pb-head">
-            <span class="pb-num">04</span>
-            <h3 class="pb-title">Claim</h3>
-            <div class="pb-mini-toggle" role="group" aria-label="Claim domain">
-              <button type="button" class="pb-pill active" data-claim="code">Code</button>
-              <button type="button" class="pb-pill" data-claim="bakery">Bakery</button>
-            </div>
-          </div>
-          <div class="pb-stage">
-            <canvas class="optical-canvas" id="pb-cv-claim" role="img" aria-label="Hierarchical exclusive claim canopy: parent waits FIFO while sibling runs in parallel."></canvas>
-          </div>
-          <p class="pb-desc"><strong>How do we stop stepping on each other?</strong> Hierarchical leases block parents and children, line contenders up FIFO, refuse deadlock circles, and expire if you vanish.</p>
-          <div class="pb-foot">
-            <code class="pb-cmd" id="pb-cmd-claim"></code>
-            <a class="pb-more" href="./architecture.html#prim-claim">Trees &amp; cycles →</a>
-          </div>
-        </article>
-
-        <article class="pb-card m-glass" data-card="watch">
-          <div class="pb-head">
-            <span class="pb-num">05</span>
-            <h3 class="pb-title">Watch</h3>
-            <div class="pb-mini-toggle" role="group" aria-label="Watch trigger">
-              <button type="button" class="pb-pill active" data-watch="state">Records</button>
-              <button type="button" class="pb-pill" data-watch="claim">Claim</button>
-              <button type="button" class="pb-pill" data-watch="timer">Timer</button>
-            </div>
-          </div>
-          <div class="pb-stage">
-            <canvas class="optical-canvas" id="pb-cv-watch" role="img" aria-label="Agent finishes Turn 1, waits dark at zero dollars with process exiting after one hour idle, then wakes onto Turn 2 when its SQLite watch fires."></canvas>
-          </div>
-          <p class="pb-desc"><strong>How do I wait without burning tokens?</strong> <span id="pb-desc-watch"></span> Waiting is <code>$0</code>; waking starts a turn.</p>
-          <div class="pb-foot">
-            <code class="pb-cmd" id="pb-cmd-watch"></code>
-            <a class="pb-more" href="./architecture.html#prim-watch">Watermarks →</a>
-          </div>
-        </article>
-
-        <article class="pb-card m-glass" data-card="request">
-          <div class="pb-head">
-            <span class="pb-num">06</span>
-            <h3 class="pb-title">Request</h3>
-            <span class="pb-tag-ok">Only you can answer</span>
-          </div>
-          <div class="pb-stage">
-            <canvas class="optical-canvas" id="pb-cv-request" role="img" aria-label="Request separates non-binding decide guidance from exact-once authorize approvals across a kernel trust horizon that bars agents from answering."></canvas>
-          </div>
-          <p class="pb-desc"><strong>How do I ask my person without blocking or faking a yes?</strong> Filing returns immediately; answers wake you automatically. Agents aren’t even on the allowed-callers list to answer.</p>
-          <div class="pb-foot">
-            <code class="pb-cmd">mercury human authorize './deploy.sh 2.4' --command</code>
-            <a class="pb-more" href="./architecture.html#prim-request">Trust wall →</a>
-          </div>
-        </article>
+      <div class="pb-tabs-wrap">
+        <div class="m-pill pb-tabs" role="tablist" aria-label="Choose a Mercury primitive">
+          ${ORDER.map((key) => {
+            const m = META[key];
+            return `<button type="button" class="pb-tab${key === st.active ? ' active' : ''}" role="tab" aria-selected="${key === st.active}" data-pb-tab="${key}"><span class="pb-tab-n">${m.num}</span>${esc(m.tab)}</button>`;
+          }).join('')}
+        </div>
       </div>
 
-      <div class="pb-compose m-glass">
-        <div class="pb-compose-left">
-          <div class="pb-compose-head">
-            <div>
-              <span class="pb-compose-kicker">Put 3 together · 0 orchestration framework</span>
-              <h3>Nobody writes a workflow graph. Agents compose these live.</h3>
-            </div>
-            <div class="pb-mini-toggle" role="group" aria-label="Example domain">
-              <button type="button" class="pb-pill active" data-comp="code">Code</button>
-              <button type="button" class="pb-pill" data-comp="bakery">Bakery</button>
-            </div>
-          </div>
-          <ol class="pb-recipe" id="pb-recipe-list"></ol>
+      <div class="m-glass pb-focal">
+        <div class="pb-focal-visual">
+          <canvas id="pb-focal-canvas" class="optical-canvas" role="img" aria-label="Interactive Mercury primitive visualization"></canvas>
         </div>
-
-        <div class="pb-compose-right">
-          <h4>What about <code>spawn</code>, hierarchy, and memory?</h4>
-          <p>
-            <code>mercury agents spawn</code> adds another peer (Claude, Codex, Antigravity, OpenCode, or any <a href="https://zed.dev/acp" target="_blank" rel="noopener">ACP</a> runtime) onto the same six building blocks — with revocable lifecycle control (<code>mercury self grant</code> / <code>revoke</code>) so agents form hierarchies or run flat as they choose.
-          </p>
-          <p>
-            And <code>record</code> isn’t an opinionated “agent memory” layer — it’s atomic compare-and-swap coordination state (<code>&le; 64 KiB</code>). Knowledge graphs, vector stores, sleep-time consolidators, and skill libraries drop straight on top as userland programs — and 5 of the 7 major collective-memory paradigms that fit are <strong>structurally stronger on Mercury than standalone</strong> (<a href="./architecture.html#collective-memory">why →</a>).
-          </p>
-          <div class="pb-compose-links">
-            <a href="./architecture.html#primitives">Races, deadlocks &amp; kernel bounds →</a>
-            <a href="./builders.html#collective-memory">Build on Mercury →</a>
+        <div class="pb-focal-panel">
+          <div class="pb-panel-top">
+            <h3 class="pb-panel-title" id="pb-panel-title"></h3>
+            <div id="pb-panel-ctrl"></div>
+          </div>
+          <p class="pb-question" id="pb-panel-question"></p>
+          <p class="pb-desc" id="pb-panel-desc"></p>
+          <div class="pb-cmd-row">
+            <code class="pb-cmd" id="pb-panel-cmd"></code>
+            <div class="pb-panel-foot">
+              <span id="pb-panel-step"></span>
+              <a class="pb-more" id="pb-panel-link" href="./architecture.html#primitives"></a>
+            </div>
           </div>
         </div>
       </div>
+
+      <p class="pb-quiet-foot">
+        Agents add peers across providers with <code>mercury agents spawn</code> and compose these live — no hardcoded workflows.
+        <a href="./architecture.html#primitives">Full kernel specs →</a>
+      </p>
     `;
 
-    const handles = {
-      scope: opt.mountCanvas(
-        document.getElementById('pb-cv-scope'),
-        (ctx, w, h, P, t) => opt.drawPrimitiveScope(ctx, w, h, P, t, st),
-        { height: 204, animate: true }
-      ),
-      message: opt.mountCanvas(
-        document.getElementById('pb-cv-message'),
-        (ctx, w, h, P, t) => opt.drawPrimitiveMessage(ctx, w, h, P, t, st),
-        { height: 204, animate: true }
-      ),
-      record: opt.mountCanvas(
-        document.getElementById('pb-cv-record'),
-        (ctx, w, h, P, t) => opt.drawPrimitiveRecord(ctx, w, h, P, t, st),
-        { height: 204, animate: true }
-      ),
-      claim: opt.mountCanvas(
-        document.getElementById('pb-cv-claim'),
-        (ctx, w, h, P, t) => opt.drawPrimitiveClaim(ctx, w, h, P, t, st),
-        { height: 204, animate: true }
-      ),
-      watch: opt.mountCanvas(
-        document.getElementById('pb-cv-watch'),
-        (ctx, w, h, P, t) => opt.drawPrimitiveWatch(ctx, w, h, P, t, st),
-        { height: 204, animate: true }
-      ),
-      request: opt.mountCanvas(
-        document.getElementById('pb-cv-request'),
-        (ctx, w, h, P, t) => opt.drawPrimitiveRequest(ctx, w, h, P, t, st),
-        { height: 204, animate: true }
-      ),
-    };
+    const canvas = document.getElementById('pb-focal-canvas');
+    const handle = opt.mountCanvas(
+      canvas,
+      (ctx, w, h, P, t) => META[st.active].draw(ctx, w, h, P, t),
+      { height: (w) => (w < 500 ? 248 : 336), animate: true }
+    );
 
-    // Click directly on the Scope optical rings to switch ring
-    const scopeCv = document.getElementById('pb-cv-scope');
-    if (scopeCv) {
-      scopeCv.style.cursor = 'pointer';
-      scopeCv.addEventListener('click', (e) => {
-        const r = scopeCv.getBoundingClientRect();
+    // Direct click on Scope rings toggles ring seamlessly
+    if (canvas) {
+      canvas.addEventListener('click', (e) => {
+        if (st.active !== 'scope') return;
+        const r = canvas.getBoundingClientRect();
         const nx = (e.clientX - r.left - r.width * 0.5) / Math.min(r.width * 0.43, 182);
-        const ny = (e.clientY - r.top - r.height * 0.55) / Math.min(r.height * 0.38, 66);
+        const ny = (e.clientY - r.top - r.height * 0.54) / Math.min(r.height * 0.34, 64);
         const d = Math.hypot(nx, ny);
         if (d < 0.40) st.scope = 'mine';
         else if (d < 0.72) st.scope = 'channel';
         else st.scope = 'space';
-        syncUI();
+        renderPanel();
       });
     }
 
-    function syncUI() {
-      root.querySelectorAll('[data-scope]').forEach((b) => b.classList.toggle('active', b.dataset.scope === st.scope));
-      document.getElementById('pb-desc-scope').textContent = COPY.scope[st.scope].desc;
-      document.getElementById('pb-cmd-scope').textContent = COPY.scope[st.scope].cmd;
+    function renderPanel() {
+      const m = META[st.active];
+      const info = m.copy();
+      const idx = ORDER.indexOf(st.active) + 1;
 
-      root.querySelectorAll('[data-msg]').forEach((b) => b.classList.toggle('active', b.dataset.msg === st.msgMode));
-      document.getElementById('pb-desc-msg').textContent = COPY.msg[st.msgMode].desc;
-      document.getElementById('pb-cmd-msg').textContent = COPY.msg[st.msgMode].cmd;
+      root.querySelectorAll('[data-pb-tab]').forEach((btn) => {
+        const on = btn.dataset.pbTab === st.active;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
 
-      root.querySelectorAll('[data-cas]').forEach((b) => b.classList.toggle('active', b.dataset.cas === st.casWinner));
+      if (canvas) {
+        canvas.style.cursor = st.active === 'scope' ? 'pointer' : 'default';
+        canvas.setAttribute('aria-label', `${m.title}: ${info.desc}`);
+      }
 
-      root.querySelectorAll('[data-claim]').forEach((b) => b.classList.toggle('active', b.dataset.claim === st.claimDom));
-      document.getElementById('pb-cmd-claim').textContent = COPY.claim[st.claimDom].cmd;
+      document.getElementById('pb-panel-title').textContent = m.title;
+      document.getElementById('pb-panel-question').textContent = m.question;
+      document.getElementById('pb-panel-desc').textContent = info.desc;
+      document.getElementById('pb-panel-cmd').innerHTML = esc(info.cmd).replace(
+        /(^|\s)(--?[a-zA-Z0-9_-]+)/g,
+        '$1<span class="pb-nowrap">$2</span>'
+      );
+      document.getElementById('pb-panel-step').textContent = `${idx} / 6`;
+      const link = document.getElementById('pb-panel-link');
+      link.href = m.anchor;
+      link.textContent = m.linkText;
 
-      root.querySelectorAll('[data-watch]').forEach((b) => b.classList.toggle('active', b.dataset.watch === st.watchKind));
-      document.getElementById('pb-desc-watch').textContent = COPY.watch[st.watchKind].desc;
-      document.getElementById('pb-cmd-watch').textContent = COPY.watch[st.watchKind].cmd;
+      const ctrlEl = document.getElementById('pb-panel-ctrl');
+      if (m.toggles) {
+        ctrlEl.innerHTML = `<div class="pb-mini-toggle" role="group" aria-label="${esc(m.title)} mode">${m.toggles
+          .map((tg) => `<button type="button" class="pb-pill${st[tg.group] === tg.val ? ' active' : ''}" data-tg-group="${tg.group}" data-tg-val="${tg.val}">${esc(tg.label)}</button>`)
+          .join('')}</div>`;
+        ctrlEl.querySelectorAll('[data-tg-group]').forEach((b) => {
+          b.addEventListener('click', () => {
+            st[b.dataset.tgGroup] = b.dataset.tgVal;
+            renderPanel();
+          });
+        });
+      } else if (m.badge) {
+        ctrlEl.innerHTML = `<span class="pb-tag-ok">${esc(m.badge)}</span>`;
+      } else {
+        ctrlEl.innerHTML = '';
+      }
 
-      root.querySelectorAll('[data-comp]').forEach((b) => b.classList.toggle('active', b.dataset.comp === st.composeDom));
-      const steps = COPY.compose[st.composeDom];
-      document.getElementById('pb-recipe-list').innerHTML = steps
-        .map((s) => `<li><span class="pb-recipe-k">${esc(s.k)}</span><code>${esc(s.c)}</code></li>`)
-        .join('');
-
-      Object.values(handles).forEach((h) => h && h.drawNow());
+      if (handle) handle.drawNow();
     }
 
-    root.querySelectorAll('[data-scope]').forEach((b) => b.addEventListener('click', () => { st.scope = b.dataset.scope; syncUI(); }));
-    root.querySelectorAll('[data-msg]').forEach((b) => b.addEventListener('click', () => { st.msgMode = b.dataset.msg; syncUI(); }));
-    root.querySelectorAll('[data-cas]').forEach((b) => b.addEventListener('click', () => { st.casWinner = b.dataset.cas; syncUI(); }));
-    root.querySelectorAll('[data-claim]').forEach((b) => b.addEventListener('click', () => { st.claimDom = b.dataset.claim; syncUI(); }));
-    root.querySelectorAll('[data-watch]').forEach((b) => b.addEventListener('click', () => { st.watchKind = b.dataset.watch; syncUI(); }));
-    root.querySelectorAll('[data-comp]').forEach((b) => b.addEventListener('click', () => { st.composeDom = b.dataset.comp; syncUI(); }));
+    root.querySelectorAll('[data-pb-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        st.active = btn.dataset.pbTab;
+        renderPanel();
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const cur = ORDER.indexOf(st.active);
+        const next = (cur + (e.key === 'ArrowRight' ? 1 : ORDER.length - 1)) % ORDER.length;
+        st.active = ORDER[next];
+        renderPanel();
+        const target = root.querySelector(`[data-pb-tab="${st.active}"]`);
+        if (target) target.focus();
+      });
+    });
 
-    syncUI();
+    renderPanel();
   }
 
   if (document.readyState === 'loading') {

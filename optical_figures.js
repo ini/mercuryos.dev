@@ -1865,7 +1865,7 @@
         ctx.fillText(
           fitText(ctx, narrow
             ? 'SO_PEERPIDFD · 66 µs WAL · LINEAGE barred'
-            : 'SO_PEERPIDFD & Mach audit_token · Single-writer STRICT SQLite WAL (66 µs p50) · LINEAGE barred from question.answer', sw - 28),
+            : 'SO_PEERPIDFD & Mach audit_token · STRICT SQLite WAL (66 µs p50) · LINEAGE barred from answers', sw - 28),
           sx + sw * 0.5,
           y3 + h3 * 0.71
         );

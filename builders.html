@@ -117,63 +117,78 @@
     .studio-mode-bar {
       border-top-left-radius: calc(var(--radius-plane) - 1px);
       border-top-right-radius: calc(var(--radius-plane) - 1px);
-      padding: 10px 12px;
+      padding: 10px 14px;
       background: var(--glass-inset);
       border-bottom: var(--hair) solid var(--rule);
+      display: flex;
+      justify-content: flex-start;
     }
     [data-mode="light"] .studio-mode-bar { background: rgba(226, 239, 248, 0.58); }
     .studio-modes {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(4, 15, 22, 0.34);
+      border: var(--hair) solid var(--rule);
+    }
+    [data-mode="light"] .studio-modes {
+      background: rgba(15, 58, 82, 0.06);
+      border-color: rgba(15, 58, 82, 0.12);
     }
     .studio-mode-btn {
-      border: 1px solid transparent;
-      background: rgba(255, 255, 255, 0.025);
+      border: 0;
+      background: transparent;
       color: var(--ink2);
       font-family: var(--ui-font);
-      padding: 9px 12px;
-      border-radius: 12px;
+      height: 32px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
       cursor: pointer;
-      text-align: left;
-      transition: color 150ms var(--ease), background-color 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: color 150ms var(--ease), background-color 150ms var(--ease), box-shadow 150ms var(--ease);
     }
-    [data-mode="light"] .studio-mode-btn { background: rgba(255, 255, 255, 0.45); }
-    .studio-mode-btn:hover {
-      color: var(--ink);
-      border-color: var(--rule-strong);
-    }
+    .studio-mode-btn:hover { color: var(--ink); }
     .studio-mode-btn.active {
       background: var(--choice-bg);
       box-shadow: var(--choice-shadow);
-      border-color: var(--glass-border-strong);
       color: var(--ink);
     }
-    .sm-kicker {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-family: var(--code-font);
-      font-size: 10.4px;
-      color: var(--ink3);
-      margin-bottom: 3px;
+    [data-mode="light"] .studio-mode-btn.active {
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(7, 30, 43, 0.12);
     }
-    .studio-mode-btn.active .sm-kicker { color: var(--accent); }
-    [data-mode="light"] .studio-mode-btn.active .sm-kicker { color: var(--work); }
+    .sm-num {
+      font-family: var(--code-font);
+      font-size: 10.5px;
+      color: var(--ink3);
+    }
+    .studio-mode-btn.active .sm-num { color: var(--accent); }
+    [data-mode="light"] .studio-mode-btn.active .sm-num { color: var(--work); }
     .sm-title {
-      display: block;
       font-size: 13px;
       font-weight: 500;
-      line-height: 1.24;
+      line-height: 1;
       color: inherit;
     }
-    @media (max-width: 860px) {
-      .studio-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
     @media (max-width: 640px) {
-      .sm-kicker span:last-child { display: none; }
-      .studio-mode-btn { padding: 8px 10px; }
+      .studio-modes {
+        display: flex;
+        width: 100%;
+        border-radius: 14px;
+      }
+      .studio-mode-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        padding: 0 10px;
+        height: 30px;
+      }
+      .sm-num { display: none; }
+      .sm-title { font-size: 12px; }
     }
 
     .studio-split {
@@ -217,20 +232,15 @@
     }
     @media (max-width: 640px) {
       .studio-subbar {
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
+        gap: 8px;
       }
       .studio-subbar .wb-subtabs {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-        min-width: 0;
-        flex: 1 1 auto;
-        padding-right: 24px;
-        -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
-        mask-image: linear-gradient(to right, #000 82%, transparent);
+        flex-wrap: wrap;
+        gap: 6px;
+        flex: 1 1 100%;
       }
-      .studio-subbar .wb-subtabs::-webkit-scrollbar { display: none; }
-      .wb-subtab { white-space: nowrap; flex-shrink: 0; }
+      .wb-subtab { white-space: nowrap; font-size: 11.5px; padding: 0 10px; height: 26px; }
     }
     .wb-subtab {
       border: 1px solid var(--rule);
@@ -469,16 +479,14 @@
     }
 
     .preview-law {
-      font-size: 12px;
-      line-height: 1.5;
-      color: var(--ink2);
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid var(--rule);
+      font-size: 12.2px;
+      line-height: 1.55;
+      color: var(--ink3);
+      padding: 12px 2px 0;
+      border-top: var(--hair) solid var(--rule);
+      background: transparent;
     }
-    [data-mode="light"] .preview-law { background: rgba(255, 255, 255, 0.66); }
-    .preview-law strong { color: var(--ink); font-weight: 500; }
+    .preview-law strong { color: var(--ink2); font-weight: 500; }
 
     .studio-foot {
       border-bottom-left-radius: calc(var(--radius-plane) - 1px);
@@ -512,27 +520,31 @@
       color: var(--ink2);
     }
 
-    /* ACT 2: FOUR LIVE INTERFACES ON ONE SHARED SPACE (2x2 VISUAL PROOF) */
+    /* ACT 2: FOUR CLEAN INTERFACES (HAIRLINE FRAMING, NO HEAVY GLOWING CARD WALL) */
     .interfaces-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
+      gap: 24px 22px;
     }
     @media (max-width: 820px) {
       .interfaces-grid { grid-template-columns: 1fr; }
     }
     .ui-card {
-      overflow: visible;
       display: flex;
       flex-direction: column;
+      gap: 11px;
     }
     .ui-shot {
-      border-top-left-radius: calc(var(--radius-plane) - 1px);
-      border-top-right-radius: calc(var(--radius-plane) - 1px);
+      border-radius: 16px;
       overflow: hidden;
-      border-bottom: var(--hair) solid var(--rule);
+      border: 1px solid var(--rule-strong);
       aspect-ratio: 16 / 9;
       background: #041018;
+      box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.52);
+    }
+    [data-mode="light"] .ui-shot {
+      border-color: rgba(12, 56, 82, 0.14);
+      box-shadow: 0 14px 34px -16px rgba(6, 43, 64, 0.16);
     }
     .ui-shot img {
       width: 100%;
@@ -541,33 +553,89 @@
       display: block;
     }
     .ui-body {
-      padding: 16px 20px 18px;
+      padding: 0 4px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
-    .ui-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-family: var(--code-font);
-      font-size: 11px;
-      color: var(--accent);
-    }
-    [data-mode="light"] .ui-meta { color: var(--work); }
     .ui-body h3 {
       margin: 0;
-      font-size: 16px;
+      font-size: 15.6px;
       font-weight: 500;
       color: var(--ink);
     }
     .ui-body p {
       margin: 0;
+      font-size: 13.5px;
+      line-height: 1.54;
+      color: var(--ink2);
+    }
+
+    /* Open-Air Two-Column SDK Highlights (Federated Spaces + Userland Memory) */
+    .sdk-open-two {
+      margin-top: 40px;
+      padding: 32px 0;
+      border-top: var(--hair) solid var(--rule);
+      border-bottom: var(--hair) solid var(--rule);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px 40px;
+    }
+    @media (max-width: 820px) {
+      .sdk-open-two { grid-template-columns: 1fr; gap: 28px; }
+    }
+    .sdk-open-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .sdk-open-col h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .sdk-open-col p {
+      margin: 0;
+      font-size: 13.8px;
+      line-height: 1.6;
+      color: var(--ink2);
+    }
+    .sdk-open-col .federated-sdk-code {
+      margin-top: auto;
+    }
+
+    /* Clean Open-Air 3-Row Flagship Examples List */
+    .ex-clean-list {
+      border-top: var(--hair) solid var(--rule);
+      margin-bottom: 18px;
+    }
+    .ex-clean-row {
+      padding: 18px 0;
+      border-bottom: var(--hair) solid var(--rule);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 12px 28px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .ex-clean-row { grid-template-columns: 1fr; gap: 10px; }
+    }
+    .ex-clean-row h3 {
+      margin: 0 0 4px;
+      font-size: 15.6px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .ex-clean-row p {
+      margin: 0;
       font-size: 13.4px;
       line-height: 1.54;
       color: var(--ink2);
+    }
+    .try-uni-wrap {
+      max-width: 780px;
     }
 
     /* ACT 3: INTERACTIVE MICROKERNEL ANATOMY & LIVE EVENT TRACES */
@@ -929,6 +997,9 @@
     }
     [data-mode="light"] .ex-cmd-bar { background: rgba(255, 255, 255, 0.72); }
     .ex-copy-btn {
+      position: static;
+      top: auto;
+      right: auto;
       flex-shrink: 0;
       height: 26px;
       padding: 0 11px;
@@ -1119,36 +1190,24 @@
         <span class="space-h1-accent">Mercury gives software the agent.</span>
       </h1>
       <p class="builder-lead">
-        When agents live in the OS instead of inside a single window, <strong>one prompt</strong> or <strong>sixteen lines of code</strong> opens straight into every agent in your Space — across your local terminals, paired Linux GPU servers, and federated Spaces with teammates, across any <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">ACP</a> runtime on the subscriptions you already use. Close the window, and the work keeps moving.
+        One prompt or sixteen lines of Python or TypeScript opens straight into every agent in your Space — across local terminals, paired machines, and any <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">ACP</a> runtime. Close the window, and the work keeps moving.
       </p>
 
-      <div class="builder-jumps" aria-label="Page sections">
-        <span>Explore below:</span>
-        <a href="#interfaces">4 Live Interfaces ↓</a>
-        <a href="#kernel">Interactive Kernel Traces ↓</a>
-        <a href="#explorer">11 Demos &amp; Full SDK ↓</a>
-        <a href="#try">Try in /tmp ↓</a>
-      </div>
-
-      <!-- ACT 1: LIVE SPLIT CREATION STUDIO (LEFT: WHAT YOU TYPE -> RIGHT: WHAT COMES ALIVE) -->
+      <!-- ACT 1: LIVE SPLIT CREATION STUDIO (3 CLEAN STARTING PATHS) -->
       <div class="m-glass spatial-sheet studio-sheet" id="studio">
         <div class="studio-mode-bar">
           <div class="studio-modes" role="tablist" aria-label="Ways to create on Mercury">
             <button class="studio-mode-btn active" type="button" role="tab" aria-selected="true" data-mode-key="prompt">
-              <span class="sm-kicker"><span>01 · Zero Code</span><span>Prompt</span></span>
+              <span class="sm-num">01</span>
               <span class="sm-title">Prompt an App</span>
             </button>
             <button class="studio-mode-btn" type="button" role="tab" aria-selected="false" data-mode-key="sdk">
-              <span class="sm-kicker"><span>02 · mercury-os</span><span>Py · Node 24</span></span>
-              <span class="sm-title">Write a 16-Line App</span>
-            </button>
-            <button class="studio-mode-btn" type="button" role="tab" aria-selected="false" data-mode-key="pipes">
-              <span class="sm-kicker"><span>03 · CLI &amp; MCP</span><span>UNIX Pipes</span></span>
-              <span class="sm-title">Let Agents Organize</span>
+              <span class="sm-num">02</span>
+              <span class="sm-title">16-Line App</span>
             </button>
             <button class="studio-mode-btn" type="button" role="tab" aria-selected="false" data-mode-key="acp">
-              <span class="sm-kicker"><span>04 · ACP &amp; ABI</span><span>Go · Rust · Swift</span></span>
-              <span class="sm-title">Plug In Any Runtime</span>
+              <span class="sm-num">03</span>
+              <span class="sm-title">Plug In a Runtime</span>
             </button>
           </div>
         </div>
@@ -1193,111 +1252,72 @@
       </div>
 
       <div class="interfaces-grid">
-        <article class="m-glass ui-card">
+        <article class="ui-card">
           <div class="ui-shot">
-            <img src="./assets/captures/workspace-clean.png" data-dark-src="./assets/captures/workspace-clean.png" data-light-src="./assets/captures/workspace-clean-light.png" alt="Mercury Web spatial browser canvas running outside mercury-core on the public mercury-os SDK" loading="lazy" />
+            <img src="./assets/captures/mercury-top-showcase-dark.png" alt="mercury-top Node 24 TypeScript ANSI terminal monitor showing running agents and waiting approval cards" loading="lazy" />
           </div>
           <div class="ui-body">
-            <div class="ui-meta">
-              <span>programs/mercury-web · Python</span>
-              <span>0 private mercury.* imports</span>
-            </div>
-            <h3>Spatial Canvas (<code>mercury-web</code>)</h3>
-            <p>
-              Runs strictly outside the kernel on <code>mercury-os</code>. Uninstall it, and <code>mercury-core</code> runs headless without noticing.
-            </p>
-          </div>
-        </article>
-
-        <article class="m-glass ui-card">
-          <div class="ui-shot">
-            <img src="./assets/captures/mercury-voice-desktop-dark.png" data-dark-src="./assets/captures/mercury-voice-desktop-dark.png" data-light-src="./assets/captures/mercury-voice-desktop-light.png" alt="Mercury Voice companion app steering agents via local Whisper speech-to-text and Kokoro TTS alongside a tap-only approval card" loading="lazy" />
-          </div>
-          <div class="ui-body">
-            <div class="ui-meta">
-              <span>ini/mercury-voice · Companion App</span>
-              <span>Local Whisper + Kokoro TTS</span>
-            </div>
-            <h3>Local Speech Orb &amp; Tap Deck (<code>mercury-voice</code>)</h3>
-            <p>
-              Steers the exact same agents aloud with zero cloud audio APIs, while sensitive commands still pause for an out-of-band tap.
-            </p>
-          </div>
-        </article>
-
-        <article class="m-glass ui-card">
-          <div class="ui-shot">
-            <img src="./assets/captures/mercury-top-showcase-dark.png" alt="mercury-top 132x30 Node 24 TypeScript ANSI terminal monitor showing 4 running agents and 2 open Needs You approval cards" loading="lazy" />
-          </div>
-          <div class="ui-body">
-            <div class="ui-meta">
-              <span>examples/mercury-top · Node 24 TS</span>
-              <span>ANSI Alternate-Screen TUI</span>
-            </div>
             <h3>Terminal Monitor (<code>mercury-top</code>)</h3>
-            <p>
-              <code>htop</code> for an agent Space: watches live turns, streams transcripts, and answers waiting approval cards straight from a terminal.
-            </p>
+            <p><code>htop</code> for an agent Space: streams transcripts and settles waiting approvals in a terminal.</p>
           </div>
         </article>
 
-        <article class="m-glass ui-card">
+        <article class="ui-card">
           <div class="ui-shot">
             <img src="./assets/captures/mercury-inbox-showcase-dark.png" data-dark-src="./assets/captures/mercury-inbox-showcase-dark.png" data-light-src="./assets/captures/mercury-inbox-showcase-light.png" alt="mercury-inbox keyboard-driven j/k/y/n decision queue reviewing a Codex cold-review approval card" loading="lazy" />
           </div>
           <div class="ui-body">
-            <div class="ui-meta">
-              <span>examples/mercury-inbox · Stdlib Python</span>
-              <span>0 Web Frameworks · j/k/y/n</span>
-            </div>
-            <h3>Keyboard Decision Queue (<code>mercury-inbox</code>)</h3>
-            <p>
-              A single-purpose keyboard triage app for permissions and questions, built purely on Python’s standard library and <code>mercury-os</code>.
-            </p>
+            <h3>Decision Queue (<code>mercury-inbox</code>)</h3>
+            <p>Keyboard-first <code>j/k/y/n</code> triage built purely on stdlib Python and <code>mercury-os</code>.</p>
+          </div>
+        </article>
+
+        <article class="ui-card">
+          <div class="ui-shot">
+            <img src="./assets/captures/mercury-voice-desktop-dark.png" data-dark-src="./assets/captures/mercury-voice-desktop-dark.png" data-light-src="./assets/captures/mercury-voice-desktop-light.png" alt="Mercury Voice companion app steering agents via local Whisper speech-to-text and Kokoro TTS alongside a tap-only approval card" loading="lazy" />
+          </div>
+          <div class="ui-body">
+            <h3>Local Speech Deck (<code>mercury-voice</code>)</h3>
+            <p>Steers agents aloud with local Whisper &amp; Kokoro TTS while approvals stay tap-only.</p>
+          </div>
+        </article>
+
+        <article class="ui-card">
+          <div class="ui-shot">
+            <img src="./assets/captures/workspace-clean.png" data-dark-src="./assets/captures/workspace-clean.png" data-light-src="./assets/captures/workspace-clean-light.png" alt="mercury-web spatial proof-of-concept interface running outside mercury-core on the public mercury-os SDK" loading="lazy" />
+          </div>
+          <div class="ui-body">
+            <h3>Spatial Web Proof of Concept (<code>mercury-web</code>)</h3>
+            <p>Optional spatial browser view built strictly outside the kernel on <code>mercury-os</code> with zero private imports.</p>
           </div>
         </article>
       </div>
 
-      <div class="m-glass spatial-sheet federated-sdk-card">
-        <div style="min-width: 0;">
-          <div class="kicker" style="margin-bottom: 6px;">Federated Spaces for free · Zero cloud backend to write</div>
-          <h3>Talk to one local Unix socket. Reach federated agents across machines and people.</h3>
+      <div class="sdk-open-two">
+        <div class="sdk-open-col">
+          <div class="kicker">Federated Spaces for free</div>
+          <h3>One local socket reaches remote machines and teammates.</h3>
           <p>
-            Building a multi-machine or multi-player agent app normally means hosting auth servers, WebSocket relays, NAT traversal, and a central cloud DB. On <code>mercury-os</code>, federation lives in the OS: call <code>await core.open_space(spaceId)</code> over your local socket and the exact same <code>agents</code>, <code>channels</code>, <code>records</code>, <code>claims</code>, and <code>watch</code> methods span paired GPU boxes and collaborators’ sovereign <code>mercury-core</code> kernels — while files, logins, and approvals stay on each owner’s hardware.
+            Call <code>core.open_space(spaceId)</code> over your local socket and the exact same <code>agents</code>, <code>records</code>, and <code>watch</code> methods span paired GPU boxes and collaborators’ sovereign kernels — zero cloud backend to build.
           </p>
-        </div>
-        <div class="federated-sdk-code">
-<pre><span class="sy-cm">// Local Unix socket -&gt; federated Space</span>
-<span class="sy-kw">const</span> { program: space } =
-  <span class="sy-kw">await</span> core.<span class="sy-fn">open_space</span>(<span class="sy-st">"ws-release"</span>);
-<span class="sy-kw">const</span> dir = <span class="sy-kw">await</span> space.<span class="sy-fn">agents</span>.list({
-  scope: <span class="sy-st">"workspace"</span>,
-});
+          <div class="federated-sdk-code">
+<pre><span class="sy-kw">const</span> { program: space } = <span class="sy-kw">await</span> core.<span class="sy-fn">open_space</span>(<span class="sy-st">"ws-release"</span>);
+<span class="sy-kw">const</span> dir = <span class="sy-kw">await</span> space.<span class="sy-fn">agents</span>.list({ scope: <span class="sy-st">"workspace"</span> });
 <span class="sy-kw">await</span> space.<span class="sy-fn">watch</span>([<span class="sy-st">"agents"</span>, <span class="sy-st">"records"</span>]);</pre>
+          </div>
         </div>
-      </div>
 
-      <div class="m-glass spatial-sheet federated-sdk-card" id="collective-memory" style="scroll-margin-top: 112px;">
-        <div style="min-width: 0;">
-          <div class="kicker" style="margin-bottom: 6px;">Collective agent memory · Userland programs, not kernel policy</div>
-          <h3><code>records</code> are atomic coordination state — not your memory layer. Plug any memory stack on top.</h3>
+        <div class="sdk-open-col" id="collective-memory" style="scroll-margin-top: 112px;">
+          <div class="kicker">Userland collective memory</div>
+          <h3>Bring any vector store, graph, or consolidator.</h3>
           <p>
-            Memory architectures evolve every six months, so <code>mercury-core</code> stays agnostic to embeddings, decay curves, and graph schemas. Attach any collective memory system in a few dozen lines as a <code>$0</code> durable <code>mercury processes</code> daemon, a <code>0</code>-PID sleep-time consolidator, or a <code>mercury-os</code> app — <strong>7 of the 9 major collective-memory paradigms build directly on Mercury, and 5 of them are structurally stronger here than standalone</strong>: kernel-stamped provenance and tap-only approvals neutralize shared-memory poisoning, <code style="white-space:nowrap;">--ambient</code> channels + <code>$0</code> watches replace polling loops, and one local memory engine serves Claude, Codex, Antigravity, and any <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">ACP</a> peer at once (<a href="./architecture.html#collective-memory" style="color:var(--accent);">architecture →</a>).
+            <code>records</code> are atomic coordination state — not an opinionated memory schema. Drop any local memory daemon on top as a <code>$0</code> durable process serving every <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">ACP</a> peer at once (<a href="./architecture.html#collective-memory" style="color:var(--accent);">why →</a>).
           </p>
-        </div>
-        <div class="federated-sdk-code">
-<pre><span class="sy-cm"># 1. Quiet raw stream (0 turn wakes)</span>
-<span class="sy-kw">mercury</span> <span class="sy-fn">channels</span> create <span class="sy-st">"#episodic"</span> \
-  --ambient
-
-<span class="sy-cm"># 2. $0 local graph / vector daemon</span>
-<span class="sy-kw">mercury</span> <span class="sy-fn">processes</span> approve \
-  --name <span class="sy-st">"memory-graph"</span> --durable \
-  --release ./memory-graph
-
-<span class="sy-cm"># 3. 0-PID curator wakes on $0 watch</span>
-<span class="sy-kw">mercury</span> <span class="sy-fn">watch</span> <span class="sy-st">'channel:#episodic'</span> \
-  --every 30m</pre>
+          <div class="federated-sdk-code">
+<pre><span class="sy-kw">mercury</span> <span class="sy-fn">channels</span> create <span class="sy-st">"#episodic"</span> --ambient
+<span class="sy-kw">mercury</span> <span class="sy-fn">processes</span> approve --name <span class="sy-st">"memory-graph"</span> \
+  --durable --release ./memory-graph</pre>
+          </div>
         </div>
       </div>
     </section>
@@ -1315,10 +1335,10 @@
       <div class="m-glass spatial-sheet kernel-sheet" id="kernel-sheet" data-trace="sigkill">
         <div class="kernel-bar">
           <div class="trace-pills" role="tablist" aria-label="Kernel lifecycle traces">
-            <button class="trace-pill active" type="button" role="tab" aria-selected="true" data-trace-btn="sigkill">1 · kill -9 Mid-Write → Receipt Recovery</button>
-            <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="sleep">2 · Idle 1h → 0-PID Sleep &amp; Wake</button>
-            <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="refusal">3 · Injected Self-Approval → Refused</button>
-            <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="pty">4 · Terminal + Custom App at Once</button>
+            <button class="trace-pill active" type="button" role="tab" aria-selected="true" data-trace-btn="sigkill">1 · kill -9 Recovery</button>
+            <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="sleep">2 · 0-PID Sleep &amp; Wake</button>
+            <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="refusal">3 · Refused Self-Approval</button>
+            <button class="trace-pill" type="button" role="tab" aria-selected="false" data-trace-btn="pty">4 · Multi-App Attach</button>
           </div>
         </div>
 
@@ -1335,118 +1355,126 @@
       </div>
     </section>
 
-    <!-- ACT 4: 11 RUNNABLE PROGRAMS FIRST, THEN COMPLETE CONTRACT EXPLORER -->
+    <!-- ACT 4: THREE QUICK EXAMPLES + COLLAPSIBLE FULL API REFERENCE -->
     <section class="act-block" id="explorer" aria-labelledby="explorer-heading">
       <div class="act-head">
-        <div class="kicker">11 runnable proofs &amp; full contract reference</div>
-        <h2 class="act-title" id="explorer-heading">Eleven programs. Run one now.</h2>
+        <div class="kicker">Runnable examples &amp; contract reference</div>
+        <h2 class="act-title" id="explorer-heading">Run a working program in seconds.</h2>
         <p class="act-sub">
-          Run inside a clone of <code>ini/mercury</code> (commands referencing <code>/tmp/mercury-dev/env</code> pair with the <a href="#try" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">Seeded Dev Core</a> command below), or search every Python 3.12+ and Node 24 TypeScript contract method underneath.
+          Eleven zero-dependency examples ship in <code>ini/mercury/examples/</code> — from terminal monitors to <code>kill -9</code> receipt proofs and Go/Rust/Swift raw sockets.
         </p>
       </div>
 
-      <!-- PART A: 11 RUNNABLE EXAMPLES EXPLORER (FLAGSHIP APPS DEFAULT) -->
-      <div class="ex-filter-bar">
-        <div class="wb-subtabs" role="tablist" aria-label="Filter runnable examples">
-          <button class="wb-subtab active" type="button" data-ex-cat="apps">Apps &amp; TUIs (4)</button>
-          <button class="wb-subtab" type="button" data-ex-cat="primitives">UNIX &amp; Crash Proofs (2)</button>
-          <button class="wb-subtab" type="button" data-ex-cat="adapters">Adapters &amp; Native Sockets (5)</button>
-          <button class="wb-subtab" type="button" data-ex-cat="all">All (11)</button>
+      <div class="ex-clean-list">
+        <div class="ex-clean-row">
+          <div>
+            <h3><code>mercury-top</code> — Live Terminal Monitor</h3>
+            <p>Node 24 TypeScript ANSI dashboard streaming agents, transcripts, and waiting approvals.</p>
+          </div>
+          <div class="ex-cmd-bar">
+            <code id="ex-c1">bash examples/mercury-top/run_demo.sh</code>
+            <button type="button" class="ex-copy-btn copy-btn" data-copy-target="ex-c1">Copy</button>
+          </div>
         </div>
-        <a class="ex-gh mono" style="font-size:12px;" href="https://github.com/ini/mercury/tree/main/examples" target="_blank" rel="noopener">Browse examples/ on GitHub ↗</a>
+        <div class="ex-clean-row">
+          <div>
+            <h3><code>mercury-inbox</code> — Keyboard Approval Queue</h3>
+            <p>Stdlib Python <code>j/k/y/n</code> web queue with zero frameworks and <code>OutcomeUnknown</code> recovery.</p>
+          </div>
+          <div class="ex-cmd-bar">
+            <code id="ex-c2">bash examples/mercury-inbox/run_demo.sh --smoke</code>
+            <button type="button" class="ex-copy-btn copy-btn" data-copy-target="ex-c2">Copy</button>
+          </div>
+        </div>
+        <div class="ex-clean-row">
+          <div>
+            <h3><code>unix-pipes-watch</code> — 1.4s Coordination Proof</h3>
+            <p>Three independent OS processes coordinating over compare-and-set state and <code>$0</code> SQLite watches.</p>
+          </div>
+          <div class="ex-cmd-bar">
+            <code id="ex-c3">bash examples/unix-pipes-watch/run_demo.sh</code>
+            <button type="button" class="ex-copy-btn copy-btn" data-copy-target="ex-c3">Copy</button>
+          </div>
+        </div>
       </div>
 
-      <div class="ex-grid" id="examples-grid" style="margin-bottom: 34px;"></div>
+      <p style="margin:0 0 22px;font-size:13.4px;">
+        <a class="ex-gh" href="https://github.com/ini/mercury/tree/main/examples" target="_blank" rel="noopener">Browse all 11 examples on GitHub ↗</a>
+      </p>
 
-      <!-- PART B: CONTRACT SURFACE EXPLORER (INSPECTOR TOP-DOCKED IN VIEW) -->
-      <div class="m-glass spatial-sheet">
-        <div class="exp-toolbar">
-          <div class="exp-tabs" role="tablist" aria-label="Contract surfaces">
-            <button class="exp-tab active" type="button" role="tab" aria-selected="true" data-surface="os">
-              <span>mercury-os</span><span class="exp-count">54 ops</span>
-            </button>
-            <button class="exp-tab" type="button" role="tab" aria-selected="false" data-surface="dist">
-              <span>mercury-distribution</span><span class="exp-count">23 ops</span>
-            </button>
-            <button class="exp-tab" type="button" role="tab" aria-selected="false" data-surface="cli">
-              <span>Agent CLI &amp; MCP</span><span class="exp-count">10 CLI · 21 MCP</span>
-            </button>
-            <button class="exp-tab" type="button" role="tab" aria-selected="false" data-surface="acp">
-              <span>ACP Control v1</span><span class="exp-count">_ctrl/*</span>
-            </button>
+      <!-- COLLAPSIBLE FULL CONTRACT REFERENCE (keeps initial page calm!) -->
+      <details class="arch-disclosure">
+        <summary>
+          <span>Browse full API &amp; protocol surface</span>
+          <span class="disc-meta">54 mercury-os ops · 23 host ops · 21 MCP tools · ACP Control</span>
+        </summary>
+        <div class="arch-disclosure-body">
+          <div class="m-glass spatial-sheet">
+            <div class="exp-toolbar">
+              <div class="exp-tabs" role="tablist" aria-label="Contract surfaces">
+                <button class="exp-tab active" type="button" role="tab" aria-selected="true" data-surface="os">
+                  <span>mercury-os</span><span class="exp-count">54 ops</span>
+                </button>
+                <button class="exp-tab" type="button" role="tab" aria-selected="false" data-surface="dist">
+                  <span>mercury-distribution</span><span class="exp-count">23 ops</span>
+                </button>
+                <button class="exp-tab" type="button" role="tab" aria-selected="false" data-surface="cli">
+                  <span>Agent CLI &amp; MCP</span><span class="exp-count">10 CLI · 21 MCP</span>
+                </button>
+                <button class="exp-tab" type="button" role="tab" aria-selected="false" data-surface="acp">
+                  <span>ACP Control v1</span><span class="exp-count">_ctrl/*</span>
+                </button>
+              </div>
+              <input class="exp-search" type="search" id="surface-filter" placeholder="Filter methods, nouns, _ctrl/*…" aria-label="Filter contract methods" />
+            </div>
+
+            <div class="method-inspector" id="method-inspector" aria-live="polite">
+              <div class="mi-top">
+                <code class="mi-sig" id="mi-sig"></code>
+                <span class="mi-scope" id="mi-scope"></span>
+              </div>
+              <div class="mi-note" id="mi-note"></div>
+              <div style="margin-top:6px;font-size:11.5px;color:var(--ink3);"><span class="mono" style="color:var(--accent);font-weight:600;">+</span> = keyed idempotent write (supports crash-safe <code>OutcomeUnknown</code> receipt recovery)</div>
+            </div>
+
+            <div class="exp-body">
+              <div class="area-grid" id="surface-grid"></div>
+            </div>
           </div>
-
-          <input class="exp-search" type="search" id="surface-filter" placeholder="Filter methods, nouns, _ctrl/*…" aria-label="Filter contract methods" />
         </div>
-
-        <div class="method-inspector" id="method-inspector" aria-live="polite">
-          <div class="mi-top">
-            <code class="mi-sig" id="mi-sig"></code>
-            <span class="mi-scope" id="mi-scope"></span>
-          </div>
-          <div class="mi-note" id="mi-note"></div>
-          <div style="margin-top:6px;font-size:11.5px;color:var(--ink3);"><span class="mono" style="color:var(--accent);font-weight:600;">+</span> = keyed idempotent write (supports crash-safe <code>OutcomeUnknown</code> receipt recovery)</div>
-        </div>
-
-        <div class="exp-body">
-          <div class="area-grid" id="surface-grid"></div>
-        </div>
-      </div>
+      </details>
     </section>
 
-    <!-- ACT 5: SAFE /TMP TRIAL (ZERO SUDO · ZERO $HOME CHANGES) -->
+    <!-- ACT 5: ONE UNIFIED /TMP QUICKSTART -->
     <section class="act-block" id="try" aria-labelledby="try-heading">
       <div class="act-head">
-        <div class="kicker">Zero sudo · Zero $HOME changes · Apple Silicon Mac &amp; Linux</div>
-        <h2 class="act-title" id="try-heading">Try it in <code>/tmp</code> right now.</h2>
-        <p class="act-sub">
-          Nothing touches <code>~/.mercury</code> or your installed CLIs until you ask it to.
-        </p>
+        <div class="kicker">Zero sudo · Zero $HOME changes</div>
+        <h2 class="act-title" id="try-heading">Try it in /tmp right now.</h2>
+        <p class="act-sub">Nothing touches ~/.mercury or your installed CLIs until you ask it to.</p>
       </div>
 
-      <div class="try-cards">
-        <div class="m-glass try-card">
-          <div class="try-card-head">
-            <h3>1 · Hand <code>setup.md</code> to any coding agent</h3>
-            <p>Checks your Mac or Linux setup, runs a disposable trial inside <code>/tmp</code>, and shows you the output before changing anything on your machine.</p>
+      <div class="m-glass try-card try-uni-wrap">
+        <div class="try-toolbar">
+          <div class="wb-subtabs" role="tablist" aria-label="Trial mode">
+            <button class="wb-subtab active" type="button" data-try-tab="agent">Agent prompt</button>
+            <button class="wb-subtab" type="button" data-try-tab="demo">1.4s UNIX Pipes Demo</button>
+            <button class="wb-subtab" type="button" data-try-tab="devcore">Seeded Dev Core (/tmp)</button>
           </div>
-          <div class="try-toolbar">
-            <span class="try-toolbar-label">Paste into your coding agent</span>
-            <button class="glass-btn sm" type="button" id="copy-try-agent">Copy</button>
-          </div>
-          <pre class="try-pre" id="pre-try-agent">Read https://mercuryos.dev/setup.md, check this computer, and run an isolated trial in /tmp. Show me the result — don't install anything until I say yes.</pre>
+          <button class="glass-btn sm" type="button" id="copy-try-term">Copy</button>
         </div>
-
-        <div class="m-glass try-card">
-          <div class="try-card-head">
-            <h3>2 · Or run the 1.4-second UNIX-pipes proof</h3>
-            <p>Run 3 uncoupled OS processes over compare-and-swap state and <code>$0</code> watches, or boot a seeded dev core in <code>/tmp</code> for your own app.</p>
-          </div>
-          <div class="try-toolbar">
-            <div class="wb-subtabs" role="tablist" aria-label="Terminal trial mode">
-              <button class="wb-subtab active" type="button" data-try-tab="demo">1.4s UNIX Pipes Demo</button>
-              <button class="wb-subtab" type="button" data-try-tab="devcore">Seeded Dev Core (/tmp)</button>
-            </div>
-            <button class="glass-btn sm" type="button" id="copy-try-term">Copy</button>
-          </div>
-          <pre class="try-pre" id="pre-try-term"></pre>
-        </div>
+        <pre class="try-pre" id="pre-try-term"></pre>
       </div>
 
-      <div class="m-glass llm-bar">
-        <div class="llm-bar-label">
-          <strong>Pointing an LLM or coding agent at Mercury?</strong> Give it the single-file spec bundle or skill:
-        </div>
-        <div class="llm-links">
-          <a class="glass-btn sm" href="./llms-full.txt">llms-full.txt</a>
-          <a class="glass-btn sm" href="./SKILL.md">SKILL.md</a>
-          <a class="glass-btn sm" href="./setup.md">setup.md</a>
-          <a class="glass-btn sm" href="./llms.txt">llms.txt</a>
-        </div>
-      </div>
+      <p style="margin:20px 0 0;font-size:13.2px;color:var(--ink3);">
+        LLM context bundles:
+        <a href="./llms-full.txt" style="color:var(--ink2);margin-left:8px;">llms-full.txt</a> ·
+        <a href="./SKILL.md" style="color:var(--ink2);">SKILL.md</a> ·
+        <a href="./setup.md" style="color:var(--ink2);">setup.md</a> ·
+        <a href="./llms.txt" style="color:var(--ink2);">llms.txt</a>
+      </p>
 
-      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;">
-        <a class="glass-btn primary" href="./architecture.html">Read the OS Architecture Monograph →</a>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;">
+        <a class="glass-btn primary" href="./architecture.html">OS Architecture Monograph →</a>
         <a class="glass-btn" href="./origin.html">How Mercury Built Itself →</a>
         <a class="glass-btn" href="https://github.com/ini/mercury/tree/main/sdk" target="_blank" rel="noopener">GitHub · sdk/ ↗</a>
       </div>
@@ -2376,97 +2404,59 @@
       ];
 
       var exGrid = document.getElementById('examples-grid');
-      var exCatBtns = Array.prototype.slice.call(document.querySelectorAll('[data-ex-cat]'));
-      var activeExCat = 'apps';
-
-      function renderExamples() {
-        var shown = EXAMPLES.filter(function (e) {
-          return activeExCat === 'all' || e.cat === activeExCat;
-        });
-        exGrid.innerHTML = shown.map(function (e) {
-          return (
-            '<article class="m-glass ex-card">' +
-              '<div>' +
-                '<div class="ex-meta">' +
-                  '<span class="ex-lang">' + esc(e.lang) + '</span>' +
-                  '<a class="ex-gh" href="https://github.com/ini/mercury/tree/main/examples/' + esc(e.slug) + '" target="_blank" rel="noopener">examples/' + esc(e.slug) + '/ ↗</a>' +
-                '</div>' +
-                '<h3>' + esc(e.title) + '</h3>' +
-                '<p>' + esc(e.desc) + '</p>' +
-              '</div>' +
-              '<div class="ex-cmd-bar">' +
-                '<code>' + esc(e.cmd) + '</code>' +
-                '<button type="button" class="ex-copy-btn" data-copy-raw="' + esc(e.cmd) + '">Copy</button>' +
-              '</div>' +
-            '</article>'
-          );
-        }).join('');
-
-        Array.prototype.slice.call(exGrid.querySelectorAll('[data-copy-raw]')).forEach(function (b) {
-          b.addEventListener('click', function () {
-            navigator.clipboard.writeText(b.getAttribute('data-copy-raw')).then(function () {
-              b.textContent = 'Copied';
-              setTimeout(function () { b.textContent = 'Copy'; }, 1300);
-            }).catch(function () {});
+      if (exGrid) {
+        var exCatBtns = Array.prototype.slice.call(document.querySelectorAll('[data-ex-cat]'));
+        var activeExCat = 'apps';
+        function renderExamples() {
+          var shown = EXAMPLES.filter(function (e) {
+            return activeExCat === 'all' || e.cat === activeExCat;
           });
-        });
-
-        if (window.MercurySite && typeof window.MercurySite.refreshGlassRims === 'function') {
-          window.MercurySite.refreshGlassRims();
+          exGrid.innerHTML = shown.map(function (e) {
+            return '<article class="m-glass ex-card"><h3>' + esc(e.title) + '</h3></article>';
+          }).join('');
         }
+        exCatBtns.forEach(function (b) {
+          b.addEventListener('click', function () { activeExCat = b.getAttribute('data-ex-cat'); renderExamples(); });
+        });
+        renderExamples();
       }
 
-      exCatBtns.forEach(function (b) {
-        b.addEventListener('click', function () {
-          activeExCat = b.getAttribute('data-ex-cat');
-          exCatBtns.forEach(function (x) { x.classList.toggle('active', x === b); });
-          renderExamples();
-        });
-      });
-
-      renderExamples();
-
       /* =====================================================================
-         5. ACT 5: /TMP TRIAL TABS & COPY BUTTONS
+         5. ACT 5: UNIFIED /TMP TRIAL TABS & COPY
          ===================================================================== */
       var TRY_CMDS = {
+        agent: "Read https://mercuryos.dev/setup.md, check this computer, and run an isolated trial in /tmp. Show me the result — don't install anything until I say yes.",
         demo: 'git clone --depth 1 https://github.com/ini/mercury.git /tmp/mercury-try && \\\n  bash /tmp/mercury-try/examples/unix-pipes-watch/run_demo.sh',
         devcore: 'git clone --depth 1 https://github.com/ini/mercury.git /tmp/mercury-try && \\\n  PYTHONPATH=/tmp/mercury-try/src uv run --directory /tmp/mercury-try python tools/private_core.py --output /tmp/mercury-dev --approve-programs'
       };
       var preTryTerm = document.getElementById('pre-try-term');
       var tryTabBtns = Array.prototype.slice.call(document.querySelectorAll('[data-try-tab]'));
-      var curTryTab = 'demo';
+      var curTryTab = 'agent';
 
       function renderTryTab(key) {
         curTryTab = key;
         tryTabBtns.forEach(function (b) {
           b.classList.toggle('active', b.getAttribute('data-try-tab') === key);
         });
-        preTryTerm.textContent = TRY_CMDS[key];
+        if (preTryTerm) preTryTerm.textContent = TRY_CMDS[key];
       }
       tryTabBtns.forEach(function (b) {
         b.addEventListener('click', function () {
           renderTryTab(b.getAttribute('data-try-tab'));
         });
       });
-      renderTryTab('demo');
+      renderTryTab('agent');
 
-      document.getElementById('copy-try-agent').addEventListener('click', function () {
-        var btn = this;
-        var txt = document.getElementById('pre-try-agent').textContent;
-        navigator.clipboard.writeText(txt).then(function () {
-          btn.textContent = 'Copied';
-          setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
-        }).catch(function () {});
-      });
-
-      document.getElementById('copy-try-term').addEventListener('click', function () {
-        var btn = this;
-        navigator.clipboard.writeText(TRY_CMDS[curTryTab]).then(function () {
-          btn.textContent = 'Copied';
-          setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
-        }).catch(function () {});
-      });
+      var copyTryTerm = document.getElementById('copy-try-term');
+      if (copyTryTerm) {
+        copyTryTerm.addEventListener('click', function () {
+          var btn = this;
+          navigator.clipboard.writeText(TRY_CMDS[curTryTab]).then(function () {
+            btn.textContent = 'Copied';
+            setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
+          }).catch(function () {});
+        });
+      }
     })();
   </script>
 </body>

@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mercury Architecture — Microkernel, OS Sandboxes &amp; Replaceable Programs</title>
-  <meta name="description" content="First-principles architecture of Mercury (v0.1.0, Apache-2.0): why the fundamental unit is the agent rather than the UNIX process, how mercury-core enforces kernel identity and cryptographically unforgeable human approvals, measured Linux vs. Apple Silicon macOS sandboxes, Spaces cryptography, and replaceable mercury-os programs." />
+  <meta name="description" content="First-principles architecture of Mercury (v0.1.0, Apache-2.0): why the fundamental unit is the agent rather than the UNIX process, kernel-enforced identity and human approvals, Linux vs. Apple Silicon macOS sandboxes, federated Spaces, and replaceable userland programs." />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mercury (mercuryos.dev)" />
   <meta property="og:url" content="https://mercuryos.dev/architecture.html" />
   <meta property="og:title" content="Mercury Architecture — Reimagining the OS Around the Agent" />
-  <meta property="og:description" content="Declarative mercury-core microkernel, OS peer auth, single-writer SQLite WAL, measured Linux Landlock vs. macOS 26.6.2 Seatbelt boundaries, and 0-privilege mercury-os programs." />
+  <meta property="og:description" content="Declarative mercury-core microkernel, OS peer auth, single-writer SQLite WAL, Linux Landlock vs. macOS Seatbelt boundaries, and 0-privilege mercury-os programs." />
   <meta property="og:image" content="https://mercuryos.dev/assets/captures/og-kicked-out.png" />
   <meta property="og:image:width" content="2400" />
   <meta property="og:image:height" content="1260" />
@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:creator" content="@ini_og" />
   <meta name="twitter:title" content="Mercury Architecture — Reimagining the OS Around the Agent" />
-  <meta name="twitter:description" content="Declarative mercury-core microkernel, OS peer auth, single-writer SQLite WAL, measured Linux Landlock vs. macOS 26.6.2 Seatbelt boundaries, and 0-privilege mercury-os programs." />
+  <meta name="twitter:description" content="Declarative mercury-core microkernel, OS peer auth, single-writer SQLite WAL, Linux Landlock vs. macOS Seatbelt boundaries, and 0-privilege mercury-os programs." />
   <meta name="twitter:image" content="https://mercuryos.dev/assets/captures/og-kicked-out.png" />
   <link rel="canonical" href="https://mercuryos.dev/architecture.html" />
   <link rel="alternate" type="text/plain" href="./llms.txt" title="Mercury LLM Index" />
@@ -25,62 +25,45 @@
   <script>(function(){var m='dark';try{var t=localStorage.getItem('mercury-theme');if(t==='light'||t==='dark'){m=t;}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches){m='light';}}catch(e){if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches){m='light';}}document.documentElement.setAttribute('data-mode',m);})();</script>
   <link rel="stylesheet" href="./styles.css" />
   <style>
-    :root {
-      --hair: 0.75px;
-      --svg-ink: #e5eef3;
-      --svg-ink2: #bdccd5;
-      --svg-ink3: #8da3b0;
-      --svg-cyan: #24c3ee;
-      --svg-cyan-bright: #7ee3fc;
-      --svg-cyan-soft: rgba(36, 195, 238, 0.14);
-      --svg-wall: rgba(210, 238, 247, 0.24);
-      --svg-wall-strong: rgba(226, 247, 255, 0.46);
-      --svg-surface: rgba(8, 36, 48, 0.66);
-      --svg-surface-hi: rgba(16, 62, 82, 0.76);
-    }
-    [data-mode="light"] {
-      --svg-ink: #071e2b;
-      --svg-ink2: #365060;
-      --svg-ink3: #577384;
-      --svg-cyan: #0077b2;
-      --svg-cyan-bright: #005b8e;
-      --svg-cyan-soft: rgba(0, 119, 178, 0.11);
-      --svg-wall: rgba(15, 58, 82, 0.20);
-      --svg-wall-strong: rgba(15, 58, 82, 0.38);
-      --svg-surface: rgba(255, 255, 255, 0.82);
-      --svg-surface-hi: rgba(255, 255, 255, 0.95);
-    }
+    :root { --hair: 0.75px; }
 
+    /* Calm Single-Column Systems Monograph (modeled on origin.html poise) */
     .arch-stage {
-      max-width: 980px;
+      max-width: 900px;
       margin: 0 auto;
-      padding: 20px 24px 68px;
+      padding: 26px 24px 88px;
     }
     .arch-stage .prose {
-      max-width: 70ch;
+      max-width: 68ch;
+    }
+    .arch-stage .prose p {
+      font-size: 16px;
+      line-height: 1.74;
+      color: var(--ink2);
     }
     .arch-jump {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px 18px;
-      margin: 16px 0 26px;
-      padding: 11px 0;
+      gap: 8px 20px;
+      margin: 18px 0 36px;
+      padding: 12px 0;
       border-top: var(--hair) solid var(--rule);
       border-bottom: var(--hair) solid var(--rule);
-      font-size: 13px;
+      font-size: 13.2px;
     }
     .arch-jump a {
       color: var(--ink2);
       text-decoration: none;
     }
     .arch-jump a:hover {
-      color: var(--accent);
+      color: var(--ink);
       text-decoration: underline;
       text-underline-offset: 3px;
     }
 
+    /* Focal Optical Plates (the ONLY glowing planes on the page!) */
     .arch-diagram-sheet {
-      margin: 26px 0 38px;
+      margin: 30px 0 42px;
       padding: 0;
       overflow: visible;
     }
@@ -97,8 +80,8 @@
     .arch-diagram-cap {
       padding: 13px 22px;
       border-top: var(--hair) solid var(--rule);
-      font-size: 13px;
-      color: var(--ink2);
+      font-size: 12.8px;
+      color: var(--ink3);
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
@@ -107,15 +90,47 @@
       border-bottom-right-radius: calc(var(--radius-plane) - 1px);
     }
 
-    .code-sheet {
-      margin: 18px 0 28px;
-      overflow: visible;
+    /* Calm Open-Air Two-Column Definitions (ZERO glowing card walls!) */
+    .arch-open-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 42px;
+      margin: 24px 0 38px;
+      padding: 24px 0;
+      border-top: var(--hair) solid var(--rule);
+      border-bottom: var(--hair) solid var(--rule);
     }
-    .code-sheet-bar {
-      border-top-left-radius: calc(var(--radius-plane) - 1px);
-      border-top-right-radius: calc(var(--radius-plane) - 1px);
-      padding: 10px 18px;
-      background: var(--glass-inset);
+    .arch-open-item h3 {
+      margin: 0 0 7px;
+      font-size: 15.6px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .arch-open-item p {
+      margin: 0;
+      font-size: 14.2px;
+      line-height: 1.64;
+      color: var(--ink2);
+    }
+    .arch-open-item code {
+      font-size: 0.9em;
+      color: var(--ink);
+    }
+    @media (max-width: 740px) {
+      .arch-open-grid { grid-template-columns: 1fr; gap: 22px; }
+    }
+
+    /* Clean Quiet Code Excerpt */
+    .code-excerpt {
+      margin: 22px 0 32px;
+      border-radius: 14px;
+      border: 1px solid var(--code-border);
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+    [data-mode="light"] .code-excerpt { background: rgba(255, 255, 255, 0.72); }
+    .code-excerpt-bar {
+      padding: 9px 16px;
       border-bottom: var(--hair) solid var(--rule);
       display: flex;
       justify-content: space-between;
@@ -123,195 +138,85 @@
       flex-wrap: wrap;
       gap: 8px;
       font-family: var(--code-font);
-      font-size: 11.2px;
-      color: var(--ink2);
+      font-size: 11px;
+      color: var(--ink3);
     }
-    [data-mode="light"] .code-sheet-bar { background: rgba(226, 239, 248, 0.56); }
-    .code-sheet-bar strong {
+    .code-excerpt-bar strong {
       font-family: var(--label-font);
       font-weight: 350;
-      font-size: 10px;
+      font-size: 9.8px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--accent);
     }
-    .code-sheet-bar > span {
-      min-width: 0;
-      max-width: 100%;
-      overflow-wrap: anywhere;
-    }
-    [data-mode="light"] .code-sheet-bar strong { color: var(--work); }
-    .code-panel-box {
-      border-bottom-left-radius: calc(var(--radius-plane) - 1px);
-      border-bottom-right-radius: calc(var(--radius-plane) - 1px);
+    [data-mode="light"] .code-excerpt-bar strong { color: var(--work); }
+    .code-excerpt pre {
       margin: 0;
-      padding: 18px 20px;
-      background: var(--code-bg);
-      color: var(--ink);
+      padding: 15px 18px;
       font-family: var(--code-font);
-      font-size: 12.2px;
+      font-size: 12.1px;
       line-height: 1.66;
+      color: var(--ink);
       overflow-x: auto;
       white-space: pre;
     }
-    [data-mode="light"] .code-panel-box { background: rgba(255, 255, 255, 0.72); }
     @media (max-width: 640px) {
-      .code-panel-box {
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-        font-size: 11.4px;
-      }
+      .code-excerpt pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11.4px; }
     }
 
-    .spec-grid-two {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      margin: 18px 0 34px;
-    }
-    .spec-grid-three {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin: 18px 0 34px;
-    }
-    .spec-card {
-      padding: 20px 22px;
-      overflow: visible;
-      min-width: 0;
-    }
-    .spec-card-kicker {
-      font-family: var(--code-font);
-      font-size: 10.6px;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-    [data-mode="light"] .spec-card-kicker { color: var(--work); }
-    .spec-card h3 {
-      margin: 0 0 8px;
-      font-size: 15.4px;
-      font-weight: 500;
-      color: var(--ink);
-    }
-    .spec-card p {
-      margin: 0;
-      font-size: 13.7px;
-      line-height: 1.58;
-      color: var(--ink2);
-    }
-    .spec-card code {
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-    @media (max-width: 820px) {
-      .spec-grid-three { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 760px) {
-      .spec-grid-two { grid-template-columns: 1fr; }
-    }
-
-    .table-scroll-hint {
-      display: none;
-      font-family: var(--code-font);
-      font-size: 11px;
-      color: var(--ink3);
-      text-align: right;
-      margin-bottom: 4px;
-    }
-    @media (max-width: 680px) {
-      .table-scroll-hint { display: block; }
-    }
-    .table-sheet {
+    /* Borderless Clean Editorial Reference Tables */
+    .clean-table-wrap {
       width: 100%;
-      margin: 16px 0 34px;
-      overflow: visible;
-    }
-    .table-scroll-inner {
-      width: 100%;
+      max-width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      border-radius: calc(var(--radius-plane) - 1px);
+      margin: 10px 0 18px;
     }
     .facts-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
-      min-width: 600px;
+      font-size: 13.6px;
+      min-width: 560px;
     }
     .facts-table th,
     .facts-table td {
       text-align: left;
-      padding: 13px 18px;
+      padding: 13px 16px 13px 0;
       border-bottom: var(--hair) solid var(--rule);
       vertical-align: top;
-      line-height: 1.56;
+      line-height: 1.58;
       color: var(--ink2);
     }
-    .facts-table td strong {
-      color: var(--ink);
-      font-weight: 500;
-    }
-    .facts-table tr:last-child td {
-      border-bottom: 0;
-    }
+    .facts-table th:last-child,
+    .facts-table td:last-child { padding-right: 0; }
+    .facts-table td strong { color: var(--ink); font-weight: 500; }
+    .facts-table td code { font-size: 0.9em; color: var(--ink); }
+    .facts-table tr:last-child td { border-bottom: 0; }
     .facts-table th {
       font-family: var(--label-font);
       font-weight: 350;
-      font-size: 10.2px;
+      font-size: 10px;
       --track: 0.14em;
       text-transform: uppercase;
       color: var(--ink3);
-      background: var(--glass-inset);
-    }
-    [data-mode="light"] .facts-table th { background: rgba(226, 239, 248, 0.54); }
-    .facts-table.is-matrix th:nth-child(1),
-    .facts-table.is-matrix td:nth-child(1) { width: 112px; white-space: nowrap; }
-    .facts-table.is-matrix th:nth-child(2),
-    .facts-table.is-matrix td:nth-child(2) { width: 150px; }
-    .facts-table.is-matrix th:nth-child(3),
-    .facts-table.is-matrix td:nth-child(3) { width: 162px; }
-
-    .callout-sheet {
-      margin: 22px 0 34px;
-      padding: 24px 26px;
-      overflow: visible;
-    }
-    .callout-sheet h3 {
-      margin: 0 0 8px;
-      font-size: 17px;
-      font-weight: 500;
-      color: var(--ink);
-    }
-    .callout-sheet p {
-      margin: 0;
-      font-size: 14.2px;
-      line-height: 1.62;
-      color: var(--ink2);
-    }
-    .callout-sheet p + p {
-      margin-top: 12px;
-    }
-
-    .limits-clean-list {
-      margin: 14px 0 0;
-      padding-left: 20px;
-      display: grid;
-      gap: 12px;
-      font-size: 14px;
-      line-height: 1.6;
-      color: var(--ink2);
-    }
-    .limits-clean-list strong {
-      color: var(--ink);
-      font-weight: 500;
     }
 
     .section-gap {
-      margin-top: 46px;
+      margin-top: 68px;
       scroll-margin-top: 112px;
     }
     @media (max-width: 780px) {
-      .section-gap { scroll-margin-top: 144px; }
+      .arch-stage { padding: 18px 16px 68px; }
+      .section-gap { margin-top: 52px; scroll-margin-top: 144px; }
+    }
+
+    .arch-foot-links {
+      margin-top: 44px;
+      padding-top: 24px;
+      border-top: var(--hair) solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
     }
   </style>
 </head>
@@ -336,18 +241,15 @@
   </header>
 
   <main class="arch-stage">
-    <div class="story-byline">January 2027 · Systems &amp; Security Monograph · Mercury v0.1.0 · Apache-2.0</div>
+    <div class="story-byline">Mercury v0.1.0 · Systems &amp; Security Monograph · Apache-2.0</div>
     <h1 class="story-h1">An operating system that <span class="space-h1-accent">assumes its programs lie.</span></h1>
 
     <div class="prose">
       <p>
-        In UNIX, when a process exits, its pipes, locks, and memory vanish with it — and while it runs, the OS assumes anything running under your Unix account is executing your will. An AI agent breaks both assumptions: it outlives its OS process across sleeps and restarts, and it improvises, sometimes around your instructions — so it cannot be handed the ambient authority of your Unix account.
+        In UNIX, when a process exits, its pipes, locks, and memory vanish — and while it runs, the OS assumes anything under your Unix account carries your will. An AI agent breaks both rules: it outlives its OS process across sleeps and restarts, and it improvises, sometimes around your instructions.
       </p>
       <p>
-        Mercury is not a model router — the unit is the <strong>agent</strong>, not the model. Claude Code, Codex, Antigravity, OpenCode, Hermes, Pi, or anything speaking <a href="https://zed.dev/acp" target="_blank" rel="noopener">ACP</a> is an agent provider: even when one spins up internal subagents under the hood, to Mercury each instance of that harness is one first-class agent with one address, one inbox, and one sandbox boundary, able to spawn peers just like it.
-      </p>
-      <p>
-        One rule runs through every layer below: <strong>do not trust agents at all</strong> at the microkernel and sandbox boundary (<em>I Hate These F*cking Programs</em>), and <strong>prescribe no workflow or org-chart</strong> in userland above it (<em>It’s Honestly Too F*cking Powerful</em>). This document walks cleanly through the four strata of that stack: the microkernel and its six coordination primitives, OS confinement, multi-computer federation, and replaceable userland programs.
+        Mercury’s unit is the <strong>agent</strong> — Claude Code, Codex, Antigravity, OpenCode, or any <a href="https://zed.dev/acp" target="_blank" rel="noopener">ACP</a> runtime — each given one address, one inbox, and one OS sandbox. One design rule runs through every layer below: <strong>trust nothing</strong> at the kernel and sandbox boundary, and <strong>prescribe no workflow or org-chart</strong> in userland above it.
       </p>
     </div>
 
@@ -355,226 +257,191 @@
       <a href="#microkernel">1. Kernel &amp; Primitives</a>
       <a href="#sandboxes">2. OS Confinement</a>
       <a href="#spaces">3. Federated Spaces</a>
-      <a href="#programs">4. Replaceable Programs</a>
+      <a href="#programs">4. Userland Programs</a>
       <a href="#limits">5. v0.1.0 Boundaries</a>
     </nav>
 
-    <!-- LAYERED AGENT OS ARCHITECTURE OPTICAL PLATE -->
+    <!-- FIGURE 1: 4-STRATUM OPTICAL ARCHITECTURE -->
     <section class="m-glass arch-diagram-sheet" aria-label="Mercury 4-Stratum Agent OS Diagram">
       <div class="arch-svg-wrap">
         <canvas
           id="arch-stack-canvas"
           class="optical-canvas"
           role="img"
-          aria-label="Four-stratum Agent OS stack: 100% replaceable mercury-os userland programs on top, mercury distribution and IPC primitives below, mercury-core microkernel with its declarative syscall table and single-writer SQLite WAL in the center, and unmodified stock runtimes confined inside OS sandboxes beneath the trust boundary."
+          aria-label="Four-stratum Agent OS stack: replaceable mercury-os userland programs on top, mercury distribution and IPC primitives below, mercury-core microkernel in the center, and unmodified stock runtimes confined inside OS sandboxes beneath the trust boundary."
         ></canvas>
       </div>
       <div class="arch-diagram-cap">
-        <span id="arch-stack-cap">Hover any stratum · Trust boundary enforces Linux <code>bwrap</code> + Landlock + <code>seccomp</code> · macOS Seatbelt</span>
+        <span id="arch-stack-cap">Hover any stratum · Trust boundary enforces Linux bwrap + Landlock + seccomp · macOS Seatbelt</span>
         <span class="mono">NDJSON v2 over AF_UNIX &amp; Mach</span>
       </div>
     </section>
 
-    <!-- CHAPTER 1: MICROKERNEL & THE SIX AGENT PRIMITIVES -->
-    <h2 class="chapter-h2 section-gap" id="microkernel">1. The <code>mercury-core</code> microkernel &amp; six coordination primitives</h2>
+    <!-- CHAPTER 1: MICROKERNEL & PRIMITIVES -->
+    <h2 class="chapter-h2 section-gap" id="microkernel">1. The <code>mercury-core</code> microkernel &amp; six primitives</h2>
     <span id="primitives"></span>
     <div class="prose">
       <p>
-        <code>mercury-core</code> ships as a Python 3.12+ standard-library-only wheel (<code>packaging/mercury-core/</code>) with zero third-party runtime dependencies. Every mutation and query enters through a declarative syscall dispatch table (<code>src/mercury/core/ops.py</code>) that classifies each caller directly from kernel peer credentials before any handler runs: <code>LINEAGE</code> is any process inside an agent’s process tree, <code>OPERATOR</code> is a PID-granted user program, and <code>SERVICE</code>/<code>DAEMON</code>/<code>ROOT</code> are host services.
+        <code>mercury-core</code> is a Python 3.12+ standard-library-only wheel with zero third-party runtime dependencies. Every call enters through one declarative syscall dispatch table (<code>core/ops.py</code>) that identifies the caller from OS kernel peer credentials before any handler runs — classifying processes inside an agent’s tree as <code>LINEAGE</code> and approved user apps as <code>OPERATOR</code>.
       </p>
     </div>
 
-    <div class="m-glass code-sheet">
-      <div class="code-sheet-bar">
-        <strong>Syscall Dispatch &amp; Kernel Lineage Trace</strong>
-        <span>src/mercury/core/questions/{ops,human_answers}.py</span>
+    <div class="code-excerpt">
+      <div class="code-excerpt-bar">
+        <strong>Syscall Dispatch &amp; Kernel Lineage</strong>
+        <span>core/questions/{ops,human_answers}.py</span>
       </div>
-<pre class="code-panel-box"><span class="sy-cm"># 1. Caller permissions enforced at dispatch (LINEAGE is absent from question.answer):</span>
+<pre><span class="sy-cm"># Agents (LINEAGE) can ask — they are absent from who can answer:</span>
 <span class="sy-fn">Op</span>(<span class="sy-st">"question.create"</span>, _create,       callers={LINEAGE, SERVICE, ROOT, OPERATOR})
 <span class="sy-fn">Op</span>(<span class="sy-st">"question.answer"</span>, _serve_answer, callers={SERVICE, OPERATOR, DAEMON},
-   viewer=_question_viewer(write=<span class="sy-kw">True</span>, answers=<span class="sy-kw">True</span>),
    refusal=<span class="sy-st">"only an authority or an approved human viewer records a response"</span>)
 
-<span class="sy-cm"># 2. Kernel peer-credential ancestry walk (reparented daemons fail closed):</span>
-AF_UNIX SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; PPID <span class="sy-nu">52901</span> (bash)
-  -&gt; PPID <span class="sy-nu">52880</span> (claude) -&gt; supervisor <span class="sy-nu">52850</span> =&gt; <span class="sy-fn">CallerKind.LINEAGE</span></pre>
+<span class="sy-cm"># Kernel ancestry walk (reparented daemons fail closed):</span>
+SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; bash -&gt; claude -&gt; supervisor =&gt; <span class="sy-fn">CallerKind.LINEAGE</span></pre>
     </div>
 
-    <div class="spec-grid-two">
-      <div class="m-glass spec-card">
+    <div class="arch-open-grid">
+      <div class="arch-open-item">
         <h3>Kernel peer-credential identity</h3>
-        <p>
-          Ordinary callers speak NDJSON v2 over per-call <code>AF_UNIX</code> sockets. Linux ≥ 6.5 binds openers via <code>SO_PEERPIDFD</code> (or <code>SO_PEERCRED</code> + <code>(pid, starttime)</code>; <code>--system</code> requires <code>yama.ptrace_scope ≥ 1</code>) and walks verified process ancestry to the agent supervisor — dropping identity fail-closed if reparented to PID 1. Protected macOS calls use Mach messages carrying a send-time <code>audit_token_t</code> verified via <code>csops_audittoken</code> without <code>execve</code> TOCTOU.
-        </p>
+        <p>Linux binds callers via <code>SO_PEERPIDFD</code> and walks verified process ancestry to the supervisor (failing closed if reparented to PID 1). Protected macOS calls use Mach send-time <code>audit_token_t</code> verified via <code>csops_audittoken</code> with zero <code>execve</code> TOCTOU.</p>
       </div>
-
-      <div class="m-glass spec-card">
-        <h3>Cryptographic UI grants &amp; approvals</h3>
-        <p>
-          Userland <code>mercury-os</code> programs call <code>prctl(PR_SET_DUMPABLE, 0)</code> on Linux (or run under Hardened Runtime without <code>get-task-allow</code> on macOS) and hold <code>HMAC-SHA256</code> grants in memory bound to their live PID, while paired devices sign exact action digests with <code>Ed25519</code> — copying a raw core grant to another PID fails kernel verification, and <code>LINEAGE</code> is absent from <code>question.answer</code>.
-        </p>
+      <div class="arch-open-item">
+        <h3>Cryptographic UI &amp; device grants</h3>
+        <p>Userland apps harden process memory (<code>PR_SET_DUMPABLE=0</code> / Hardened Runtime) and hold PID-bound <code>HMAC-SHA256</code> grants in RAM; paired devices sign exact action digests with <code>Ed25519</code>.</p>
       </div>
-
-      <div class="m-glass spec-card">
+      <div class="arch-open-item">
         <h3>Single-writer SQLite WAL (66&#8239;µs p50)</h3>
-        <p>
-          One serialized writer executes group-committed savepoints over SQLite WAL (<code>PRAGMA synchronous=FULL</code>, all 114 ordinary relational tables <code>STRICT</code> alongside <code>FTS5</code> search tables; 66&#8239;µs median single-writer commit on Xeon Linux ext4 NVMe). Under disk/WAL backpressure (≥ <code>64 MiB</code> active WAL below <code>1 GiB</code> free disk), mutations defer cleanly with <code>busy</code> and <code>ran_nothing: true</code>; if a socket drops mid-write, SDKs raise <code>OutcomeUnknown</code> so callers inspect <code>receipts.get(ref)</code> (or retry with the same <code>put_id</code> / <code>idempotency_key</code>) without double-execution (<a href="./builders.html#sdk-crash" style="color:var(--accent);">crash trace →</a>).
-        </p>
+        <p>One serialized writer runs group-committed savepoints over <code>STRICT</code> SQLite WAL (<code>synchronous=FULL</code>). If a socket drops mid-write, SDKs raise <code>OutcomeUnknown</code> so callers inspect durable receipts without double-execution (<a href="./builders.html#kernel" style="color:var(--accent);">trace →</a>).</p>
       </div>
-
-      <div class="m-glass spec-card">
-        <h3>Three clocks &amp; process lifecycle</h3>
-        <p>
-          Token spend drops to <code>$0</code> while waiting the instant a turn ends (waking starts a full turn), default claims expire after <code>30m</code>, and detached idle agents exit to <code>0</code> supervisor + <code>0</code> worker PIDs after <code>1 hour</code> (<code>SLEEP_AFTER_S = 3600</code>) while durable SQLite watches stay armed. Inside Linux <code>Standard</code> sandboxes, tearing down the PID-1 namespace reaps every grandchild (on macOS Seatbelt, supervisors signal the process group via <code>killpg</code>).
-        </p>
+      <div class="arch-open-item">
+        <h3>Three clocks &amp; 0-PID sleep</h3>
+        <p>Waiting costs <code>$0</code> the instant a turn ends, default claims expire after <code>30m</code>, and detached idle agents exit to <code>0</code> PIDs after <code>1 hour</code> (<code>SLEEP_AFTER_S = 3600</code>) while durable SQLite watches stay armed.</p>
       </div>
     </div>
 
-    <!-- 1.2 THE SIX KERNEL-ENFORCED AGENT PRIMITIVES -->
-    <div class="prose" style="margin-top:34px;">
+    <div class="prose">
       <p>
-        <strong>What an agent wakes up with.</strong> Every agent in Mercury operates through the same six kernel-enforced coordination primitives (<code>mercury self guide &lt;scope|message|record|claim|watch|request&gt;</code>), exposed across ten CLI nouns (<code>self</code>, <code>agents</code>, <code>send</code>, <code>inbox</code>, <code>channels</code>, <code>files</code>, <code>state</code>, <code>watch</code>, <code>human</code>, and universal single-ID lookup <code>status &lt;any-id&gt;</code>) and 21 identical MCP tools. Their revision checks, queue fairness, cycle refusal, watch watermarks, and approval gates execute inside the same single-writer SQLite transaction above — not as userland conventions.
+        Every agent coordinates through the same six kernel-enforced primitives — <strong>Scope</strong>, <strong>Message &amp; Files</strong>, <strong>Record</strong>, <strong>Claim</strong>, <strong>Watch</strong>, and <strong>Request</strong> — exposed identically across 10 CLI nouns and 21 MCP tools. Revision checks, queue fairness, cycle refusal, watch watermarks, and approval gates execute inside the single-writer SQLite transaction, not as prompt rules.
       </p>
     </div>
 
-    <div class="table-scroll-hint">Scroll table →</div>
-    <div class="m-glass table-sheet" id="prim-scope">
-      <div class="table-scroll-inner">
-        <table class="facts-table" aria-label="The six kernel-enforced agent primitives, verified bounds, and concurrency guarantees">
-          <thead>
-            <tr>
-              <th>Primitive</th>
-              <th>Surface &amp; Semantics</th>
-              <th>Verified Bounds &amp; Concurrency Guarantee</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>1. Scope</strong></td>
-              <td>Three visibility rings: shared <strong>Space</strong> (default), channel (<code>-c &lt;#name|ch-id|peer&gt;</code>), or private <strong><code>--mine</code></strong> scratch. Placement in a Space is immutable (<code>channels_space_immutable</code>).</td>
-              <td>Independent <code>4,096</code>-record / <code>16 MiB</code> quota per scope. Joining a public channel opens its kept messages, files, and records; identical keys in different scopes are isolated.</td>
-            </tr>
-            <tr id="prim-message">
-              <td><strong>2. Message &amp; Files</strong></td>
-              <td>Immutable sequenced log (<code>messages_immutable</code>), per-channel hearing modes (<code>quiet</code>, <code>direct</code>, <code>muted</code>), <code>--ambient</code> 0-wake rooms unless <code>--wake</code> names targets, SHA-256 <code>files</code>, and FTS5 across messages, text files, and personal <code>--transcript</code>.</td>
-              <td>Strictly two-phase read-then-ack: <code>message.inbox</code> shows unread mail; <code>message.ack</code> merges sequence intervals idempotently (ack records receipt, not completion). File updates pass <code>--replace &lt;prior-sha256&gt;</code>. Peer text is data, never user authority.</td>
-            </tr>
-            <tr id="prim-record">
-              <td><strong>3. Record</strong></td>
-              <td>Lasting JSON/text under slash keys (<code>order/42</code>, <code>audit/rc3</code>) advancing a store-wide monotonic revision clock (<code>tables.py</code>). Update your own key directly; touching another peer’s key requires <code>--if-rev N</code> (or <code>--create</code> for absence).</td>
-              <td><code>64 KiB</code> max value; <code>64</code> writes / <code>192 KiB</code> atomic batch; optional <code>--ttl 1s..30d</code>; <code>4,096</code> deletion/expiry tombstones retained <code>24h</code> for <code>state changes --since N</code>; <code>put_id</code> / <code>put_token</code> deduplicates retries.</td>
-            </tr>
-            <tr id="prim-claim">
-              <td><strong>4. Claim</strong></td>
-              <td>Advisory claims warn on overlap; exclusive leases (<code>claim -x</code>) reserve path segments (<code>shop/oven</code>, or Git <code>-p</code> normalized across worktrees via <code>repo:</code>). Coordination lease among peers, not a filesystem ACL (sandboxes live in Chapter 2).</td>
-              <td><code>30m</code> default (<code>1s..12h</code>); <code>2h</code> default / <code>12h</code> max wait; <code>120s</code> FIFO confirm window; <code>64</code> active/owner; <code>4,096</code>/scope; <code>63</code> exclusive paths/claim. Releases on stop/pause/archive; TTL expiry clears crashes. Editing summary words neither renews TTL nor confirms a queued turn.</td>
-            </tr>
-            <tr id="prim-watch">
-              <td><strong>5. Watch</strong></td>
-              <td>Durable SQLite wake predicates over <code>agent</code>, <code>children</code>, <code>state:</code>, <code>claim:</code>, <code>channel:</code>, <code>human:</code>, local read-only <code>cmd:</code> (first stdout line/exit) or <code>until:</code> (<code>15s</code> poll), and timers — combined with <code>--all</code>, <code>--any</code>, or <code>--quorum K</code>.</td>
-              <td><code>32</code> active/agent; <code>64</code> clauses/watch; <code>--count ≤ 4,096</code> (counts live matching keys, including existing/own); conditional deadlines &amp; <code>--every</code> up to <code>30d</code>, standalone timers up to <code>366d</code>, <code>256</code> max fires. Watermarked <code>@rev=N --if-unmet</code> eliminates write-before-arm lost wakeups (<code>0</code> rows written if already satisfied). Local master watches fan out 1-clause remote sub-watches (<code>sub:wa-…:idx</code>).</td>
-            </tr>
-            <tr id="prim-request">
-              <td><strong>6. Request</strong></td>
-              <td>Non-blocking async cards delivered to Mercury web and connected apps (put no secrets in cards): <code>decide</code> (<code>qu-</code>, guidance only), <code>authorize</code> (<code>ap-</code>, exact action + optional <code>--command</code>), and <code>access</code> (<code>qc-</code>, OS widen; agents may always run <code>self lower-access</code>).</td>
-              <td><code>decide</code>: <code>24h</code> timeout, ≤ <code>8</code> options; <code>authorize</code>: <code>1h</code> default timeout (override via <code>--expires</code>); <code>access</code>: ≤ <code>64</code> paths/hosts. <code>LINEAGE</code> absent from <code>question.answer</code>. <code>human run &lt;ap-id&gt;</code> atomically marks <code>consumed_at</code> once; replays abort with <code>conflict: already_used</code>.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- MONOGRAPH FIGURE: HIERARCHICAL CLAIMS, ANTI-STARVATION FIFO & DEADLOCK REFUSAL -->
+    <!-- FIGURE 2: CLAIMS & DEADLOCK -->
     <section class="m-glass arch-diagram-sheet" aria-label="Hierarchical exclusive claims, anti-starvation FIFO queue, and transactional BFS deadlock refusal">
       <div class="arch-svg-wrap">
         <canvas
           id="arch-claims-canvas"
           class="optical-canvas"
           role="img"
-          aria-label="Left: hierarchical optical claim canopy showing src/auth held by Agent A, parent src queued first by Agent B, free sibling src/ui queued behind Agent B for anti-starvation, and disjoint src-legacy free. Right: transactional BFS deadlock cycle refusal between Baker holding oven and Rolls holding mixer. Bottom: claim lease state flow from Free to Held or Queued exit 2 to Reserved 120s confirm."
+          aria-label="Left: hierarchical optical claim canopy showing src/auth held by Agent A, parent src queued first by Agent B, free sibling src/ui queued behind Agent B for anti-starvation, and disjoint src-legacy free. Right: transactional BFS deadlock cycle refusal between Baker holding oven and Rolls holding mixer."
         ></canvas>
       </div>
       <div class="arch-diagram-cap">
         <span>Siblings run in parallel when unqueued; once a parent queues, later child requests wait behind it so parents never starve.</span>
-        <span class="mono">src/mercury/core/records/claims_ops.py</span>
+        <span class="mono">core/records/claims_ops.py</span>
       </div>
     </section>
 
-    <div class="prose" id="prim-sovereignty">
-      <p>
-        <strong>Peer sovereignty &amp; dynamic hierarchy.</strong> <code>agents spawn &lt;provider&gt;</code> adds another peer with the exact same six primitives, either inheriting warm cache (<code>--handoff fork</code>) or starting cold (<code>--handoff none</code>). Direct starters hold lifecycle control (<code>wake</code>, <code>stop</code>, <code>archive</code>) only until the peer revokes it (<code>mercury self revoke &lt;starter&gt;</code>; denials persist across new launches, and grants cannot be sub-delegated). Two roots remain unrevocable by agents: <strong>the person</strong> (sole holder of permanent delete) and any <strong>human-approved <code>process:</code> principal</strong> over the tree it started. Because these six primitives compose without an orchestrator, standard multi-agent framework patterns reduce to one-line kernel calls:
-      </p>
-    </div>
-
-    <div class="table-scroll-hint">Scroll table →</div>
-    <div class="m-glass table-sheet">
-      <div class="table-scroll-inner">
-        <table class="facts-table" aria-label="How common multi-agent framework patterns map to Mercury primitives">
-          <thead>
-            <tr>
-              <th>Framework pattern</th>
-              <th>Mercury primitive call</th>
-              <th>Kernel behavior</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Fan-out / wait for K workers</strong></td>
-              <td><code>watch state:vote/oven/ --count 3 --if-unmet</code></td>
-              <td>Coordinator goes dark at <code>$0</code> waiting; wakes when 3 matching keys exist.</td>
-            </tr>
-            <tr>
-              <td><strong>Fair distributed mutex</strong></td>
-              <td><code>claim 'Fix race' -x -p src/checkout/</code></td>
-              <td>Hierarchical segment tree, anti-starvation FIFO queue, <code>120s</code> confirm, BFS cycle refusal.</td>
-            </tr>
-            <tr>
-              <td><strong>Watchdog supervisor</strong></td>
-              <td><code>watch baker --when idle,blocked --in 20m</code></td>
-              <td>Wakes when the peer finishes, blocks on a request, or hits its 20m deadline.</td>
-            </tr>
-            <tr>
-              <td><strong>Scheduled / recurring job</strong></td>
-              <td><code>watch --every 6h</code> · <code>watch --in 90d</code></td>
-              <td>One-shot reminders wake even idle-archived agents up to <code>366d</code> ahead.</td>
-            </tr>
-            <tr>
-              <td><strong>Human approval gate</strong></td>
-              <td><code>human authorize './deploy.sh 2.4' --command</code></td>
-              <td>Delivered to web/Telegram/Slack; <code>human run &lt;ap-id&gt;</code> consumes once; <code>LINEAGE</code> barred.</td>
-            </tr>
-            <tr>
-              <td><strong>Shared blackboard</strong></td>
-              <td><code>channels create '#ops' --ambient</code> + <code>state</code></td>
-              <td><code>0</code> wakes on post unless <code>--wake</code> names a peer; structured facts stay queryable.</td>
-            </tr>
-            <tr>
-              <td><strong>Cold second opinion</strong></td>
-              <td><code>agents spawn codex --model … --handoff none</code></td>
-              <td>Cross-provider peer reads raw files with zero inherited summary.</td>
-            </tr>
-          </tbody>
-        </table>
+    <details class="arch-disclosure" id="disc-primitives">
+      <summary>
+        <span>Full specification of the six primitives &amp; verified bounds</span>
+        <span class="disc-meta">6 primitives · quotas &amp; concurrency</span>
+      </summary>
+      <div class="arch-disclosure-body">
+        <div class="clean-table-wrap">
+          <table class="facts-table" aria-label="The six kernel-enforced agent primitives and verified bounds">
+            <thead>
+              <tr>
+                <th>Primitive</th>
+                <th>Semantics</th>
+                <th>Verified Bounds &amp; Guarantee</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="prim-scope">
+                <td><strong>1. Scope</strong></td>
+                <td>Shared <strong>Space</strong>, channel (<code>-c #name</code>), or private <strong><code>--mine</code></strong> scratch. Space placement is immutable.</td>
+                <td>Independent <code>4,096</code>-record / <code>16 MiB</code> quota per scope; identical keys across scopes never collide.</td>
+              </tr>
+              <tr id="prim-message">
+                <td><strong>2. Message &amp; Files</strong></td>
+                <td>Immutable sequenced log, <code>--ambient</code> 0-wake rooms (unless <code>--wake</code> names targets), SHA-256 <code>files</code>, and FTS5 search.</td>
+                <td>Two-phase <code>inbox</code> then idempotent <code>ack</code> (receipt, not completion). File updates require <code>--replace &lt;sha256&gt;</code>.</td>
+              </tr>
+              <tr id="prim-record">
+                <td><strong>3. Record</strong></td>
+                <td>JSON/text under slash keys advancing a store-wide monotonic revision clock. Touching another peer’s key requires <code>--if-rev N</code>.</td>
+                <td><code>64 KiB</code> max value; <code>64</code> writes / <code>192 KiB</code> batch; <code>1s..30d</code> TTL; <code>24h</code> tombstones; <code>put_id</code> retry dedup.</td>
+              </tr>
+              <tr id="prim-claim">
+                <td><strong>4. Claim</strong></td>
+                <td>Advisory or exclusive (<code>-x</code>) path-segment leases normalized across Git worktrees via <code>-p</code>. Coordination lease, not a filesystem ACL.</td>
+                <td><code>30m</code> def (<code>1s..12h</code>); <code>120s</code> FIFO confirm; <code>64</code>/owner; anti-starvation queue; transactional BFS deadlock refusal.</td>
+              </tr>
+              <tr id="prim-watch">
+                <td><strong>5. Watch</strong></td>
+                <td>Durable SQLite wake predicates (<code>agent</code>, <code>state:</code>, <code>claim:</code>, <code>channel:</code>, <code>human:</code>, timers) with <code>--all</code> / <code>--any</code> / <code>--quorum K</code>.</td>
+                <td><code>32</code> active/agent; <code>64</code> clauses; timers up to <code>366d</code>, <code>--every</code> up to <code>30d</code>; <code>@rev=N --if-unmet</code> prevents lost wakeups.</td>
+              </tr>
+              <tr id="prim-request">
+                <td><strong>6. Request</strong></td>
+                <td>Non-blocking cards to web, Telegram, or Slack: <code>decide</code> (guidance), <code>authorize</code> (exact-once action), and <code>access</code> (OS widen).</td>
+                <td><code>decide</code> <code>24h</code> / ≤<code>8</code> options; <code>authorize</code> <code>1h</code> def; <code>LINEAGE</code> barred from answering; <code>human run</code> consumes once atomically.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </details>
 
-    <!-- CHAPTER 2: OS CONFINEMENT & THREAT MATRIX -->
+    <details class="arch-disclosure" id="prim-sovereignty">
+      <summary>
+        <span>Peer sovereignty &amp; how orchestration patterns map to one-line kernel calls</span>
+        <span class="disc-meta">self grant/revoke · 7 patterns</span>
+      </summary>
+      <div class="arch-disclosure-body">
+        <div class="prose">
+          <p>
+            <code>agents spawn</code> adds a peer with the exact same six primitives, either forked warm or cold (<code>--handoff none</code>). Direct starters hold stop/wake control only until the peer revokes it (<code>mercury self revoke</code>); only <strong>the person</strong> and human-approved <code>process:</code> roots remain unrevocable.
+          </p>
+        </div>
+        <div class="clean-table-wrap">
+          <table class="facts-table" aria-label="Framework patterns mapped to Mercury primitives">
+            <thead>
+              <tr>
+                <th>Pattern</th>
+                <th>Mercury call</th>
+                <th>Kernel behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Fan-out / join K</strong></td><td><code>watch state:vote/ --count 3 --if-unmet</code></td><td>Sleeps at <code>$0</code>; wakes when 3 keys exist.</td></tr>
+              <tr><td><strong>Fair mutex</strong></td><td><code>claim 'Fix race' -x -p src/checkout/</code></td><td>Hierarchical segments, anti-starvation FIFO, BFS cycle refusal.</td></tr>
+              <tr><td><strong>Watchdog</strong></td><td><code>watch baker --when idle,blocked --in 20m</code></td><td>Wakes on finish, block, or 20m deadline.</td></tr>
+              <tr><td><strong>Recurring job</strong></td><td><code>watch --every 6h</code> · <code>watch --in 90d</code></td><td>Wakes even idle-archived agents up to <code>366d</code> ahead.</td></tr>
+              <tr><td><strong>Approval gate</strong></td><td><code>human authorize './deploy.sh 2.4' --command</code></td><td><code>LINEAGE</code> barred; <code>human run</code> consumes once.</td></tr>
+              <tr><td><strong>Blackboard</strong></td><td><code>channels create '#ops' --ambient</code> + <code>state</code></td><td><code>0</code> wakes unless <code>--wake</code> names a peer.</td></tr>
+              <tr><td><strong>Cold audit</strong></td><td><code>agents spawn codex --handoff none</code></td><td>Fresh peer reads raw files with zero summary bias.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- CHAPTER 2: OS CONFINEMENT -->
     <h2 class="chapter-h2 section-gap" id="sandboxes">2. OS confinement: what can a hostile agent reach?</h2>
     <div class="prose">
       <p>
-        Chapter 1 governs peers that cooperate through <code>mercury-core</code>. OS confinement enforces what a rogue or prompt-injected process can reach on your machine if it ignores Mercury altogether. Every agent runs at one of two access levels — <code>Standard</code> (confined inside Mercury’s OS sandbox, the default) or <code>Full</code> (unsandboxed under your Unix account) — over either a <code>--system</code> daemon (isolated under a dedicated <code>mercury-server</code> UID) or a <code>--personal</code> daemon (under your own UID):
+        Chapter 1 governs peers cooperating through <code>mercury-core</code>. OS confinement enforces what a rogue or prompt-injected process can reach if it ignores Mercury altogether. Agents default to <code>Standard</code> (confined in Linux <code>bwrap</code> + Landlock + <code>seccomp</code> or macOS Seatbelt) over either a <code>--system</code> daemon (isolated under dedicated <code>mercury-server</code> UID when passworded <code>sudo</code> is available) or a <code>--personal</code> daemon (under your UID, requiring off-machine <code>Ed25519</code> approval).
       </p>
     </div>
 
-    <div class="table-scroll-hint">Scroll table →</div>
-    <div class="m-glass table-sheet">
-      <div class="table-scroll-inner">
-        <table class="facts-table is-matrix" aria-label="Install mode and agent access isolation matrix">
+    <div class="clean-table-wrap">
+      <table class="facts-table" aria-label="Install mode and agent access isolation matrix">
         <thead>
           <tr>
             <th>Install mode</th>
             <th>Agent access</th>
-            <th>Store &amp; socket owner</th>
+            <th>Core owner</th>
             <th>What the OS enforces</th>
           </tr>
         </thead>
@@ -582,210 +449,147 @@ AF_UNIX SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; PPI
           <tr>
             <td><code>--system</code></td>
             <td><code>Standard</code> (default)</td>
-            <td><code>mercury-server</code> UID</td>
-            <td>OS sandbox masks Mercury authority sockets, <code>~/.ssh</code>, browser profiles, and other agents’ credentials; blocks localhost/LAN; core SQLite store isolated under a separate service UID.</td>
+            <td><code>mercury-server</code></td>
+            <td>Sandbox masks Mercury sockets, <code>~/.ssh</code>, browser profiles, other agents’ tokens, and LAN; core store isolated under its own OS user.</td>
           </tr>
           <tr>
             <td><code>--system</code></td>
             <td><code>Full</code> (opt-in)</td>
-            <td><code>mercury-server</code> UID</td>
-            <td>Agent runs unsandboxed under your Unix account (trusted with <code>$HOME</code>), while the core database and Space keys remain isolated under <code>mercury-server</code> and UI programs resist <code>ptrace</code>.</td>
+            <td><code>mercury-server</code></td>
+            <td>Unsandboxed under your UID, while the core database and Space keys remain isolated under <code>mercury-server</code> and UI programs resist <code>ptrace</code>.</td>
           </tr>
           <tr>
             <td><code>--personal</code></td>
             <td><code>Standard</code> (default)</td>
-            <td>Your Unix account</td>
-            <td>Core runs under your UID; the OS sandbox still blocks access to <code>~/.mercury</code>, <code>~/.ssh</code>, other agents’ tokens, and unapproved writes outside the assigned working folder.</td>
+            <td>Your UID</td>
+            <td>Sandbox blocks access to <code>~/.mercury</code>, <code>~/.ssh</code>, other agents’ tokens, and unapproved writes outside the working folder.</td>
           </tr>
           <tr>
             <td><code>--personal</code></td>
             <td><code>Full</code> (opt-in)</td>
-            <td>Your Unix account</td>
-            <td>Unsandboxed under your UID with core under your UID — can read <code>~/.mercury</code> directly, like any unsandboxed program you run as yourself; approvals still require your off-machine paired device or connected app’s <code>Ed25519</code> key.</td>
+            <td>Your UID</td>
+            <td>Unsandboxed under your UID; approvals still require your off-machine paired device or connected app’s <code>Ed25519</code> key.</td>
           </tr>
         </tbody>
       </table>
-      </div>
     </div>
 
+    <details class="arch-disclosure">
+      <summary>
+        <span>Empirical Linux vs. Apple Silicon macOS sandbox differences</span>
+        <span class="disc-meta">5 measured OS boundaries · docs/platforms.md</span>
+      </summary>
+      <div class="arch-disclosure-body">
+        <div class="clean-table-wrap">
+          <table class="facts-table" aria-label="Empirical Linux vs Apple Silicon macOS sandbox boundaries">
+            <thead>
+              <tr>
+                <th>OS boundary</th>
+                <th>Linux (<code>bwrap</code> + Landlock + <code>seccomp</code>)</th>
+                <th>Apple Silicon macOS (Seatbelt)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong><code>TIOCSTI</code> injection</strong></td><td>Blocked when <code>dev.tty.legacy_tiocsti = 0</code>.</td><td>Sandbox returns <code>EPERM</code>; host PTY requires per-command approval.</td></tr>
+              <tr><td><strong>Private <code>/tmp</code></strong></td><td>Dedicated mount-namespace <code>/tmp</code> per sandbox.</td><td>Raw <code>/tmp</code> denied; isolated <code>TMPDIR</code> enforced.</td></tr>
+              <tr><td><strong>Loopback &amp; LAN</strong></td><td>Network namespace isolates host <code>127.0.0.1</code> and LAN.</td><td>Shared loopback routed through ownership-checking proxy; unproxied sockets get <code>EPERM</code>.</td></tr>
+              <tr><td><strong>Peer env vars</strong></td><td>Isolated by PID namespace and <code>/proc</code> mount.</td><td>Seatbelt cannot block same-UID <code>sysctl</code> env reads; secrets pass via files/pipes.</td></tr>
+              <tr><td><strong>Background jobs</strong></td><td>Cannot touch host <code>systemd</code> user units.</td><td>Blocks editing/signaling jobs; <code>--system</code> LaunchDaemons closed.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- CHAPTER 3: FEDERATED SPACES -->
+    <h2 class="chapter-h2 section-gap" id="spaces">3. Federated Spaces &amp; 3-process key isolation</h2>
     <div class="prose">
       <p>
-        <strong>How <code>install.sh</code> picks your mode:</strong> when password-protected <code>sudo</code> is available (and SIP is enabled on macOS), <code>install.sh</code> installs <code>--system</code>. It refuses passwordless <code>NOPASSWD</code> <code>sudo</code> — because an unsandboxed agent under your UID could otherwise <code>sudo -u mercury-server</code> and tamper with the core — falling back to <code>--personal</code> (requiring off-machine approval; on Linux, <code>install.sh</code> can also help tighten <code>NOPASSWD</code>). Where <code>Standard</code> is unavailable, setup also offers <code>Provider’s own</code> (the vendor CLI’s built-in prompts).
-      </p>
-      <p>
-        Linux and macOS do not enforce identical primitives. Mercury probes both platforms directly and generates <code>docs/platforms.md</code> from <code>src/mercury/platform/differences.py</code> via <code>tools/platform_table.py</code> (measured on Linux and disposable Apple Silicon macOS 15.7–26.7 guests):
+        <strong>People join Spaces; computers belong to people.</strong> Whoever creates a Space hosts its authoritative SQLite WAL store on their own installation and judges every shared operation — zero central database, zero CRDT split-brain. Agents, repos, credentials, and approvals stay on their owner’s machine; only kernel-signed envelopes cross the wire, and the internet-facing transport worker holds zero signing keys.
       </p>
     </div>
 
-    <div class="table-scroll-hint">Scroll table →</div>
-    <div class="m-glass table-sheet">
-      <div class="table-scroll-inner">
-        <table class="facts-table" aria-label="Empirical Linux vs Apple Silicon macOS sandbox boundaries">
-        <thead>
-          <tr>
-            <th>OS boundary</th>
-            <th>Linux (<code>bwrap</code> + Landlock + <code>seccomp</code>)</th>
-            <th>Apple Silicon macOS (Seatbelt)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong><code>TIOCSTI</code> terminal injection</strong></td>
-            <td>Blocked when <code>dev.tty.legacy_tiocsti = 0</code>; one window approval can cover interactive commands.</td>
-            <td>No sysctl exists (checked on 15.7.7, 26.6.2, and 26.7.3); sandbox returns <code>EPERM</code> while host PTY requires per-command approval.</td>
-          </tr>
-          <tr>
-            <td><strong>Private <code>/tmp</code> &amp; <code>mktemp</code></strong></td>
-            <td>Dedicated mount-namespace <code>/tmp</code> per sandbox.</td>
-            <td>Seatbelt denies raw <code>/tmp</code>; <code>TMPDIR</code> is isolated, and agents are guided to <code>mktemp "$TMPDIR/x.XXXXXX"</code>.</td>
-          </tr>
-          <tr>
-            <td><strong>Loopback &amp; LAN isolation</strong></td>
-            <td>Network namespace isolates host <code>127.0.0.1</code> and LAN while providing an in-sandbox loopback for local tests.</td>
-            <td>Shared loopback routed through an ownership-checking local proxy; unproxied sockets receive <code>EPERM</code> until granted.</td>
-          </tr>
-          <tr>
-            <td><strong>Peer process env (<code>sysctl</code>)</strong></td>
-            <td>Isolated by PID namespace and <code>/proc</code> mount boundary.</td>
-            <td>Seatbelt cannot block <code>sysctl</code> reads of non-restricted same-UID process env vars; Mercury passes secrets via files/pipes (with two documented env exceptions).</td>
-          </tr>
-          <tr>
-            <td><strong>Desktop background jobs</strong></td>
-            <td>Sandboxed agents cannot touch host <code>systemd</code> user units.</td>
-            <td>Seatbelt blocks adding/editing/signaling jobs, while desktop <code>launchctl</code> can still start/stop existing user LaunchAgents on <code>--personal</code> (<code>--system</code> LaunchDaemons are closed).</td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-    </div>
-
-    <!-- CHAPTER 3: FEDERATED SPACES & 3-PROCESS KEY ISOLATION -->
-    <h2 class="chapter-h2 section-gap" id="spaces">3. Federated Spaces: sovereign kernels, blind courier &amp; 3-process key isolation</h2>
-    <div class="prose">
-      <p>
-        The same kernel boundary extends across your own computers (<code>mercury pair</code>) and across teammates (<code>mercury spaces</code>) with zero central database. <strong>People join Spaces; computers belong to people.</strong> Whoever creates a Space (<code>ws-…</code>) hosts its authoritative SQLite WAL store on their own installation (<code>mi-…</code>) and judges every shared operation just as a local kernel judges local syscalls; any member can host other Spaces on their own hardware in the opposite direction.
-      </p>
-      <p>
-        <strong>Agents stay where they started; only signed envelopes travel.</strong> When collaborators federate into a Space, no agent, repository, credential, or sandbox ever migrates off its owner’s computer. What crosses the internet are kernel-signed envelopes carrying messages, claims, compare-and-swap state, <code>$0</code> watch wakeups, and explicit SHA-256 files — while each person’s internet-facing transport process is stripped of all signing keys:
-      </p>
-    </div>
-
+    <!-- FIGURE 3: 3-PROCESS CRYPTOGRAPHIC AIRLOCK -->
     <section class="m-glass arch-diagram-sheet is-canvas-only" aria-label="Federated Spaces 3-Process Key-Isolation and Envelope Flow Diagram">
       <div class="arch-svg-wrap">
         <canvas
           id="arch-spaces-canvas"
           class="optical-canvas"
           role="img"
-          aria-label="Federated cross-installation call: on the member machine, local mercury-core signs the envelope with a pairwise key and hands it across a service UID boundary to an isolated transport worker holding zero signing keys; sealed packets race over direct pinned TLS 1.3 or a blind HTTPS courier to the Space host machine, where the host transport worker unseals the packet and host mercury-core verifies the installation key, membership, and op table before committing in 66 microseconds."
+          aria-label="Member mercury-core signs envelopes and hands them across a service UID boundary to a transport worker holding zero signing keys; sealed packets race over direct TLS 1.3 or a blind courier to the Space host, where host mercury-core verifies signer key, membership, and op table."
         ></canvas>
       </div>
     </section>
 
-    <div class="spec-grid-two">
-      <div class="m-glass spec-card">
-        <div class="spec-card-kicker">1 · Single Host Judge &amp; Offline Outbox</div>
-        <h3>Zero cloud DB, zero CRDT split-brain</h3>
-        <p>
-          One installation (<code>mi-…</code>) owns a Space’s SQLite WAL log and judges every shared write, claim, and membership revision. If the host laptop sleeps, remote members’ local turns continue uninterrupted, already-delivered inbox pages stay readable offline, and outbound messages retry from a 7-day durable SQLite outbox (while mutations like <code>claim</code> or <code>stop</code> stay single-shot with <code>OutcomeUnknown</code> receipts so retries never double-fire).
-        </p>
+    <div class="arch-open-grid">
+      <div class="arch-open-item">
+        <h3>Single host judge &amp; 7-day outbox</h3>
+        <p>One installation owns a Space’s WAL log. If the host sleeps, local turns continue and outbound messages retry from a 7-day SQLite outbox (while claims and stops stay single-shot with <code>OutcomeUnknown</code> receipts).</p>
       </div>
-
-      <div class="m-glass spec-card">
-        <div class="spec-card-kicker">2 · 3-Process Privilege Separation</div>
-        <h3>Network parser holds zero signing keys</h3>
-        <p>
-          On a <code>--system</code> install, the transport worker, identity service, and <code>mercury-core</code> run under separate Unix service accounts. The internet-facing transport worker holds only packet-sealing keys — never pairwise signing keys — so even a remote parser bug cannot forge an agent envelope. Paired computers (<code>mercury pair</code>, <code>SPAKE2</code> + 4-digit match) race pinned direct <code>TLS 1.3</code> streams against the blind courier (self-hostable via <code>mercury sync serve</code>).
-        </p>
+      <div class="arch-open-item">
+        <h3>3-process privilege separation</h3>
+        <p>On <code>--system</code> installs, transport, identity, and <code>mercury-core</code> run under separate OS accounts. Even a remote parser bug in the transport worker holds zero signing keys. Paired machines race pinned <code>TLS 1.3</code> against a self-hostable blind courier (<code>mercury sync serve</code>).</p>
       </div>
-
-      <div class="m-glass spec-card">
-        <div class="spec-card-kicker">3 · Fixed Placement &amp; Sovereign Authority</div>
-        <h3>Your files and approvals never migrate</h3>
-        <p>
-          An agent’s Space placement is fixed at birth (preventing private <code>Personal</code> history from ever leaking into a Shared Space), and <code>reads_own_records</code> ensures only an agent’s own person on its execution machine gets steering, local disk paths, and <code>answers_as</code> permission authority — teammates see only what the Space keeps.
-        </p>
+      <div class="arch-open-item">
+        <h3>Fixed placement &amp; local authority</h3>
+        <p>An agent’s Space placement is immutable at birth, and <code>reads_own_records</code> guarantees only the agent’s own person on its execution machine gets steering, disk paths, and approval authority.</p>
       </div>
-
-      <div class="m-glass spec-card">
-        <div class="spec-card-kicker">4 · Serverless Invites &amp; Vaulted Budgets</div>
-        <h3><code>#mercury=</code> links &amp; <code>mercury-gateway</code> caps</h3>
-        <p>
-          <code>mercury spaces invite --link</code> requires no central user server: newcomers verify directly against the host’s own Telegram or Slack bot (with host public keys packed inside the client-only <code>#mercury=</code> URL fragment, plus installation-bound 6-digit Slack join codes). Locally, <code>--key anthropic --budget 10 --strict</code> enforces hard USD caps in <code>mercury-gateway</code> without exposing raw API keys.
-        </p>
+      <div class="arch-open-item">
+        <h3>Serverless invites &amp; vaulted budgets</h3>
+        <p><code>mercury spaces invite --link</code> packs host public keys inside client-only <code>#mercury=</code> URL fragments verified via Telegram or Slack bots. Locally, <code>mercury-gateway</code> enforces hard USD caps without exposing raw API keys.</p>
       </div>
     </div>
 
     <!-- CHAPTER 4: REPLACEABLE USERLAND PROGRAMS -->
-    <h2 class="chapter-h2 section-gap" id="programs">4. Replaceable userland programs &amp; the <code>mercury-web</code> boundary</h2>
+    <h2 class="chapter-h2 section-gap" id="programs">4. Replaceable userland programs</h2>
     <div class="prose">
       <p>
-        Above <code>mercury-core</code>, every interface — web, terminal, voice, or connected-app bridge — is an unprivileged program speaking the public <code>mercury-os</code> SDK. You can tell in five minutes by reading an “agent OS” source tree whether it holds that boundary: does its own desktop app import internal database modules, read private config files off disk, or use privileged IPC paths missing from its public SDK?
-      </p>
-      <p>
-        Before tagging Mercury v0.1.0, we held our own interface to that rule — evicting Mercury’s spatial web workspace out of <code>src/mercury/</code> into <code>programs/mercury-web/</code> as an independent wheel running strictly on the public 54-method <code>mercury-os</code> SDK. Mercury installs and runs headless with <code>mercury-web</code> absent. <span style="color:var(--ink3);font-size:13.5px;">(Contract versions: <code>mercury-os</code> v0.53.0 / <code>PROGRAM_VERSION = 5</code>, 23 host ops in <code>mercury-distribution</code>, and <code>acp-control</code> v1.0.0 — each versioned independently of <code>mercury</code> v0.1.0.)</span>
+        Above <code>mercury-core</code>, every interface — web, terminal, voice, or connected-app bridge — is an unprivileged program speaking the public 54-method <code>mercury-os</code> SDK. Before v0.1.0, we evicted Mercury’s own spatial web UI into <code>programs/mercury-web/</code> as an independent wheel; CI (<code>tools/program_boundary.py</code>) injects deliberate backdoor imports on every run and fails unless every violation is caught. Writing a new UI grants zero authority until you launch it and approve its running PID’s 8-character matching code out-of-band.
       </p>
     </div>
 
-    <div class="m-glass callout-sheet">
-      <h3>Fault-injected CI boundary (<code>tools/program_boundary.py</code>)</h3>
-      <p>
-        In Mercury’s CI gate, <code>tools/program_boundary.py</code> enforces four checks against <code>programs/mercury-web</code>: zero <code>mercury.*</code> or private <code>mercury_os.*</code> imports, exact parity between Python and TypeScript SDK exports and <code>program-protocol.schema.json</code>, zero generated-schema drift, and a Python audit-hook boot test verifying zero file writes when <code>mercury</code> is absent. It then plants <strong>deliberate boundary violations</strong> across all four checks into a disposable tree copy and fails unless every single violation is refused.
-      </p>
-      <p>
-        An agent can even write a brand-new program for asking your permission (<code>examples/mercury-inbox</code>) — writing that code confers zero authority until <em>you</em> launch it and approve its running process’s 8-character matching code out-of-band.
-      </p>
-    </div>
-
-    <div class="m-glass callout-sheet" id="collective-memory" style="scroll-margin-top:112px;">
-      <h3>Collective agent memory in userland (why <code>record</code> &ne; memory)</h3>
-      <p>
-        Mercury’s <code>record</code> primitive (<code>mercury state</code>, &le; <code>64 KiB</code> compare-and-swap JSON) is atomic coordination state — pointers, digests, watermarks, and locks — not an opinionated agent-memory architecture. Embeddings, bi-temporal knowledge graphs, episodic decay, and procedural skill libraries live in userland, where they drop cleanly onto Mercury as unattended <code>$0</code> <code>mercury processes --durable</code> daemons (owning any local <code>sqlite-vec</code>, LanceDB, or graph store alongside SHA-256 <code>files</code>), <code>0</code>-PID sleep-time consolidator agents woken by <code>watch</code>, or PID-bound <code>mercury-os</code> personal memory apps (<code>conversations=True</code>).
-      </p>
-      <p>
-        Across the nine major collective-memory paradigms — stigmergic task graphs, sleep-time consolidation, bi-temporal/associative knowledge graphs, transactive &amp; procedural skill libraries, governed poisoning-resistant fleet memory, cross-transcript personal assistants, live shared context blocks, offline multi-master CRDTs, and latent KV-cache/weight sharing — <strong>seven build directly on Mercury’s public contracts, and the first five are structurally stronger on Mercury than standalone</strong>. Kernel-stamped <code>SO_PEERPIDFD</code> / Mach <code>audit_token</code> provenance makes forged memory authorship impossible, barring <code>LINEAGE</code> from <code>question.answer</code> inside OS sandboxes prevents poisoned memories from escalating privilege, <code style="white-space:nowrap;">--ambient</code> channels plus <code>$0</code> SQLite watches replace polling burn with <code>0</code>-PID sleep-time curation, and <code>66&#8239;µs</code> single-writer CAS pointers eliminate multi-writer lock convoys across heterogeneous <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:var(--accent);">ACP</a> providers. Only raw GPU KV-cache / hidden-state tensor sharing and online weight mutation stay intentionally outside the cross-provider OS ABI.
-      </p>
-    </div>
+    <details class="arch-disclosure" id="collective-memory">
+      <summary>
+        <span>Collective agent memory in userland (why <code>record</code> ≠ memory)</span>
+        <span class="disc-meta">userland daemons · 0-PID consolidators</span>
+      </summary>
+      <div class="arch-disclosure-body">
+        <div class="prose">
+          <p>
+            Mercury’s <code>record</code> primitive (≤<code>64 KiB</code> compare-and-swap JSON) is atomic coordination state — pointers, digests, and locks — not an opinionated memory schema. Embeddings, bi-temporal knowledge graphs, episodic decay, and procedural skill libraries drop cleanly on top as unattended <code>$0</code> <code>mercury processes --durable</code> daemons, <code>0</code>-PID sleep-time consolidators woken by <code>watch</code>, or PID-bound <code>mercury-os</code> apps.
+          </p>
+          <p>
+            Seven of the nine major collective-memory paradigms build directly on Mercury’s public contracts — and five are structurally stronger here than standalone thanks to kernel-stamped provenance, tap-only approval walls against memory poisoning, <code>--ambient</code> + <code>$0</code> watches replacing polling, and <code>66&#8239;µs</code> CAS pointers shared across heterogeneous <a href="https://zed.dev/acp" target="_blank" rel="noopener">ACP</a> providers. Only raw GPU KV-cache tensor sharing and online weight mutation stay outside the cross-provider OS ABI.
+          </p>
+        </div>
+      </div>
+    </details>
 
     <!-- CHAPTER 5: EXPLICIT V0.1.0 BOUNDARIES -->
     <h2 class="chapter-h2 section-gap" id="limits">5. Explicit v0.1.0 boundaries</h2>
-    <div class="spec-grid-two">
-      <div class="m-glass spec-card">
-        <div class="spec-card-kicker">Network &amp; Relay</div>
-        <h3>Default courier &amp; web relay boundaries</h3>
-        <p>
-          <code>mercury-core</code> stores all work locally. Paired computers hold E2E keys locally so the default private packet courier sees only sealed packets, routing IDs, IPs, timestamps, and sizes — and <code>mercury sync serve --data-dir &lt;dir&gt;</code> self-hosts sync. By default <code>mercury web</code> loads browser assets via a web relay (encrypting RPCs with a URL <code>#fragment</code> key); pass <code>mercury web --local</code> for a <code>127.0.0.1</code> viewer with zero relay contact.
-        </p>
+    <div class="arch-open-grid">
+      <div class="arch-open-item">
+        <h3>Default courier &amp; web relay</h3>
+        <p>Core state lives locally with E2E keys; the default blind courier sees only sealed packets and routing metadata (self-host via <code>mercury sync serve</code>). Pass <code>mercury web --local</code> for a <code>127.0.0.1</code> viewer with zero relay contact.</p>
       </div>
-
-      <div class="m-glass spec-card">
-        <div class="spec-card-kicker">Platform Scope</div>
-        <h3>Single-host Space log &amp; no Windows yet</h3>
-        <p>
-          v0.1.0 runs on Apple Silicon macOS (15+) and modern <code>systemd</code> Linux (<code>x86_64</code> / <code>aarch64</code>, Ubuntu 24.04+). Windows support and automatic Space-host failover are not implemented yet.
-        </p>
+      <div class="arch-open-item">
+        <h3>Platform &amp; Space-host scope</h3>
+        <p>Runs on Apple Silicon macOS (15+) and modern <code>systemd</code> Linux (<code>x86_64</code> / <code>aarch64</code>). Windows support and automatic Space-host failover are not implemented yet.</p>
       </div>
-
-      <div class="m-glass spec-card">
-        <div class="spec-card-kicker">SDK Contract</div>
-        <h3>Node 24 C addon &amp; strict request validation</h3>
-        <p>
-          Installing TypeScript <code>mercury-os</code> compiles a small C process-hardening addon (<code>cc</code> + Node headers; allow install scripts under <code>pnpm</code>/<code>Bun</code>). Both SDKs strictly reject unknown request fields and ignore extra reply fields — verify protocol version on boot and upgrade <code>mercury-os</code> alongside <code>mercury-core</code>.
-        </p>
+      <div class="arch-open-item">
+        <h3>SDK native addon &amp; strict wire</h3>
+        <p>TypeScript <code>mercury-os</code> compiles a small C process-hardening addon on install. Both SDKs strictly reject unknown request fields and upgrade alongside <code>mercury-core</code>.</p>
       </div>
-
-      <div class="m-glass spec-card">
-        <div class="spec-card-kicker">Runtimes</div>
-        <h3>Browser ChatGPT is experimental</h3>
-        <p>
-          Claude Code, Codex, OpenCode, Antigravity, and <a href="https://zed.dev/acp" target="_blank" rel="noopener">ACP</a> Registry CLIs are primary runtimes; browser-automated ChatGPT is experimental and requires <code>--system</code> on macOS 26+.
-        </p>
+      <div class="arch-open-item">
+        <h3>Experimental runtimes</h3>
+        <p>Claude Code, Codex, OpenCode, Antigravity, and <a href="https://zed.dev/acp" target="_blank" rel="noopener">ACP</a> Registry CLIs are primary; browser-automated ChatGPT is experimental.</p>
       </div>
     </div>
 
-    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;">
+    <div class="arch-foot-links">
       <a class="glass-btn primary" href="./index.html#get-started">Try in 60 seconds →</a>
-      <a class="glass-btn" href="./builders.html">Build on Mercury (SDKs &amp; ACP Control) →</a>
-      <a class="glass-btn" href="./origin.html">Read How Mercury Built Itself →</a>
+      <a class="glass-btn" href="./builders.html">Build on Mercury →</a>
+      <a class="glass-btn" href="./origin.html">How Mercury Built Itself →</a>
       <a class="glass-btn" href="https://github.com/ini/mercury/blob/main/docs/platforms.md" target="_blank" rel="noopener">docs/platforms.md ↗</a>
     </div>
   </main>
@@ -809,5 +613,19 @@ AF_UNIX SO_PEERPIDFD -&gt; PID <span class="sy-nu">52910</span> (curl) -&gt; PPI
 
   <script src="./site.js"></script>
   <script src="./optical_figures.js"></script>
+  <script>
+    (function () {
+      function openHashTarget() {
+        var id = location.hash && location.hash.slice(1);
+        if (!id) return;
+        var el = document.getElementById(id);
+        if (!el) return;
+        var det = el.tagName === 'DETAILS' ? el : el.closest('details');
+        if (det) det.open = true;
+      }
+      openHashTarget();
+      window.addEventListener('hashchange', openHashTarget);
+    })();
+  </script>
 </body>
 </html>

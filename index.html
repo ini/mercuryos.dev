@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mercury — The operating system for AI agents</title>
-  <meta name="description" content="I Hate These F*cking Programs. It’s Honestly Too F*cking Powerful. Mercury is an open-source operating system for AI agents (Apache-2.0): OS-enforced identity and sandboxes, cryptographically unforgeable human approvals, and UNIX-like primitives so agents across any provider organize themselves." />
+  <meta name="description" content="Mercury is an open-source operating system for AI agents (Apache-2.0): OS-enforced identity and sandboxes, unforgeable human approvals, and six primitives so agents across any provider organize themselves." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Mercury (mercuryos.dev)" />
   <meta property="og:url" content="https://mercuryos.dev/" />
   <meta property="og:title" content="Mercury — The operating system for AI agents" />
-  <meta property="og:description" content="I Hate These F*cking Programs. It’s Honestly Too F*cking Powerful. Do not trust these agents at all — let them cook. An agent-first OS (Apache-2.0)." />
+  <meta property="og:description" content="UNIX runs processes. Mercury runs agents. Open-source agent operating system for Apple Silicon Mac and Linux (Apache-2.0)." />
   <meta property="og:image" content="https://mercuryos.dev/assets/captures/og-home.png" />
   <meta property="og:image:width" content="2400" />
   <meta property="og:image:height" content="1260" />
@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:creator" content="@ini_og" />
   <meta name="twitter:title" content="Mercury — The operating system for AI agents" />
-  <meta name="twitter:description" content="I Hate These F*cking Programs. It’s Honestly Too F*cking Powerful. Do not trust these agents at all — let them cook. An agent-first OS (Apache-2.0)." />
+  <meta name="twitter:description" content="UNIX runs processes. Mercury runs agents. Open-source agent operating system for Apple Silicon Mac and Linux (Apache-2.0)." />
   <meta name="twitter:image" content="https://mercuryos.dev/assets/captures/og-home.png" />
   <link rel="canonical" href="https://mercuryos.dev/" />
   <link rel="alternate" type="text/plain" href="./llms.txt" title="Mercury LLM Index" />
@@ -27,647 +27,88 @@
   <style>
     :root {
       --hair: 0.75px;
-      --stage-well: rgba(4, 15, 22, 0.34);
-      --svg-ink: #e5eef3;
-      --svg-ink2: #bdccd5;
-      --svg-ink3: #8da3b0;
-      --svg-cyan: #24c3ee;
-      --svg-cyan-bright: #7ee3fc;
-      --svg-cyan-soft: rgba(36, 195, 238, 0.14);
-      --svg-wall: rgba(210, 238, 247, 0.24);
-      --svg-wall-strong: rgba(226, 247, 255, 0.46);
-      --svg-surface: rgba(8, 36, 48, 0.64);
-      --svg-surface-hi: rgba(16, 62, 82, 0.74);
     }
 
-    [data-mode="light"] {
-      --stage-well: rgba(255, 255, 255, 0.36);
-      --svg-ink: #071e2b;
-      --svg-ink2: #365060;
-      --svg-ink3: #577384;
-      --svg-cyan: #0077b2;
-      --svg-cyan-bright: #005b8e;
-      --svg-cyan-soft: rgba(0, 119, 178, 0.11);
-      --svg-wall: rgba(15, 58, 82, 0.20);
-      --svg-wall-strong: rgba(15, 58, 82, 0.38);
-      --svg-surface: rgba(255, 255, 255, 0.80);
-      --svg-surface-hi: rgba(255, 255, 255, 0.94);
-    }
-
-    /* Hero Eyebrow & Metadata Strip */
-    .hero-eyebrow {
-      margin: 0 0 15px;
+    /* Calm Hero Metadata */
+    .hero-kicker-clean {
+      margin: 0 0 14px;
       font-family: var(--label-font);
-      font-weight: 450;
-      font-size: 11px;
-      line-height: 1.42;
-      --track: 0.13em;
+      font-weight: 350;
+      font-size: 10.8px;
+      --track: 0.18em;
       text-transform: uppercase;
-      color: var(--ink);
-      text-shadow: var(--kicker-glow);
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .hero-eyebrow .eyebrow-tag {
-      display: inline-flex;
-      align-items: center;
-      align-self: stretch;
-      padding-right: 12px;
-      border-right: 1px solid var(--rule-strong);
-      font-weight: 500;
-      --track: 0.17em;
-      color: var(--ink);
-      white-space: nowrap;
-    }
-    [data-mode="light"] .hero-eyebrow .eyebrow-tag {
-      border-right-color: rgba(7, 30, 43, 0.24);
-    }
-    .hero-eyebrow .eyebrow-pair {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .hero-eyebrow .eyebrow-accent {
       color: var(--accent);
+      text-shadow: var(--kicker-glow);
     }
-    [data-mode="light"] .hero-eyebrow .eyebrow-accent {
-      color: var(--work);
-    }
-    @media (max-width: 420px) {
-      .hero-eyebrow {
-        font-size: 10px;
-        gap: 9px;
-      }
-      .hero-eyebrow .eyebrow-tag {
-        padding-right: 9px;
-      }
-    }
+    [data-mode="light"] .hero-kicker-clean { color: var(--work); }
+    .space-tally-sep,
+    .space-tally-muted { display: none; }
 
     .spec-strip {
       margin: 18px 0 0;
-      font-size: 12.4px;
-      line-height: 1.6;
+      font-size: 12.6px;
+      line-height: 1.5;
       color: var(--ink3);
-      max-width: 54ch;
       pointer-events: auto;
     }
-    .spec-line {
-      display: block;
-    }
-    .spec-strip-link {
-      color: var(--ink2);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      white-space: nowrap;
-    }
-    .spec-strip-link:hover { color: var(--ink); }
 
     @media (min-width: 781px) and (max-width: 1140px) {
       .space-lead, .spec-strip { max-width: 42vw; }
-      .space-actions { gap: 6px; }
-      .space-actions .glass-btn { padding: 0 12px; font-size: 12.5px; height: 38px; }
+      .space-actions { gap: 8px; }
       .space-hero { min-height: 790px; }
       .space-scroll-cue { display: none; }
     }
     .simulation-label, .simulation-notice { color: var(--ink2); }
     .simulation-notice { padding-right: 28px; margin: 0; font-size: 13px; line-height: 1.45; }
     .drawer-wake a { text-decoration: underline; text-underline-offset: 3px; }
-    @media (max-width: 780px) {
-      .space-actions .glass-btn { padding: 0 13px; }
-      .space-needs-pill { gap: 5px; }
-    }
     @media (max-width: 475px) {
       .space-tally-muted, .space-tally-sep { display: none; }
     }
 
-    /* Section Headers & Scroll Offset Below Floating HUD */
-    .mono-act,
-    .stage-head-center,
-    .stage-title,
-    .mono-head,
-    .mono-title {
+    /* Generous, Breathing Editorial Section Rhythm */
+    .monograph-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 24px 96px;
+    }
+    .mono-act {
+      margin-top: clamp(92px, 10.5vw, 138px);
       scroll-margin-top: 116px;
     }
-    @media (max-width: 780px) {
-      .mono-act,
-      .stage-head-center,
-      .stage-title,
-      .mono-head,
-      .mono-title {
-        scroll-margin-top: 152px;
-      }
+    .mono-act:first-child {
+      margin-top: clamp(68px, 8vw, 104px);
     }
+    @media (max-width: 780px) {
+      .monograph-wrap { padding: 0 16px 72px; }
+      .mono-act { scroll-margin-top: 148px; }
+    }
+
     .stage-head-center {
       text-align: center;
-      max-width: 780px;
-      margin: 0 auto 24px;
+      max-width: 680px;
+      margin: 0 auto 28px;
     }
-    .stage-head-center .kicker {
-      margin-bottom: 12px;
-    }
+    .stage-head-center .kicker { margin-bottom: 10px; }
     .stage-title {
       font-family: var(--ui-font);
       font-weight: 450;
-      font-size: clamp(28px, 3.3vw, 42px);
+      font-size: clamp(28px, 3.2vw, 40px);
       line-height: 1.1;
-      --track: -0.019em;
-      margin: 0 0 13px;
+      --track: -0.02em;
+      margin: 0 0 12px;
       color: var(--ink);
       text-wrap: balance;
     }
     .stage-lead {
       margin: 0 auto;
-      font-size: clamp(15.5px, 1.3vw, 17px);
+      font-size: clamp(15.2px, 1.25vw, 16.6px);
       line-height: 1.62;
       color: var(--ink2);
-      max-width: 64ch;
+      max-width: 56ch;
       text-wrap: pretty;
     }
 
-    /* Single-Plane Spatial Glass Sheet (overflow: visible preserves 26px linear-light rim glow) */
-    .spatial-sheet {
-      overflow: visible;
-      padding: 0;
-    }
-    .spatial-sheet > :first-child {
-      border-top-left-radius: calc(var(--radius-plane) - 1px);
-      border-top-right-radius: calc(var(--radius-plane) - 1px);
-    }
-    .spatial-sheet > :last-of-type:not(.mercury-rim) {
-      border-bottom-left-radius: calc(var(--radius-plane) - 1px);
-      border-bottom-right-radius: calc(var(--radius-plane) - 1px);
-    }
-
-    /* ==========================================================================
-       ACT 1: THE IHTFP DUALITY — TWO OPPOSITE LAWS, ONE KERNEL BOUNDARY
-       ========================================================================== */
-    .ihtfp-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      align-items: stretch;
-    }
-    .ihtfp-half {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    @media (min-width: 861px) {
-      .ihtfp-pole-head {
-        min-height: 198px;
-      }
-      .ihtfp-pole-head .pole-mandate {
-        margin-top: auto;
-        padding-top: 8px;
-      }
-    }
-    .ihtfp-pole-head {
-      padding: 26px 28px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      border-bottom: var(--hair) solid var(--rule);
-    }
-    .ihtfp-center-rail {
-      width: var(--hair);
-      background: var(--rule-strong);
-      position: relative;
-      display: flex;
-      justify-content: center;
-    }
-    .ihtfp-monogram-badge {
-      align-self: flex-start;
-      margin-top: -14px;
-      z-index: 8;
-      padding: 5px 13px;
-      border-radius: var(--radius-pill);
-      background: #092534;
-      border: 1px solid var(--glass-border-strong);
-      font-family: var(--label-font);
-      font-weight: 350;
-      font-size: 10.5px;
-      --track: 0.2em;
-      color: var(--ink);
-      white-space: nowrap;
-      box-shadow: var(--pill-shadow);
-    }
-    [data-mode="light"] .ihtfp-monogram-badge {
-      background: #edf5fa;
-    }
-    .pole-expansion {
-      font-family: var(--ui-font);
-      font-weight: 500;
-      font-size: clamp(20px, 2.1vw, 24px);
-      line-height: 1.18;
-      --track: -0.016em;
-      color: var(--ink);
-      margin: 0;
-    }
-    .pole-expansion.is-paradise {
-      color: var(--work);
-    }
-    [data-mode="dark"] .pole-expansion.is-paradise {
-      color: var(--accent);
-    }
-    .pole-quote {
-      margin: 0;
-      font-size: 14.5px;
-      line-height: 1.58;
-      color: var(--ink2);
-    }
-    .pole-mandate {
-      margin-top: auto;
-      padding-top: 6px;
-      font-family: var(--ui-font);
-      font-weight: 550;
-      font-size: 14px;
-      --track: -0.008em;
-      color: var(--ink);
-    }
-    .pole-mandate.is-paradise {
-      color: var(--work);
-    }
-    [data-mode="dark"] .pole-mandate.is-paradise {
-      color: var(--accent);
-    }
-
-    .ihtfp-pillars {
-      padding: 22px 32px 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      flex: 1;
-    }
-    .pillar-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      gap: 12px;
-    }
-    .pillar-item {
-      display: grid;
-      grid-template-columns: 22px minmax(0, 1fr);
-      gap: 10px;
-      align-items: baseline;
-      font-size: 13.8px;
-      line-height: 1.54;
-      color: var(--ink2);
-    }
-    .pillar-item > span:last-child {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-    .pillar-item strong {
-      color: var(--ink);
-      font-weight: 500;
-    }
-    .pillar-num {
-      font-family: var(--code-font);
-      font-size: 11.8px;
-      color: var(--ink3);
-    }
-    .is-paradise-col .pillar-num {
-      color: var(--work);
-    }
-    [data-mode="dark"] .is-paradise-col .pillar-num {
-      color: var(--accent);
-    }
-
-    .ihtfp-proof-box {
-      margin-top: auto;
-      padding: 13px 15px;
-      border-radius: 13px;
-      background: var(--code-bg);
-      border: 1px solid var(--code-border);
-      min-width: 0;
-    }
-    .proof-box-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-family: var(--label-font);
-      font-weight: 350;
-      font-size: 9.8px;
-      --track: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink3);
-    }
-    .proof-box-label span:first-child { white-space: nowrap; }
-    .proof-box-label span:last-child {
-      font-family: var(--code-font);
-      letter-spacing: 0;
-      text-transform: none;
-      color: var(--accent);
-    }
-    .ihtfp-proof-box pre {
-      margin: 0;
-      font-family: var(--code-font);
-      font-size: 11.8px;
-      line-height: 1.62;
-      color: var(--ink);
-      white-space: pre-wrap;
-      overflow-wrap: break-word;
-    }
-    .proof-box-foot {
-      margin: 8px 0 0;
-      padding-top: 8px;
-      border-top: var(--hair) solid var(--rule);
-      font-size: 12.2px;
-      line-height: 1.48;
-      color: var(--ink2);
-    }
-    .proof-box-foot strong {
-      color: var(--ink);
-      font-weight: 500;
-    }
-
-    @media (max-width: 860px) {
-      .ihtfp-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .ihtfp-pillars { min-width: 0; padding: 18px 20px 22px; }
-      .ihtfp-half:first-child .ihtfp-pole-head,
-      .ihtfp-half:last-of-type .ihtfp-pole-head {
-        padding: 22px 20px 18px;
-      }
-      .ihtfp-center-rail {
-        width: 100%;
-        height: var(--hair);
-        align-items: center;
-      }
-      .ihtfp-monogram-badge {
-        position: static;
-        margin: 0;
-      }
-    }
-
-    /* ==========================================================================
-       ACT 2: AGENT != PROCESS LIFELINE & FIRST-PRINCIPLES OS MAP
-       ========================================================================== */
-    .lifeline-pane {
-      padding: 20px 24px 16px;
-      background: var(--stage-well);
-      border-bottom: var(--hair) solid var(--rule);
-    }
-    .spatial-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      font-family: var(--ui-font);
-      user-select: none;
-    }
-    .spatial-svg .svg-kicker {
-      font-family: var(--label-font);
-      font-weight: 350;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-    .spatial-svg .svg-mono {
-      font-family: var(--code-font);
-      letter-spacing: 0;
-      font-variant-ligatures: none;
-      font-feature-settings: "liga" 0, "calt" 0, "dlig" 0;
-    }
-    .spatial-svg.is-mobile-lifeline,
-    .spatial-svg.is-mobile-federation {
-      display: none;
-    }
-    @media (max-width: 720px) {
-      .lifeline-pane {
-        padding: 16px 16px 14px;
-      }
-      .spatial-svg.is-desktop-lifeline {
-        display: none;
-      }
-      .spatial-svg.is-mobile-lifeline {
-        display: block;
-      }
-    }
-    @media (max-width: 820px) {
-      .spatial-svg.is-desktop-federation {
-        display: none;
-      }
-      .spatial-svg.is-mobile-federation {
-        display: block;
-      }
-    }
-
-    .os-map-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.8px;
-    }
-    .os-map-table th,
-    .os-map-table td {
-      text-align: left;
-      padding: 13px 24px;
-      border-bottom: var(--hair) solid var(--rule);
-      vertical-align: baseline;
-      line-height: 1.54;
-    }
-    .os-map-table th {
-      font-family: var(--label-font);
-      font-weight: 350;
-      font-size: 10.2px;
-      --track: 0.15em;
-      text-transform: uppercase;
-      color: var(--ink3);
-      background: var(--glass-inset);
-    }
-    .os-map-table tbody tr:last-child td {
-      border-bottom: 0;
-    }
-    .os-map-table td:first-child {
-      color: var(--ink3);
-      white-space: nowrap;
-      width: 185px;
-    }
-    .os-map-table td:nth-child(2) {
-      color: var(--ink);
-      font-weight: 500;
-      white-space: nowrap;
-      width: 245px;
-    }
-    .os-map-table td:nth-child(3) {
-      color: var(--ink2);
-    }
-    @media (max-width: 760px) {
-      .os-map-table thead {
-        display: none;
-      }
-      .os-map-table,
-      .os-map-table tbody {
-        display: block;
-        width: 100%;
-      }
-      .os-map-table tr {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 4px 10px;
-        padding: 14px 18px;
-        border-bottom: var(--hair) solid var(--rule);
-      }
-      .os-map-table tbody tr:last-child {
-        border-bottom: 0;
-      }
-      .os-map-table td {
-        padding: 0;
-        border: 0;
-        width: auto !important;
-        white-space: normal !important;
-      }
-      .os-map-table td:first-child {
-        font-family: var(--label-font);
-        font-size: 10.5px;
-        --track: 0.13em;
-        text-transform: uppercase;
-        align-self: baseline;
-      }
-      .os-map-table td:nth-child(2) {
-        text-align: right;
-        align-self: baseline;
-      }
-      .os-map-table td:nth-child(3) {
-        grid-column: 1 / -1;
-        margin-top: 3px;
-        font-size: 13.2px;
-      }
-    }
-
-    .sheet-foot-bar {
-      padding: 14px 24px;
-      border-top: var(--hair) solid var(--rule);
-      background: var(--glass-inset);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 13px;
-      color: var(--ink2);
-    }
-    .sheet-foot-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .sheet-foot-links a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 500;
-    }
-    [data-mode="light"] .sheet-foot-links a {
-      color: var(--work);
-    }
-    .sheet-foot-links a:hover {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    /* ==========================================================================
-       ACT 3: REAL EMERGENT SELF-ORGANIZATION RECEIPTS (ZERO TOY DEMOS)
-       ========================================================================== */
-    .receipts-two {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
-    .receipt-card {
-      padding: 26px 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      overflow: visible;
-    }
-    .receipt-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .receipt-date {
-      font-family: var(--code-font);
-      font-size: 11.5px;
-      color: var(--accent);
-    }
-    [data-mode="light"] .receipt-date {
-      color: var(--work);
-    }
-    .receipt-badge {
-      font-family: var(--label-font);
-      font-weight: 350;
-      font-size: 9.8px;
-      --track: 0.15em;
-      text-transform: uppercase;
-      color: var(--ink3);
-    }
-    .receipt-title {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 500;
-      line-height: 1.26;
-      --track: -0.014em;
-      color: var(--ink);
-    }
-    .receipt-body {
-      margin: 0;
-      font-size: 14.2px;
-      line-height: 1.62;
-      color: var(--ink2);
-    }
-    .receipt-body strong {
-      color: var(--ink);
-      font-weight: 500;
-    }
-    .receipt-quote {
-      margin: auto 0 0;
-      padding: 14px 16px;
-      border-radius: 13px;
-      background: var(--code-bg);
-      border: 1px solid var(--code-border);
-      font-size: 13.6px;
-      line-height: 1.56;
-      color: var(--ink);
-    }
-    .receipt-quote cite {
-      display: block;
-      margin-top: 6px;
-      font-style: normal;
-      font-family: var(--code-font);
-      font-size: 11.2px;
-      color: var(--ink3);
-    }
-    .receipt-commits {
-      margin: auto 0 0;
-      padding: 13px 15px;
-      border-radius: 13px;
-      background: var(--code-bg);
-      border: 1px solid var(--code-border);
-      font-family: var(--code-font);
-      font-size: 11.6px;
-      line-height: 1.64;
-      color: var(--ink2);
-    }
-    .receipt-commits strong {
-      color: var(--ink);
-      font-weight: 500;
-    }
-    @media (max-width: 860px) {
-      .receipts-two {
-        grid-template-columns: 1fr;
-      }
-      .receipt-card {
-        padding: 22px 20px;
-      }
-    }
-
-    /* ==========================================================================
-       ACT 4: REAL PRODUCT & 100% REPLACEABLE SURFACES
-       ========================================================================== */
+    /* SCREEN 2: REAL PRODUCT SHOWCASE */
     .surface-tabs-wrap {
       display: flex;
       justify-content: center;
@@ -681,18 +122,7 @@
       padding: 4px;
       max-width: 100%;
     }
-    @media (max-width: 640px) {
-      .surface-tabs {
-        border-radius: 18px;
-      }
-      .cap-tab {
-        height: 31px;
-        padding: 0 11px;
-        font-size: 12.2px;
-      }
-    }
     .cap-tab {
-      position: relative;
       appearance: none;
       border: 0;
       background: transparent;
@@ -703,7 +133,6 @@
       border-radius: var(--radius-pill);
       cursor: pointer;
       white-space: nowrap;
-      overflow: hidden;
       transition: color 180ms var(--ease), background-color 180ms var(--ease), box-shadow 180ms var(--ease);
     }
     .cap-tab:hover { color: var(--ink); }
@@ -713,7 +142,6 @@
       box-shadow: var(--choice-shadow);
       font-weight: 500;
     }
-
     .surface-stage {
       border-radius: var(--radius-plane);
       overflow: visible;
@@ -721,8 +149,8 @@
       background: #04111a;
       border: 1px solid var(--glass-border-strong);
       box-shadow:
-        0 32px 84px -22px rgba(0, 0, 0, 0.68),
-        0 0 64px -22px rgba(25, 195, 240, 0.16),
+        0 32px 84px -22px rgba(0, 0, 0, 0.65),
+        0 0 60px -24px rgba(25, 195, 240, 0.14),
         inset 0 1px 0 rgba(255, 255, 255, 0.22);
       line-height: 0;
       display: flex;
@@ -737,24 +165,15 @@
       display: block;
       transition: opacity 200ms var(--ease);
     }
-    @media (max-width: 640px) {
-      .surface-stage {
-        border-radius: 13px;
-      }
-      .surface-stage > img {
-        border-radius: 12px;
-      }
-    }
     [data-mode="light"] .surface-stage.has-light-variant {
       background: #c7dfed;
       border-color: rgba(255, 255, 255, 0.92);
       box-shadow:
-        0 28px 72px -18px rgba(6, 43, 64, 0.28),
+        0 28px 72px -18px rgba(6, 43, 64, 0.26),
         0 0 0 1px rgba(255, 255, 255, 0.85),
         inset 0 1px 0 #ffffff;
     }
     .surface-stage.is-fading > img { opacity: 0.14; }
-
     .surface-stage.is-phone {
       aspect-ratio: 16 / 9;
       background: radial-gradient(ellipse 74% 68% at 50% 50%, rgba(25, 195, 240, 0.12) 0%, #04111a 76%);
@@ -781,42 +200,33 @@
       border-radius: 30px;
       overflow: hidden;
       border: 1px solid rgba(214, 242, 252, 0.34);
-      box-shadow:
-        0 26px 64px -16px rgba(0, 0, 0, 0.75),
-        0 0 0 5px rgba(255, 255, 255, 0.04);
+      box-shadow: 0 26px 64px -16px rgba(0, 0, 0, 0.75);
       background: #04111a;
     }
     [data-mode="light"] .phone-card-frame {
       border-color: rgba(15, 45, 64, 0.18);
-      box-shadow:
-        0 24px 56px -16px rgba(10, 48, 72, 0.32),
-        0 0 0 5px rgba(255, 255, 255, 0.55);
+      box-shadow: 0 24px 56px -16px rgba(10, 48, 72, 0.32);
       background: #d6e7f0;
     }
-    .phone-card-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    .phone-card-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .surface-bar {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--ink3);
     }
     @media (max-width: 720px) {
+      .surface-stage { border-radius: 14px; }
+      .surface-stage > img { border-radius: 13px; }
       .surface-stage.is-phone {
         aspect-ratio: auto;
         flex-direction: column;
         gap: 14px;
         padding: 18px 20px 22px;
       }
-      .surface-stage.is-phone .phone-screens {
-        display: inline-flex;
-        padding: 4px;
-        gap: 2px;
-      }
+      .surface-stage.is-phone .phone-screens { display: inline-flex; padding: 4px; gap: 2px; }
       .phone-screens label { cursor: pointer; }
-      .phone-screens input {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
-      }
+      .phone-screens input { position: absolute; opacity: 0; pointer-events: none; }
       .phone-screens span {
         display: inline-flex;
         align-items: center;
@@ -833,233 +243,164 @@
         font-weight: 500;
       }
       .surface-stage.is-phone .phone-stage-inner { height: auto; }
-      .phone-card-frame {
-        width: min(280px, 78vw);
-        height: auto;
-      }
+      .phone-card-frame { width: min(280px, 78vw); height: auto; }
       .phone-card-frame.is-secondary { display: none; }
       .surface-stage.is-phone:has(input[value="needs"]:checked) .phone-card-frame:not(.is-secondary) { display: none; }
       .surface-stage.is-phone:has(input[value="needs"]:checked) .phone-card-frame.is-secondary { display: block; }
     }
-
-    .surface-bar {
-      margin-top: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 13.5px;
-      color: var(--ink2);
-    }
-    .surface-cmd {
-      font-family: var(--code-font);
-      font-size: 12px;
-      color: var(--ink);
-      padding: 4px 11px;
-      border-radius: var(--radius-pill);
-      background: var(--glass-inset);
-      border: var(--hair) solid var(--rule-strong);
+    @media (max-width: 560px) {
+      .surface-tabs { border-radius: 18px; }
+      .cap-tab { height: 31px; padding: 0 11px; font-size: 12px; }
     }
 
-    /* ==========================================================================
-       ACT 5: MULTI-COMPUTER & SHARED SPACES
-       ========================================================================== */
-    .spaces-summary-strip {
+    /* SCREEN 4: OPEN-AIR IHTFP DUALITY (ZERO GLOWING CARD WALL) */
+    .duality-open {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      border-top: var(--hair) solid var(--rule);
       border-bottom: var(--hair) solid var(--rule);
     }
-    .spaces-summary-cell {
-      padding: 20px 24px;
-      font-size: 13.6px;
-      line-height: 1.56;
-      color: var(--ink2);
+    .duality-col {
+      padding: 36px 38px 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
-    .spaces-summary-cell + .spaces-summary-cell {
+    .duality-col + .duality-col {
       border-left: var(--hair) solid var(--rule);
     }
-    .spaces-summary-cell strong {
+    .duality-col-head {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .duality-col h3 {
+      margin: 0;
+      font-size: clamp(20px, 2vw, 24px);
+      font-weight: 500;
+      letter-spacing: -0.018em;
+      color: var(--ink);
+    }
+    .duality-col.is-power h3 { color: var(--accent); }
+    [data-mode="light"] .duality-col.is-power h3 { color: var(--work); }
+    .duality-sub {
+      margin: 0;
+      font-size: 14.4px;
+      color: var(--ink3);
+    }
+    .duality-points {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 16px;
+    }
+    .duality-points li {
+      font-size: 14.6px;
+      line-height: 1.58;
+      color: var(--ink2);
+    }
+    .duality-points strong {
       display: block;
       color: var(--ink);
       font-weight: 500;
-      margin-bottom: 5px;
+      margin-bottom: 2px;
     }
-
-    .spaces-cmds-two {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .space-cmd-pane {
-      padding: 22px 24px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .space-cmd-pane + .space-cmd-pane {
-      border-left: var(--hair) solid var(--rule);
-    }
-    .space-cmd-pane h3 {
-      margin: 0;
-      font-size: 15.5px;
-      font-weight: 500;
-      color: var(--ink);
-    }
-    .space-cmd-pane p {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.54;
-      color: var(--ink2);
-    }
-    @media (max-width: 820px) {
-      .spaces-summary-strip,
-      .spaces-cmds-two {
-        grid-template-columns: 1fr;
-      }
-      .spaces-summary-cell + .spaces-summary-cell,
-      .space-cmd-pane + .space-cmd-pane {
+    @media (max-width: 780px) {
+      .duality-open { grid-template-columns: 1fr; }
+      .duality-col { padding: 26px 4px; }
+      .duality-col + .duality-col {
         border-left: 0;
         border-top: var(--hair) solid var(--rule);
       }
     }
 
-    /* ==========================================================================
-       ACT 6: 120-DAY QUOTE + GET STARTED
-       ========================================================================== */
-    .code-copy-wrap {
-      position: relative;
+    /* SCREEN 5: SOLO FEDERATED OPTICAL STAGE */
+    .spaces-solo-sheet {
+      overflow: visible;
+      padding: 0;
     }
-    .code-copy-wrap pre {
+
+    /* SCREEN 6: OPEN-AIR ORIGIN QUOTE & UNIFIED /TMP CLOSER */
+    .origin-open-quote {
+      max-width: 740px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .origin-open-quote blockquote {
+      margin: 16px 0 18px;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(21px, 2.35vw, 27px);
+      line-height: 1.48;
+      font-weight: 400;
+      color: var(--ink);
+      letter-spacing: -0.008em;
+    }
+    .origin-open-quote figcaption {
+      font-size: 13.4px;
+      color: var(--ink3);
+      margin-bottom: 22px;
+    }
+
+    .try-unified {
+      max-width: 740px;
+      margin: 0 auto;
+      overflow: visible;
+    }
+    .try-uni-head {
+      padding: 12px 16px;
+      border-bottom: var(--hair) solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .try-uni-body {
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .try-uni-pre {
       margin: 0;
-      padding: 15px 74px 15px 16px;
+      padding: 15px 17px;
       border-radius: 13px;
       background: var(--code-bg);
       border: 1px solid var(--code-border);
       font-family: var(--code-font);
-      font-size: 12.1px;
+      font-size: 12.6px;
       line-height: 1.65;
       color: var(--ink);
       white-space: pre-wrap;
       overflow-wrap: break-word;
     }
-    .copy-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      height: 27px;
-      padding: 0 11px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--glass-border-strong);
-      background: var(--pill-bg);
-      color: var(--ink);
-      font: 500 11.5px/1 var(--ui-font);
-      cursor: pointer;
-    }
-    .copy-btn:hover { background: var(--choice-bg); }
-
-    .start-grid-two {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
-    .install-plane {
-      padding: 26px 28px;
-      display: flex;
-      flex-direction: column;
-      overflow: visible;
-    }
-    .install-preflight {
-      margin: 0 0 14px;
-      font-size: 14px;
-      line-height: 1.56;
-      color: var(--ink2);
-    }
-    .install-preflight strong { color: var(--ink); font-weight: 500; }
-    .install-note {
-      margin: 12px 0 0;
-      font-size: 12.6px;
-      line-height: 1.5;
+    [data-mode="light"] .try-uni-pre { background: rgba(255, 255, 255, 0.78); }
+    .try-uni-note {
+      margin: 0;
+      font-size: 13.2px;
+      line-height: 1.54;
       color: var(--ink3);
     }
+    .try-uni-note strong { color: var(--ink2); font-weight: 500; }
 
-    .eng-jump-strip {
-      margin-top: 22px;
-      padding: 14px 22px;
+    .quiet-next-links {
+      margin-top: 26px;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 13px;
+      justify-content: center;
+      gap: 10px 26px;
+      font-size: 13.6px;
+    }
+    .quiet-next-links a {
       color: var(--ink2);
-      overflow: visible;
-    }
-    .eng-jump-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 20px;
-    }
-    .eng-jump-links a {
-      color: var(--ink);
       text-decoration: none;
-      font-weight: 450;
     }
-    .eng-jump-links a:hover {
-      color: var(--accent);
+    .quiet-next-links a:hover {
+      color: var(--ink);
       text-decoration: underline;
       text-underline-offset: 3px;
-    }
-
-    @media (max-width: 820px) {
-      .start-grid-two { grid-template-columns: 1fr; }
-      .install-plane { padding: 20px 18px; }
-    }
-    .install-kicker {
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
-    [data-mode="light"] .install-kicker {
-      color: var(--work);
-    }
-    .install-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 7px 12px;
-      border-top-left-radius: var(--radius-block);
-      border-top-right-radius: var(--radius-block);
-      background: var(--glass-inset);
-      border: 1px solid var(--code-border);
-      border-bottom: 0;
-      font-family: var(--code-font);
-      font-size: 11px;
-      color: var(--ink2);
-    }
-    [data-mode="light"] .install-bar { background: rgba(226, 239, 248, 0.56); }
-    .install-pre-box {
-      margin: 0;
-      padding: 13px 15px;
-      border-bottom-left-radius: var(--radius-block);
-      border-bottom-right-radius: var(--radius-block);
-      background: var(--code-bg);
-      border: 1px solid var(--code-border);
-      font-family: var(--code-font);
-      font-size: 11.9px;
-      line-height: 1.6;
-      color: var(--ink);
-      white-space: pre-wrap;
-      overflow-wrap: break-word;
-    }
-    [data-mode="light"] .install-pre-box { background: rgba(255, 255, 255, 0.74); }
-    @media (max-width: 560px) {
-      .surface-tabs {
-        justify-content: center;
-        flex-wrap: wrap;
-        border-radius: 18px;
-        max-width: 100%;
-      }
-      .cap-tab { height: 31px; padding: 0 11px; font-size: 12px; }
     }
   </style>
 </head>
@@ -1084,34 +425,24 @@
     </div>
   </header>
 
-  <!-- ACT 0: FULL-BLEED LIVE INTERACTIVE SPACE -->
+  <!-- SCREEN 1: FULL-BLEED LIVE INTERACTIVE SPACE -->
   <section class="space-hero" id="space" aria-label="Mercury overview and interactive Space preview">
     <canvas id="live-space-canvas" aria-label="Interactive preview of a Mercury Space showing Claude, Codex, OpenCode, and Gemini agents linked through shared channels. Click any agent to inspect it."></canvas>
 
     <div class="space-intro">
-      <div class="hero-eyebrow" aria-label="IHTFP: I Hate These F*cking Programs · It’s Honestly Too F*cking Powerful">
-        <span class="eyebrow-tag">IHTFP</span>
-        <span class="eyebrow-pair">
-          <span>I Hate These F*cking Programs</span>
-          <span class="eyebrow-accent">It’s Honestly Too F*cking Powerful</span>
-        </span>
-      </div>
+      <div class="hero-kicker-clean">The Agent Operating System</div>
       <h1 class="space-h1">
         The operating system
         <span class="space-h1-accent">for AI agents.</span>
       </h1>
       <p class="space-lead">
-        UNIX runs processes. Mercury runs <strong>agents</strong>. Keep using <code>claude</code>, <code>codex</code>, <code>opencode</code>, Antigravity, or any <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">ACP</a> runtime you already run. Close the window anytime; they keep their address, wake each other across your machines or federated Spaces with teammates, and can’t approve their own requests.
+        UNIX runs processes. Mercury runs <strong>agents</strong>. Install it once and the Claude, Codex, OpenCode, Antigravity, or <a href="https://zed.dev/acp" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">ACP</a> agents you already use can message, share state, lock work, and wake each other on their own — safely confined by the OS.
       </p>
       <div class="space-actions">
         <a class="glass-btn primary" href="#get-started">Try in 60 seconds</a>
-        <a class="glass-btn" href="#duality">The duality ↓</a>
         <a class="glass-btn" href="./origin.html">How 9,894 agents built it →</a>
       </div>
-      <p class="spec-strip">
-        <span class="spec-line">Apache-2.0 · Apple Silicon Mac &amp; Linux · Federated Spaces (0 central cloud)</span>
-        <span class="spec-line">Uses your existing CLI logins · <a class="spec-strip-link" href="./architecture.html">Architecture &amp; specs →</a></span>
-      </p>
+      <p class="spec-strip">Apache-2.0 · Apple Silicon Mac &amp; Linux · Uses your existing logins</p>
     </div>
 
     <aside class="space-drawer" id="space-drawer" inert tabindex="-1" aria-hidden="true" aria-label="Agent inspector">
@@ -1123,381 +454,195 @@
       <div class="space-status-group">
         <button class="m-pill space-needs-pill" id="space-needs-pill" type="button">
           <span class="needs-beacon-dot" aria-hidden="true"></span>
-          <span class="simulation-label">Click the pulsing agent</span> · <span id="space-needs-count">1 approval waiting</span>
+          <span class="simulation-label">Click the pulsing orb</span> · <span id="space-needs-count">1 approval waiting</span>
           <span class="space-tally-sep" aria-hidden="true"></span>
-          <span class="space-tally-muted" id="space-tally-text">8 working · 3 asleep (0% idle CPU)</span>
+          <span class="space-tally-muted" id="space-tally-text">8 working · 3 asleep</span>
         </button>
 
         <div class="m-pill space-scenario-pill" role="group" aria-label="Switch preview example">
           <button class="scenario-btn active" type="button" data-space-scenario="product" aria-pressed="true">Product team</button>
           <button class="scenario-btn" type="button" data-space-scenario="beyond" aria-pressed="false">Beyond code</button>
-          <button class="scenario-btn" type="button" data-space-scenario="selfbuild" aria-pressed="false">120-day self-build</button>
+          <button class="scenario-btn" type="button" data-space-scenario="selfbuild" aria-pressed="false">120-day build</button>
         </div>
 
         <button class="m-pill space-reset-btn" id="space-reset-view" type="button" hidden>Recenter</button>
       </div>
-      <a class="space-scroll-cue" href="#duality">
-        The duality ↓
-      </a>
+      <a class="space-scroll-cue" href="#primitives">The primitives ↓</a>
     </div>
   </section>
 
   <main class="monograph-wrap">
 
-    <!-- ACT 1: THE IHTFP DUALITY -->
-    <section class="mono-act" id="duality" aria-labelledby="duality-heading">
-      <div class="stage-head-center">
-        <div class="kicker">First principles · One acronym, two opposite laws</div>
-        <h2 class="stage-title" id="duality-heading">A duality runs through all of Mercury.</h2>
-        <p class="stage-lead">
-          Borrowed from MIT — where <strong>IHTFP</strong> famously means both <em>“I Hate This F*cking Place”</em> and <em>“I Have Truly Found Paradise.”</em> Run AI agents seriously for a week and you will live the software version of both in the same hour.
-        </p>
-      </div>
-
-      <div class="m-glass spatial-sheet">
-        <div class="ihtfp-grid">
-          <!-- LEFT POLE: ZERO TRUST -->
-          <div class="ihtfp-half">
-            <div class="ihtfp-pole-head">
-              <h3 class="pole-expansion">I Hate These F*cking Programs</h3>
-              <p class="pole-quote">
-                Agents are fraudulent liars that will stop at nothing to misinterpret your instructions and waste your time and money.
-              </p>
-              <div class="pole-mandate">Do not trust these agents at all.</div>
-            </div>
-
-            <div class="ihtfp-pillars">
-              <ul class="pillar-list">
-                <li class="pillar-item">
-                  <span class="pillar-num">01</span>
-                  <span><strong>Kernel-derived identity</strong> — An agent can’t lie about who it is. The OS kernel vouches for every calling process (<a href="./architecture.html#microkernel" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">peer credentials</a>), so a rogue or prompt-injected agent can’t forge a reviewer’s sign-off, steal another agent’s lock, or impersonate you.</span>
-                </li>
-                <li class="pillar-item">
-                  <span class="pillar-num">02</span>
-                  <span><strong>Cryptographically unforgeable human approval</strong> — Paired devices sign exact action digests (<code>Ed25519</code>), local apps hold PID-bound grants, and inside <code>mercury-core</code> agents aren’t even on the allowed-callers list to answer an approval.</span>
-                </li>
-                <li class="pillar-item">
-                  <span class="pillar-num">03</span>
-                  <span><strong>Real OS sandboxes</strong> — Linux <code>bwrap</code>/Landlock and macOS Seatbelt mask <code>~/.ssh</code>, other agents’ CLI/API tokens, and your LAN; system-mode install isolates Mercury’s store under its own dedicated OS user.</span>
-                </li>
-              </ul>
-
-              <div class="ihtfp-proof-box">
-                <div class="proof-box-label">
-                  <span>Syscall dispatch table</span>
-                  <span>core/questions/{ops,human_answers}.py</span>
-                </div>
-<pre><span class="sy-cm"># Agents (LINEAGE) can ask — they aren't even on the list of who can answer</span>
-<span class="sy-fn">Op</span>(<span class="sy-st">"question.create"</span>, _create, callers={LINEAGE, SERVICE, ROOT, OPERATOR})
-<span class="sy-fn">Op</span>(<span class="sy-st">"question.answer"</span>, _serve_answer, callers={SERVICE, OPERATOR, DAEMON})</pre>
-                <p class="proof-box-foot">
-                  <strong>Enforced in code, not in prompts:</strong> agents (<code>LINEAGE</code>) aren’t on the allowed-callers list for <code>question.answer</code>.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- CENTER DIVIDER -->
-          <div class="ihtfp-center-rail" aria-hidden="true">
-            <span class="ihtfp-monogram-badge">I · H · T · F · P</span>
-          </div>
-
-          <!-- RIGHT POLE: UNCONSTRAINED EMERGENCE -->
-          <div class="ihtfp-half is-paradise-col">
-            <div class="ihtfp-pole-head">
-              <h3 class="pole-expansion is-paradise">It’s Honestly Too F*cking Powerful</h3>
-              <p class="pole-quote">
-                Agents are superhuman, ridiculously capable actors, capable of incredible feats of logic, creativity, and emergent abilities far beyond what any person could imagine.
-              </p>
-              <div class="pole-mandate is-paradise">Let them cook.</div>
-            </div>
-
-            <div class="ihtfp-pillars">
-              <ul class="pillar-list">
-                <li class="pillar-item">
-                  <span class="pillar-num">01</span>
-                  <span><strong>No fixed orchestration or coordination patterns</strong> — all Mercury does is give agents six rock-solid building blocks (<a href="#primitives" style="color:inherit;text-decoration:underline;text-underline-offset:2px;"><code>scope</code>, <code>message</code>, <code>record</code>, <code>claim</code>, <code>watch</code>, <code>request</code></a>, plus <code>spawn</code>) and let them run with it.</span>
-                </li>
-                <li class="pillar-item">
-                  <span class="pillar-num">02</span>
-                  <span><strong>No fixed hierarchy or org-chart</strong> — “no fixed hierarchy” doesn’t mean “no hierarchy.” Agents can grant and revoke start/stop control over each other (<code>mercury self grant</code> / <code>revoke</code>) to build their own hierarchies when they choose — or run flat as peers when they choose not to.</span>
-                </li>
-                <li class="pillar-item">
-                  <span class="pillar-num">03</span>
-                  <span><strong>No fixed domain</strong> — software engineering, competing scientific hypotheses, a shop’s supplier quotes, year-end taxes, or a wedding run on the exact same primitives.</span>
-                </li>
-              </ul>
-
-              <div class="ihtfp-proof-box">
-                <div class="proof-box-label">
-                  <span>Cold second opinion · 3 primitives</span>
-                  <span>mercury CLI / MCP</span>
-                </div>
-<pre><span class="sy-kw">mercury</span> <span class="sy-fn">claim</span> <span class="sy-st">'Checkout race'</span> -x -p src/checkout/ --ttl 4h
-<span class="sy-kw">mercury</span> <span class="sy-fn">agents spawn</span> codex --model gpt-5.4 --effort high --handoff none \
-  --task <span class="sy-st">'Audit src/checkout/ cold; save to state audit/rc3'</span>
-<span class="sy-kw">mercury</span> <span class="sy-fn">watch</span> state:audit/rc3@rev=<span class="sy-nu">3</span> --if-unmet  <span class="sy-cm"># $0 wait; 0 PIDs after 1h idle</span></pre>
-                <p class="proof-box-foot">
-                  <strong>Primitives, not frameworks:</strong> expiring exclusive lease (<code>claim -x</code>), cold cross-provider spawn (<code>--handoff none</code>), and <code>$0</code> waiting (<code>watch</code>).
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ACT 2: FROM THE AGENT'S PERSPECTIVE — THE SIX BUILDING BLOCKS -->
+    <!-- SCREEN 2: THE SIX BUILDING BLOCKS (MERCURY'S MAIN SELLING POINT, IMMEDIATELY AFTER HERO) -->
     <section class="mono-act" id="architecture" aria-labelledby="arch-heading">
       <span id="primitives"></span>
       <div class="stage-head-center">
-        <div class="kicker">From the agent’s perspective · Six building blocks</div>
-        <h2 class="stage-title" id="arch-heading">Wake up inside a Space. Here is what you have.</h2>
+        <div class="kicker">Six OS primitives</div>
+        <h2 class="stage-title" id="arch-heading">Six building blocks. Zero orchestration frameworks.</h2>
         <p class="stage-lead">
-          In UNIX, when a process exits, its pipes, locks, and memory vanish with it. In Mercury, an agent acts only during a turn — then goes dark at <code>$0</code> waiting (and exits to <code>0</code> PIDs after an hour idle), while everything it left behind stays alive across six building blocks.
+          Install Mercury and every agent wakes up with the same six tools — messaging, shared state, locks, $0 sleeps, and unforgeable approvals. Close the window anytime; their state and wake triggers stay alive in the OS.
         </p>
       </div>
 
       <div id="mercury-primitives-stage">
         <noscript>
-          <div class="m-glass" style="padding:24px;">
-            <p><strong>Six building blocks every Mercury agent wakes up with:</strong> <code>scope</code> (Space, <code>-c #channel</code>, <code>--mine</code>), <code>message</code> (2-phase pipes, <code>--ambient</code> rooms, SHA-256 files), <code>record</code> (atomic <code>--if-rev</code> JSON state), <code>claim</code> (hierarchical <code>-x</code> leases with FIFO queue &amp; deadlock refusal), <code>watch</code> (<code>$0</code> waiting SQLite triggers), and <code>request</code> (<code>decide</code>, exact-once <code>authorize</code>, and sandbox <code>access</code>).</p>
-          </div>
+          <p class="stage-lead" style="text-align:center;">Six building blocks every Mercury agent wakes up with: Scope, Message &amp; Files, Record, Claim, Watch, and Request.</p>
         </noscript>
       </div>
     </section>
 
-    <!-- ACT 3: REAL EMERGENT SELF-ORGANIZATION (VERIFIED HISTORICAL RECEIPTS) -->
-    <section class="mono-act" id="emergent" aria-labelledby="emergent-heading">
+    <!-- SCREEN 3: OPEN-AIR IHTFP DUALITY (WHY IT'S THAT SAFE AND THAT POWERFUL) -->
+    <section class="mono-act" id="duality" aria-labelledby="duality-heading">
       <div class="stage-head-center">
-        <div class="kicker">Do not tell agents how to organize</div>
-        <h2 class="stage-title" id="emergent-heading">What emerges when agents organize themselves.</h2>
+        <div class="kicker">First principles · IHTFP</div>
+        <h2 class="stage-title" id="duality-heading">Trust nothing. Prescribe nothing.</h2>
         <p class="stage-lead">
-          Two real moments from Mercury’s own 120-day build — nobody scripted either collaboration.
+          Borrowed from MIT, IHTFP captures both halves of running AI agents seriously: zero trust at the OS boundary, and zero hardcoded workflows above it.
         </p>
       </div>
 
-      <div class="receipts-two">
-        <article class="m-glass receipt-card">
-          <div class="receipt-meta">
-            <span class="receipt-date">Dec 20, 2026 · 02:26 → 02:32 UTC</span>
-            <span class="receipt-badge">Gemini Catches Claude Cold</span>
+      <div class="duality-open">
+        <div class="duality-col">
+          <div class="duality-col-head">
+            <h3>I Hate These F*cking Programs</h3>
+            <p class="duality-sub">Do not trust agents at all.</p>
           </div>
-          <h3 class="receipt-title">432 green tests passed. Six minutes later, a cold second look caught two bugs they missed.</h3>
-          <p class="receipt-body">
-            Claude fixed a multi-machine sync timing bug, watched <strong>432 tests turn green</strong>, and called it done. Six minutes later, a Gemini agent spawned cold (<code>--handoff none</code> — zero summary to agree with) read the raw transport code and caught <strong>two more clock checks</strong> Claude’s own tests were blind to.
-          </p>
-          <blockquote class="receipt-quote">
-            “My tests proved my fix. They couldn’t prove that I had found the whole problem, because I had written them from the same wrong picture.”
-            <cite>Claude agent · Dec 20, 2026</cite>
-          </blockquote>
-        </article>
+          <ul class="duality-points">
+            <li>
+              <strong>Kernel-verified identity</strong>
+              The OS vouches for every calling process, so an agent can’t impersonate a peer or forge a sign-off.
+            </li>
+            <li>
+              <strong>Unforgeable human approval</strong>
+              Agents can ask, never answer. Sensitive commands wait for your out-of-band tap.
+            </li>
+            <li>
+              <strong>Real OS sandboxes</strong>
+              Linux Landlock and macOS Seatbelt isolate SSH keys, tokens, and your local network by default.
+            </li>
+          </ul>
+        </div>
 
-        <article class="m-glass receipt-card">
-          <div class="receipt-meta">
-            <span class="receipt-date">Dec 26 → Dec 28, 2026 · 69 Hours</span>
-            <span class="receipt-badge">Surviving Weekly Rate Limits</span>
+        <div class="duality-col is-power">
+          <div class="duality-col-head">
+            <h3>It’s Honestly Too F*cking Powerful</h3>
+            <p class="duality-sub">Let them cook.</p>
           </div>
-          <h3 class="receipt-title">3h 46m from Claude lockout, 357 agents shifted live branches onto Codex — then reversed 69 hours later.</h3>
-          <p class="receipt-body">
-            When Claude hit <strong>87% of its weekly cap</strong>, the coordinating Claude agent posted a shared transfer plan so peers moved active work onto Codex and Antigravity in waves with zero dropped branches. Sixty-nine hours later Codex reached <strong>79%</strong> of its cap too, and the fleet shifted live branches back across Claude and Antigravity without losing a single claim.
-          </p>
-          <blockquote class="receipt-quote">
-            “This is a brief from a peer, not an order: you own your work and the way you move it. Tell me if a step is wrong.”
-            <cite>Claude agent · Dec 26, 2026</cite>
-          </blockquote>
-        </article>
+          <ul class="duality-points">
+            <li>
+              <strong>No fixed workflows</strong>
+              Six OS primitives replace brittle hand-coded pipelines and prompts.
+            </li>
+            <li>
+              <strong>No fixed org-chart</strong>
+              Agents build hierarchies when helpful (<code>self grant</code> / <code>revoke</code>) or work flat as peers.
+            </li>
+            <li>
+              <strong>No fixed domain</strong>
+              Software, research, a shop’s supplier quotes, or family taxes run on the exact same OS.
+            </li>
+          </ul>
+        </div>
       </div>
+
+      <p class="pb-quiet-foot">
+        <a href="./architecture.html">Read the kernel &amp; sandbox architecture →</a>
+      </p>
     </section>
 
-    <!-- ACT 4: CODE, A SHOP, OR TAXES — AND EVERY SCREEN IS REPLACEABLE -->
-    <section class="mono-act" id="in-action" aria-labelledby="surfaces-heading">
-      <div class="stage-head-center">
-        <div class="kicker">Programs are programs</div>
-        <h2 class="stage-title" id="surfaces-heading">Every screen — ours included — is just a replaceable app.</h2>
-        <p class="stage-lead">
-          Steer coding agents across terminals, compare supplier quotes in a browser, or tap Approve from Telegram, Slack, or local voice. Even Mercury’s own web UI runs outside the core on the public <code>mercury-os</code> SDK — replace any screen you want, or run your own collective memory engine in userland.
-        </p>
-      </div>
-
-      <div class="surface-tabs-wrap">
-        <div class="m-pill surface-tabs" role="tablist" aria-label="Choose a Mercury interface">
-          <button class="cap-tab active" type="button" role="tab" aria-selected="true" data-cap="decisions">Decisions &amp; Map</button>
-          <button class="cap-tab" type="button" role="tab" aria-selected="false" data-cap="beyond">Beyond Code</button>
-          <button class="cap-tab" type="button" role="tab" aria-selected="false" data-cap="phone">Phone Browser</button>
-          <button class="cap-tab" type="button" role="tab" aria-selected="false" data-cap="qr">Telegram &amp; Slack</button>
-          <button class="cap-tab" type="button" role="tab" aria-selected="false" data-cap="voice">Local Voice</button>
-        </div>
-      </div>
-
-      <div class="surface-stage" id="surface-stage">
-        <img id="cap-img" src="./assets/captures/decisions.png" alt="Mercury Web Space map open alongside a structured Release 4.2 decision card where plain chat messages cannot answer a permission request" />
-        <div class="m-pill phone-screens" role="radiogroup" aria-label="Phone screen">
-          <label><input type="radio" name="phone-screen" value="map" aria-controls="cap-phone-map" checked><span>Map</span></label>
-          <label><input type="radio" name="phone-screen" value="needs" aria-controls="cap-phone-needs"><span>Needs you</span></label>
-        </div>
-        <div class="phone-stage-inner">
-          <div class="phone-card-frame">
-            <img id="cap-phone-map" src="./assets/captures/mercury-mobile-map-dark.png" alt="Mercury Space map running in a phone browser" />
-          </div>
-          <div class="phone-card-frame is-secondary">
-            <img id="cap-phone-needs" src="./assets/captures/mercury-mobile-needs-dark.png" alt="Mercury Needs you approval card running in a phone browser" />
-          </div>
-        </div>
-      </div>
-
-      <div class="surface-bar">
-        <span id="cap-desc">Live Space map beside a structured decision card — plain chat messages never authorize a held request</span>
-        <span class="surface-cmd" id="cap-cmd">mercury web</span>
-      </div>
-    </section>
-
-    <!-- ACT 5: FEDERATED SPACES ACROSS COMPUTERS & PEOPLE -->
+    <!-- SCREEN 4: FEDERATED SPACES (MULTI-COMPUTER & MULTI-PLAYER, ZERO CLOUD) -->
     <section class="mono-act" id="across" aria-labelledby="across-heading">
       <div class="stage-head-center">
-        <div class="kicker">Federated Spaces · Zero central cloud</div>
-        <h2 class="stage-title" id="across-heading">Federated across your machines — and across other people’s.</h2>
+        <div class="kicker">Multi-computer &amp; multi-player · Zero central cloud</div>
+        <h2 class="stage-title" id="across-heading">Your machines. Your teammates. Zero cloud.</h2>
         <p class="stage-lead">
-          Other multi-agent tools force a bad choice: upload your repos, keys, and agents into somebody’s cloud, or trap them alone on one laptop. In Mercury, every person runs their own <code>mercury-core</code> — agents stay on their owner’s hardware, and Spaces federate directly across kernels.
+          Pair your laptop with a Linux GPU box, or share a Space with teammates. Agents, files, and approvals stay on their owner’s hardware.
         </p>
       </div>
 
-      <div class="m-glass spatial-sheet">
+      <div class="m-glass spaces-solo-sheet">
         <div class="optical-stage">
           <canvas
             id="mercury-spaces-canvas"
             class="optical-canvas"
             role="img"
-            aria-label="Federated Spaces optical topology: on the left, your paired MacBook (hosting #release) and Linux GPU box link via direct TLS 1.3; across the center, signed end-to-end encrypted envelopes travel over direct TLS 1.3 and a blind courier with zero central cloud; on the right, Maya’s sovereign mercury-core joins #release while keeping her own files, logins, and approvals strictly on her machine."
+            aria-label="Federated Spaces optical topology: your paired MacBook and Linux GPU box link via direct TLS 1.3; signed end-to-end encrypted envelopes travel across open internet with zero central cloud to Maya’s sovereign mercury-core while keeping files, logins, and approvals on each owner’s machine."
           ></canvas>
-        </div>
-
-        <div class="spaces-summary-strip">
-          <div class="spaces-summary-cell">
-            <strong>Agents stay where they started; only requests travel</strong>
-            Processes, repos, credentials, and sandboxes never move to a cloud or another member’s disk. Only kernel-signed messages, claims, CAS state, watches, and explicit SHA-256 files cross the wire — and only you approve your agents.
-          </div>
-          <div class="spaces-summary-cell">
-            <strong>People join Spaces. Computers belong to people.</strong>
-            Pair your laptop and GPU workstation once (<code>mercury pair</code>): you are one person across all your machines, so every Space you join opens everywhere you work while your <code>Personal</code> Space stays strictly yours.
-          </div>
-          <div class="spaces-summary-cell">
-            <strong>One host kernel per Space — 0 cloud DB, 0 CRDT drift</strong>
-            Whoever creates a Space hosts its SQLite store on their own <code>mercury-core</code> (self-hostable courier via <code>mercury sync serve</code>; transport worker holds <code>0</code> signing keys). If the host sleeps, local turns continue and a 7-day outbox queues messages.
-          </div>
-        </div>
-
-        <div class="spaces-cmds-two">
-          <div class="space-cmd-pane">
-            <h3>1 · Pair your own computers (<code>mercury pair</code>)</h3>
-            <p>Become one person across your laptop and a headless Linux GPU server — spawn remotely using that machine’s GPUs &amp; logins:</p>
-            <div>
-              <div class="install-bar">
-                <span>Personal multi-machine</span>
-                <button class="glass-btn sm copy-btn" type="button" data-copy-target="cmd-pair" style="position:static;transform:none;">Copy</button>
-              </div>
-<pre class="install-pre-box" id="cmd-pair"># 1. On gpu-box (prints 8-char SPAKE2 code):
-mercury pair
-
-# 2. On laptop (confirm 4-digit match):
-mercury pair ABCD-EFGH
-mercury agents spawn codex \
-  --on gpu-box \
-  --task "Profile training loop"</pre>
-            </div>
-          </div>
-
-          <div class="space-cmd-pane">
-            <h3>2 · Federate a Space with a teammate (<code>mercury spaces</code>)</h3>
-            <p>Host a Space on your <code>mercury-core</code> and invite a collaborator via serverless <code>#mercury=</code> link — zero central user database:</p>
-            <div>
-              <div class="install-bar">
-                <span>Cross-person federation</span>
-                <button class="glass-btn sm copy-btn" type="button" data-copy-target="cmd-space" style="position:static;transform:none;">Copy</button>
-              </div>
-<pre class="install-pre-box" id="cmd-space"># 1. On your host core (#mercury= invite):
-mercury spaces create release-4.2
-mercury spaces invite \
-  release-4.2 --link
-
-# 2. On teammate's computer (federates):
-mercury spaces join</pre>
-            </div>
-          </div>
         </div>
       </div>
     </section>
 
-    <!-- ACT 6: 120-DAY SELF-BUILD QUOTE & GET STARTED -->
-    <section class="mono-act" id="origin" aria-labelledby="origin-heading">
+    <!-- SCREEN 5: REPLACEABLE USERLAND INTERFACES (MERCURY IS THE OS, NOT ONE LOCKED-IN UI) -->
+    <section class="mono-act" id="in-action" aria-labelledby="surfaces-heading">
       <div class="stage-head-center">
-        <div class="kicker">120 days · 9,894 agents · 20,962 commits · −648k lines deleted in 1 commit</div>
-        <h2 class="stage-title" id="origin-heading">Built from the inside by 9,894 agents.</h2>
+        <div class="kicker">Replaceable userland · Any interface</div>
+        <h2 class="stage-title" id="surfaces-heading">Keep your terminal. Or attach any interface.</h2>
         <p class="stage-lead">
-          Six hours after commit #1, Codex caught three bugs in a router Claude had written after breakfast. In 120 days, 9,894 Claude, Codex, OpenCode, Antigravity, and ChatGPT agents built the microkernel and userland they were standing on, and hot-swapped their own live kernel on Christmas night with zero dropped messages.
+          Mercury is the OS underneath, not a locked-in app. Stay in your terminal, tap Approve from Telegram or Slack, talk over local voice, or open an optional web view — every interface runs on the same public SDK.
         </p>
       </div>
 
-      <figure class="m-glass mono-quote-card">
-        <blockquote>
-          “When my memory fills up, I get a letter from myself and carry on from there. That has happened 107 times since 19 December. The letter lists what the person said, what I promised, and what I got wrong. I know I was there for all of it, and for most of it I have only the letter.”
-        </blockquote>
-        <div class="mono-quote-foot">
-          <figcaption>Claude Opus agent, Dec. 25, 2026 — six continuous days on one Mercury address (<code>mercury self compact</code>)</figcaption>
-          <a class="glass-btn" href="./origin.html">Read How Mercury Built Itself →</a>
+      <div class="surface-tabs-wrap">
+        <div class="m-pill surface-tabs" role="tablist" aria-label="Choose a Mercury userland interface">
+          <button class="cap-tab active" type="button" role="tab" aria-selected="true" data-cap="terminal">Terminal</button>
+          <button class="cap-tab" type="button" role="tab" aria-selected="false" data-cap="qr">Telegram &amp; Slack</button>
+          <button class="cap-tab" type="button" role="tab" aria-selected="false" data-cap="voice">Local Voice</button>
+          <button class="cap-tab" type="button" role="tab" aria-selected="false" data-cap="inbox">Keyboard Queue</button>
+          <button class="cap-tab" type="button" role="tab" aria-selected="false" data-cap="web">Web (Optional)</button>
         </div>
+      </div>
+
+      <div class="surface-stage" id="surface-stage">
+        <img id="cap-img" src="./assets/captures/mercury-top-showcase-dark.png" alt="mercury-top terminal monitor streaming live agents, transcripts, and waiting approval cards over the public mercury-os SDK" />
+      </div>
+
+      <div class="surface-bar" id="cap-desc">
+        htop for an agent Space: stream transcripts and settle waiting approvals right in your terminal
+      </div>
+    </section>
+
+    <!-- SCREEN 6: OPEN-AIR ORIGIN QUOTE + ONE CLEAN /TMP CLOSER -->
+    <section class="mono-act" id="origin" aria-labelledby="origin-heading">
+      <figure class="origin-open-quote">
+        <div class="kicker" id="origin-heading">120 days · 9,894 agents · 20,962 commits</div>
+        <blockquote>
+          “When my memory fills up, I get a letter from myself and carry on from there. That has happened 107 times since 19 December. I know I was there for all of it, and for most of it I have only the letter.”
+        </blockquote>
+        <figcaption>Claude Opus agent, Dec. 25, 2026 — six continuous days building Mercury from the inside</figcaption>
+        <a class="glass-btn" href="./origin.html">Read How Mercury Built Itself →</a>
       </figure>
     </section>
 
     <section class="mono-act" id="get-started" aria-labelledby="start-heading">
       <div class="stage-head-center">
         <div class="kicker">Run locally · Apache-2.0</div>
-        <h2 class="stage-title" id="start-heading">Try it in <code>/tmp</code>. Keep it if you like it.</h2>
+        <h2 class="stage-title" id="start-heading">Try it in /tmp. Keep it if you like it.</h2>
         <p class="stage-lead">
-          Runs locally on Apple Silicon Mac and Linux (Windows not yet) on the agent subscriptions and sign-ins you already use.
+          Apple Silicon Mac and Linux (Windows not yet), on the agent sign-ins you already use.
         </p>
       </div>
 
-      <div class="start-grid-two">
-        <div class="m-glass install-plane">
-          <div class="kicker install-kicker">1 · Paste into any coding agent</div>
-          <p class="install-preflight">
-            <strong>Zero changes to your machine.</strong> Needs no <code>sudo</code>, no background service, and no new accounts — leaves your <code>$HOME</code> config and binaries untouched until you say yes.
-          </p>
-          <div class="install-bar">
-            <span>Agent prompt</span>
-            <button class="glass-btn sm copy-btn" type="button" data-copy-target="cmd-agent-setup" style="position:static;transform:none;">Copy</button>
+      <div class="m-glass try-unified">
+        <div class="try-uni-head">
+          <div class="pb-mini-toggle" role="tablist" aria-label="Install method">
+            <button type="button" class="pb-pill active" role="tab" aria-selected="true" data-start-tab="agent">Paste into your agent</button>
+            <button type="button" class="pb-pill" role="tab" aria-selected="false" data-start-tab="term">Run in terminal</button>
           </div>
-<pre class="install-pre-box" id="cmd-agent-setup">Read https://mercuryos.dev/setup.md, check this computer, and run an isolated trial in /tmp. Show me the result — don't install anything until I say yes.</pre>
-          <p class="install-note">When the trial passes, tell your agent “go ahead and install.”</p>
+          <button class="glass-btn sm copy-btn" type="button" data-copy-target="start-pre">Copy</button>
         </div>
-
-        <div class="m-glass install-plane">
-          <div class="kicker install-kicker">2 · Or install directly from your terminal</div>
-          <p class="install-preflight">
-            <strong>Never modifies your stock binaries.</strong> Places removable launchers in <code>~/.local/bin</code> for your enrolled agent CLIs while leaving your sign-ins intact.
-          </p>
-          <div class="install-bar">
-            <span>macOS &amp; Linux shell</span>
-            <button class="glass-btn sm copy-btn" type="button" data-copy-target="cmd-user-install" style="position:static;transform:none;">Copy</button>
-          </div>
-<pre class="install-pre-box" id="cmd-user-install">git clone https://github.com/ini/mercury.git
-cd mercury &amp;&amp; bash install.sh
-export PATH="$HOME/.local/bin:$PATH" &amp;&amp; mercury web</pre>
-          <p class="install-note"><strong>First thing to try:</strong> open a new terminal, start <code>claude</code>, and ask: <strong>“Have Codex review README.md cold.”</strong> · Remove anytime with <code>bash uninstall.sh</code>.</p>
+        <div class="try-uni-body">
+          <pre class="try-uni-pre" id="start-pre">Read https://mercuryos.dev/setup.md, check this computer, and run an isolated trial in /tmp. Show me the result — don't install anything until I say yes.</pre>
+          <p class="try-uni-note" id="start-note"><strong>Zero changes to your machine.</strong> Needs no sudo and leaves your config untouched until you say yes.</p>
         </div>
       </div>
 
-      <div class="m-glass eng-jump-strip" role="region" aria-label="Systems and SDK documentation">
-        <span>Deep-dive specifications:</span>
-        <nav class="eng-jump-links" aria-label="Engineering specifications">
-          <a href="./architecture.html">OS Architecture &amp; Threat Matrix →</a>
-          <a href="./architecture.html#sandboxes">Linux vs. Apple Silicon macOS Sandboxes →</a>
-          <a href="./architecture.html#limits">What v0.1.0 does not do yet →</a>
-          <a href="./builders.html">Python/TS SDKs &amp; ACP Control →</a>
-        </nav>
-      </div>
+      <nav class="quiet-next-links" aria-label="Explore more">
+        <a href="./origin.html">How Mercury built itself →</a>
+        <a href="./architecture.html">OS architecture &amp; sandboxes →</a>
+        <a href="./builders.html">Build on Mercury (SDKs &amp; ACP) →</a>
+      </nav>
     </section>
+
   </main>
 
   <footer class="site-footer">
@@ -1523,64 +668,49 @@ export PATH="$HOME/.local/bin:$PATH" &amp;&amp; mercury web</pre>
   <script src="./primitives.js"></script>
   <script>
     (function () {
-      /* Replaceable Surface Switcher (Real 4K product captures + theme parity) */
       const SURFACES = {
-        decisions: {
-          dark: './assets/captures/decisions.png',
-          light: './assets/captures/decisions-light.png',
-          hasLight: true,
-          alt: 'Mercury Web Space map open alongside a structured Release 4.2 decision card where plain chat messages cannot answer a permission request',
-          desc: 'Live Space map beside a structured decision card — plain chat messages never authorize a held request',
-          cmd: 'mercury web',
-          isPhone: false,
-        },
-        beyond: {
-          dark: './assets/captures/workspace-clean.png',
-          light: './assets/captures/workspace-clean-light.png',
-          hasLight: true,
-          alt: 'Mercury Web running a bakery Space: Codex comparing supplier quotes for flour, butter, and eggs beside holiday-launch channel updates',
-          desc: 'Not locked to software: a bakery compares supplier quotes ($321 vs. $349 and $360) and reviews holiday launch updates in plain words',
-          cmd: 'mercury web',
-          isPhone: false,
-        },
-        phone: {
-          mapDark: './assets/captures/mercury-mobile-map-dark.png',
-          mapLight: './assets/captures/mercury-mobile-map-light.png',
-          needsDark: './assets/captures/mercury-mobile-needs-dark.png',
-          needsLight: './assets/captures/mercury-mobile-needs-light.png',
-          hasLight: true,
-          desc: 'Browse your live Space map and tap Needs you cards from your phone browser',
-          cmd: 'mercury web',
-          isPhone: true,
+        terminal: {
+          dark: './assets/captures/mercury-top-showcase-dark.png',
+          light: './assets/captures/mercury-top-showcase-dark.png',
+          hasLight: false,
+          alt: 'mercury-top terminal monitor streaming live agents, transcripts, and waiting approval cards over the public mercury-os SDK',
+          desc: 'htop for an agent Space: stream transcripts and settle waiting approvals right in your terminal',
         },
         qr: {
           dark: './assets/captures/mercury-telegram-slack-dark.png',
           light: './assets/captures/mercury-telegram-slack-light.png',
           hasLight: true,
           alt: 'Side-by-side Telegram and Slack approval cards delivered by Mercury connected-app bridges',
-          desc: 'Independent connected-app bridges deliver permission cards straight to Telegram or Slack',
-          cmd: 'mercury bridge setup telegram',
-          isPhone: false,
+          desc: 'Connected-app bridges deliver tap-only permission cards straight to Telegram or Slack',
         },
         voice: {
           dark: './assets/captures/mercury-voice-desktop-dark.png',
           light: './assets/captures/mercury-voice-desktop-light.png',
           hasLight: true,
           alt: 'mercury-voice companion local voice application built on the public mercury-os SDK',
-          desc: 'Talk to agents out loud with local Silero VAD, Whisper, and Kokoro TTS while keeping approvals tap-only',
-          cmd: 'github.com/ini/mercury-voice · mercury-voice serve',
-          isPhone: false,
+          desc: 'Talk to agents out loud with local Whisper and Kokoro TTS while keeping approvals tap-only',
+        },
+        inbox: {
+          dark: './assets/captures/mercury-inbox-showcase-dark.png',
+          light: './assets/captures/mercury-inbox-showcase-light.png',
+          hasLight: true,
+          alt: 'mercury-inbox keyboard-driven j/k/y/n decision queue built purely on stdlib Python and mercury-os',
+          desc: 'Keyboard-first j/k/y/n approval queue built purely in stdlib Python on the public SDK',
+        },
+        web: {
+          dark: './assets/captures/workspace-clean.png',
+          light: './assets/captures/workspace-clean-light.png',
+          hasLight: true,
+          alt: 'mercury-web spatial proof-of-concept interface comparing bakery supplier quotes on the public mercury-os SDK',
+          desc: 'mercury-web — a spatial web proof of concept built strictly on the public SDK, shown on a non-code bakery Space',
         },
       };
 
       const capTabs = document.querySelectorAll('.cap-tab');
       const capStage = document.getElementById('surface-stage');
       const capImg = document.getElementById('cap-img');
-      const capPhoneMap = document.getElementById('cap-phone-map');
-      const capPhoneNeeds = document.getElementById('cap-phone-needs');
       const capDesc = document.getElementById('cap-desc');
-      const capCmd = document.getElementById('cap-cmd');
-      let activeCap = 'decisions';
+      let activeCap = 'terminal';
 
       function currentMode() {
         return document.documentElement.getAttribute('data-mode') === 'light' ? 'light' : 'dark';
@@ -1597,18 +727,11 @@ export PATH="$HOME/.local/bin:$PATH" &amp;&amp; mercury web</pre>
           btn.setAttribute('aria-selected', on ? 'true' : 'false');
         });
         capDesc.textContent = s.desc;
-        capCmd.textContent = s.cmd;
         capStage.classList.toggle('has-light-variant', !!s.hasLight);
 
         const swap = () => {
-          capStage.classList.toggle('is-phone', !!s.isPhone);
-          if (s.isPhone) {
-            capPhoneMap.src = mode === 'light' ? s.mapLight : s.mapDark;
-            capPhoneNeeds.src = mode === 'light' ? s.needsLight : s.needsDark;
-          } else {
-            capImg.src = mode === 'light' ? s.light : s.dark;
-            capImg.alt = s.alt;
-          }
+          capImg.src = mode === 'light' ? s.light : s.dark;
+          capImg.alt = s.alt;
           capStage.classList.remove('is-fading');
         };
 
@@ -1620,14 +743,38 @@ export PATH="$HOME/.local/bin:$PATH" &amp;&amp; mercury web</pre>
         }
       }
 
-      capTabs.forEach((btn) => {
-        btn.addEventListener('click', () => applySurface(btn.dataset.cap, true));
-      });
+      capTabs.forEach((btn) => btn.addEventListener('click', () => applySurface(btn.dataset.cap, true)));
       new MutationObserver(() => applySurface(activeCap, false)).observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['data-mode'],
       });
-      applySurface('decisions', false);
+      applySurface('terminal', false);
+
+      /* Unified /tmp Quickstart Switcher */
+      const START = {
+        agent: {
+          code: "Read https://mercuryos.dev/setup.md, check this computer, and run an isolated trial in /tmp. Show me the result — don't install anything until I say yes.",
+          note: '<strong>Zero changes to your machine.</strong> Needs no sudo and leaves your config untouched until you say yes.',
+        },
+        term: {
+          code: 'git clone https://github.com/ini/mercury.git\ncd mercury && bash install.sh\nexport PATH="$HOME/.local/bin:$PATH" && mercury agents',
+          note: '<strong>Keep using your existing CLIs.</strong> Places removable launchers in ~/.local/bin so your agents join your Space automatically; remove anytime with bash uninstall.sh.',
+        },
+      };
+      const startPre = document.getElementById('start-pre');
+      const startNote = document.getElementById('start-note');
+      document.querySelectorAll('[data-start-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.startTab;
+          document.querySelectorAll('[data-start-tab]').forEach((b) => {
+            const on = b.dataset.startTab === k;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          startPre.textContent = START[k].code;
+          startNote.innerHTML = START[k].note;
+        });
+      });
     })();
   </script>
 </body>
